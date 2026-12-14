@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>少了什麼？記憶力挑戰</title>
+<meta name="claude:search" content="給國小學生練習視覺工作記憶的網頁遊戲。桌上擺著物品，倒數幾秒記住後紅色布幕蓋上，再掀開時少了東西，要從選項中點出少了什麼。關卡越往後物品越多、秒數越短，還會一次少兩樣或換位置。木頭桌面與紅色舞台布幕風格，平板手機都能玩。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1210;--ink:#fff8ec;--gold:#ffc83a;--red:#c8222c;--wood:#9a5f2e;--cyan:#4cc3f0;--ok:#5ccf6a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:900px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px 16px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px}
+.hud{display:flex;gap:8px;align-items:center;font-weight:700}
+.chip{background:var(--gold);color:#3a2100;border-radius:999px;padding:2px 12px;font-size:15px;white-space:nowrap}
+.lives{font-size:20px;letter-spacing:2px;color:#ff5a64}
+.ver{font-size:13px;opacity:.55}
+#msg{text-align:center;padding:6px 0 10px;min-height:118px;display:flex;flex-direction:column;justify-content:center}
+#t1{margin:0;font-size:clamp(26px,6vw,44px);font-weight:900;color:var(--gold);line-height:1.15}
+#t2{margin:4px 0 0;font-size:clamp(17px,3.6vw,24px);font-weight:700}
+#t3{margin:0;font-size:clamp(34px,8vw,56px);font-weight:900;color:var(--gold);line-height:1.1;min-height:1.1em}
+#bar{height:8px;border-radius:9px;background:#3a2a24;overflow:hidden;margin:8px auto 0;width:min(320px,80%);visibility:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--cyan);transform-origin:left}
+</style>
+<div id="app">
+<header>
+  <div class="hud"><span class="chip" id="lv">第1關</span><span class="lives" id="lives" aria-label="生命"></span></div>
+  <div class="hud"><span>分數 <b id="score">0</b></span><span class="ver">v1.0.0</span></div>
+</header>
+<div id="msg">
+  <p id="t1">少了什麼？</p>
+  <p id="t2">練習「視覺工作記憶」！</p>
+  <p id="t3"></p>
+  <div id="bar"><i id="bari"></i></div>
+</div>
+
+<style>
+#stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #0008;
+background:repeating-linear-gradient(0deg,#0000 0 calc(25% - 3px),#0003 calc(25% - 3px) 25%),
+repeating-linear-gradient(90deg,#ffffff08 0 3px,#0000 3px 17px),linear-gradient(#a8693a,#8a5328);aspect-ratio:4/3;max-height:62vh;width:100%;margin:0 auto}
+#grid{position:absolute;inset:4%;display:grid;gap:3%;place-items:center}
+.it{width:100%;height:100%;display:grid;place-items:center;font-size:var(--fs,64px);line-height:1;filter:drop-shadow(0 6px 4px #0006);transition:opacity .25s,transform .25s}
+.it.gone{opacity:0}
+.it.q{font-size:calc(var(--fs) * .8);color:#fff;font-weight:900;filter:drop-shadow(0 3px 0 #0008);font-family:system-ui}
+.it.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.25)}}
+#curtain{position:absolute;inset:0;transform:translateY(-102%);transition:transform .55s cubic-bezier(.6,.05,.3,1);
+background:radial-gradient(circle at 50% 0,#fff2 0 3px,#0000 4px) 0 0/12% 18%,repeating-linear-gradient(90deg,#b31b25 0 4%,#d8333c 4% 8%,#9e1520 8% 10%);
+}
+#curtain::before{content:"★ ★ ★ ★ ★ ★ ★";position:absolute;top:28%;left:0;right:0;text-align:center;color:var(--gold);font-size:clamp(16px,4vw,30px);letter-spacing:.6em}
+#curtain::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;background:radial-gradient(circle at 50% 0,#fff 60%,#0000 62%) 0 0/5% 200%}
+#curtain.down{transform:none}
+#card{position:absolute;inset:0;display:none;place-items:center;background:#0006}
+#card div{background:#fff7e2;color:#3a2100;border:5px solid var(--gold);border-radius:20px;padding:4% 7%;text-align:center;max-width:86%}
+#card .e{font-size:clamp(50px,13vw,110px);line-height:1.1}
+#card p{margin:6px 0 0;font-size:clamp(20px,4.6vw,32px);font-weight:900}
+#card b{color:var(--red)}
+#card.ok b{color:#1f8b3a}
+</style>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="curtain"></div>
+  <div id="card"><div><div class="e" id="ce"></div><p id="ct"></p></div></div>
+</div>
+
+<style>
+#opts{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:10px;margin:14px auto 0;width:100%;max-width:700px;min-height:90px}
+.op{background:#fff7e2;border-radius:16px;aspect-ratio:1;max-height:110px;font-size:clamp(34px,8vw,58px);display:grid;place-items:center;box-shadow:0 5px 0 #b8935a;transition:transform .1s}
+.op:active{transform:translateY(3px);box-shadow:0 2px 0 #b8935a}
+.op.sel{background:#fff1a8;outline:4px solid var(--gold)}
+.op.right{background:#c9f5cf;outline:4px solid var(--ok)}
+.op.wrong{background:#ffd0d0;outline:4px solid #ff5a64;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.op:disabled{cursor:default}
+.hint{text-align:center;font-weight:700;margin:8px 0 0;min-height:1.5em;color:#ffd98a}
+.big{display:block;margin:16px auto 0;background:var(--gold);color:#3a2100;font-size:22px;font-weight:900;padding:12px 40px;border-radius:999px;box-shadow:0 6px 0 #b07d10;min-height:52px}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #b07d10}
+.best{text-align:center;font-size:14px;opacity:.7;margin-top:8px}
+</style>
+<div id="opts"></div>
+<p class="hint" id="hint"></p>
+<button class="big" id="go">開始挑戰</button>
+<p class="best" id="best"></p>
+</div>
+
+<script>
+{
+const THEMES={
+ '聖誕節':[['🍊','橘子'],['🔔','鈴鐺'],['🧸','小熊'],['🍭','棒棒糖'],['🎄','聖誕樹'],['🎁','禮物'],['⛄','雪人'],['🧦','襪子'],['⭐','星星'],['🦌','麋鹿'],['🍪','餅乾'],['🕯️','蠟燭'],['🧤','手套']],
+ '水果食物':[['🍎','蘋果'],['🍌','香蕉'],['🍇','葡萄'],['🍉','西瓜'],['🍓','草莓'],['🍙','飯糰'],['🍩','甜甜圈'],['🥕','紅蘿蔔'],['🍦','冰淇淋'],['🍞','麵包'],['🧀','起司'],['🍕','披薩'],['🌽','玉米']],
+ '文具用品':[['✏️','鉛筆'],['📏','直尺'],['✂️','剪刀'],['📎','迴紋針'],['📚','書本'],['🖍️','蠟筆'],['📐','三角板'],['🎒','書包'],['📌','圖釘'],['🖌️','水彩筆'],['⏰','鬧鐘'],['📒','筆記本'],['🔍','放大鏡']],
+ '動物':[['🐶','小狗'],['🐱','小貓'],['🐰','兔子'],['🐼','熊貓'],['🦁','獅子'],['🐸','青蛙'],['🐧','企鵝'],['🐢','烏龜'],['🐘','大象'],['🦒','長頸鹿'],['🐵','猴子'],['🐷','小豬'],['🐔','小雞']]
+};
+// n=物品數 s=秒數 k=少幾樣 sh=換位置
+const LEVELS=[{n:4,s:5,k:1},{n:5,s:5,k:1},{n:6,s:5,k:1},{n:6,s:4,k:1},{n:6,s:5,k:1,sh:1},{n:8,s:5,k:1},{n:6,s:5,k:2},{n:8,s:4,k:1,sh:1},{n:8,s:5,k:2},{n:9,s:4,k:1,sh:1},{n:9,s:5,k:2,sh:1},{n:9,s:4,k:2,sh:1}];
+const $=id=>document.getElementById(id);
+const grid=$('grid'),cur=$('curtain'),opts=$('opts'),go=$('go'),card=$('card');
+let lv=0,score=0,lives=3,busy=false,state=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const msg=(a,b='',c='')=>{$('t1').textContent=a;$('t2').textContent=b;$('t3').textContent=c};
+
+let ac=null;
+function beep(f,d=.12,type='sine',v=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sfx={tick:()=>beep(660,.08),curtain:()=>beep(180,.35,'triangle',.2),ok:()=>{beep(660,.12);setTimeout(()=>beep(880,.12),120);setTimeout(()=>beep(1175,.2),240)},bad:()=>{beep(220,.25,'sawtooth',.1);setTimeout(()=>beep(160,.3,'sawtooth',.1),200)}};
+
+function hud(){$('lv').textContent='第'+(lv+1)+'關';$('score').textContent=score;$('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
+ const b=+store.get('mg_best')||0;$('best').textContent=b?'最高紀錄：'+b+' 分':''}
+function layout(n){const cols=n<=4?2:n<=6?3:n<=8?4:3,rows=Math.ceil(n/cols);grid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;grid.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
+ const w=$('stage').clientWidth,h=$('stage').clientHeight;grid.style.setProperty('--fs',Math.min(w/cols,h/rows)*.55+'px')}
+function draw(slots,cls={}){grid.innerHTML=slots.map((x,i)=>x?`<div class="it ${cls[i]||''}">${x[0]}</div>`:`<div class="it gone"></div>`).join('')}
+async function curtain(down){cur.classList.toggle('down',down);if(down)sfx.curtain();await wait(600)}
+
+async function play(){
+ if(busy)return;busy=true;go.style.display='none';opts.innerHTML='';$('hint').textContent='';card.style.display='none';
+ const L=LEVELS[Math.min(lv,LEVELS.length-1)];
+ const tn=Object.keys(THEMES)[Math.random()*4|0];
+ const items=shuffle(THEMES[tn]).slice(0,L.n);
+ const removed=shuffle(items.map((_,i)=>i)).slice(0,L.k);
+ state={L,items,removed,picked:[]};
+ hud();layout(L.n);draw(items);
+ msg(`第${lv+1}關：${L.n}樣`,`主題：${tn}${L.k>1?'　會少兩樣喔！':''}${L.sh?'　位置會換！':''}`);
+ await wait(1600);
+ msg(`第${lv+1}關：${L.n}樣`,'記住桌上所有東西！');
+ const bar=$('bar'),bi=$('bari');bar.style.visibility='visible';bi.style.transition='none';bi.style.transform='scaleX(1)';
+ await wait(30);bi.style.transition=`transform ${L.s}s linear`;bi.style.transform='scaleX(0)';
+ for(let t=L.s;t>0;t--){$('t3').textContent=t;sfx.tick();await wait(1000)}
+ bar.style.visibility='hidden';
+ msg('','',''); await curtain(true);
+ msg(L.k>1?'我偷拿兩個…':'我偷拿一個…');
+ let rest=items.map((x,i)=>removed.includes(i)?null:x);
+ if(L.sh){const left=shuffle(rest.filter(Boolean));rest=items.map(()=>null);shuffle(items.map((_,i)=>i)).slice(0,left.length).forEach((p,j)=>rest[p]=left[j])}
+ draw(rest);await wait(1100);
+ await curtain(false);
+ msg('少了什麼？',L.k>1?'請點出 2 樣不見的東西':'');
+ // 選項：答案 + 桌上還在的 + 少量沒出現過的
+ const ans=removed.map(i=>items[i]);
+ const nOpt=L.k>1?6:4;
+ const stay=shuffle(items.filter((_,i)=>!removed.includes(i)));
+ const others=shuffle(THEMES[tn].filter(x=>!items.includes(x)));
+ const dist=[...stay.slice(0,nOpt-ans.length-1),...others.slice(0,1)];
+ while(dist.length<nOpt-ans.length)dist.push(stay[dist.length]||others[dist.length]);
+ state.opts=shuffle([...ans,...dist.slice(0,nOpt-ans.length)]);
+ opts.style.setProperty('--n',window.innerWidth<520&&nOpt>4?3:nOpt);
+ opts.innerHTML=state.opts.map((x,i)=>`<button class="op" data-i="${i}" aria-label="${x[1]}">${x[0]}</button>`).join('');
+ busy=false;
+}
+
+opts.addEventListener('click',async e=>{
+ const b=e.target.closest('.op');if(!b||busy||!state)return;
+ const x=state.opts[+b.dataset.i],ans=state.removed.map(i=>state.items[i]);
+ if(state.picked.includes(x))return;
+ state.picked.push(x);
+ const right=ans.includes(x);
+ b.classList.add(right?'right':'wrong');
+ if(right&&state.picked.filter(p=>ans.includes(p)).length<ans.length){beep(880,.1);$('hint').textContent='答對一個！還有一個';return}
+ busy=true;opts.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(ans.includes(state.opts[+o.dataset.i]))o.classList.add('right')});
+ // 顯示答案在桌上
+ const show=state.items.map(x=>x);const cls={};state.removed.forEach(i=>cls[i]='pop');
+ if(right){sfx.ok();score+=10*(lv+1)}else{sfx.bad();lives--}
+ hud();
+ $('ce').textContent=ans.map(a=>a[0]).join(' ');
+ $('ct').innerHTML=(right?'答對了！':'差一點！')+'答案是 <b>'+ans.map(a=>a[1]).join('、')+'</b>';
+ card.className=right?'ok':'';card.style.display='grid';
+ await wait(1800);card.style.display='none';
+ draw(show,cls);msg(right?'太棒了！':'沒關係，再加油！','剛剛桌上是這些東西');
+ await wait(1400);
+ if(lives<=0){end();return}
+ if(right)lv++;
+ if(lv>=LEVELS.length){end(true);return}
+ busy=false;go.textContent=right?'下一關':'再試一次';go.style.display='block';
+});
+
+function end(win){
+ const b=+store.get('mg_best')||0;if(score>b)store.set('mg_best',score);
+ msg(win?'全部過關！':'遊戲結束',`你的分數：${score} 分${score>b?'　新紀錄！':''}`,win?'記憶力大師':'');
+ opts.innerHTML='';busy=false;lv=0;lives=3;score=0;go.textContent='再玩一次';go.style.display='block';state=null;
+ setTimeout(()=>{$('lv').textContent='第1關';$('lives').textContent='♥♥♥'},10);$('best').textContent='最高紀錄：'+Math.max(b,+store.get('mg_best')||0)+' 分';
+}
+
+go.addEventListener('click',play);
+addEventListener('resize',()=>{if(state)layout(state.L.n)});
+const demo=THEMES['聖誕節'].slice(0,4);layout(4);draw(demo);hud();
+}
+</script>
+</body>
+</html>
