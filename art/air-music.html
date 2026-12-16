@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>空中畫音樂 Air Draw Music</title>
+<style>
+:root{--bg:#07080c;--ink:#f3f5fa;--dim:#9aa3b5;--panel:rgba(14,16,24,.72);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:brightness(.62) saturate(.85)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;pointer-events:none}
+.top h1{font-size:18px;font-weight:800;letter-spacing:.02em;text-shadow:0 0 12px rgba(111,216,255,.6)}
+.top small{color:var(--dim);font-size:12px}
+.pill{margin-left:auto;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;backdrop-filter:blur(8px)}
+.pill.ok{border-color:#6fd8ff;color:#bfefff}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);max-width:calc(100% - 20px)}
+.bar button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.bar button:active{transform:scale(.96)}
+.bar button:focus-visible{outline:2px solid #6fd8ff}
+#instBtn{display:flex;align-items:center;gap:8px}
+#instDot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.speed{display:flex;align-items:center;gap:6px;padding:0 8px;color:var(--dim);font-size:13px}
+.speed input{width:90px;accent-color:#6fd8ff}
+.hint{position:fixed;left:14px;top:calc(52px + env(safe-area-inset-top));font-size:13px;color:var(--dim);background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:12px;line-height:1.7;pointer-events:none}
+.hint b{color:var(--ink)}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#16213a,#07080c 70%);z-index:10;padding:20px}
+.card{max-width:460px;text-align:center}
+.card h2{font-size:40px;line-height:1.1;margin-bottom:12px;background:linear-gradient(90deg,#ff8ad8,#6fd8ff,#ffc24a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{color:var(--dim);margin-bottom:8px}
+.card ul{list-style:none;text-align:left;margin:18px auto;display:inline-block;color:var(--ink);line-height:2}
+.go{margin-top:12px;min-height:56px;padding:0 36px;border:0;border-radius:16px;font:inherit;font-size:20px;font-weight:800;color:#07080c;background:linear-gradient(90deg,#6fd8ff,#ff8ad8);cursor:pointer;box-shadow:0 0 30px rgba(111,216,255,.5)}
+#msg{margin-top:14px;font-size:14px;color:#ffc24a;min-height:1.5em}
+.ver{position:fixed;right:10px;bottom:4px;font-size:11px;color:#555c6b;pointer-events:none}
+@media (max-width:600px){.hint{display:none}.speed input{width:70px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="cam" playsinline muted></video>
+  <canvas id="cv"></canvas>
+</div>
+
+<div class="top">
+  <h1>空中畫音樂</h1><small>v1.0.0</small>
+  <span class="pill" id="status">尚未開始</span>
+</div>
+
+<div class="hint" id="hint">
+  🤏 <b>大拇指＋食指捏住</b>＝畫線<br>
+  ✋ <b>張開手掌停一下</b>＝打開樂器圓盤<br>
+  圓盤打開後：食指指到樂器，<b>捏一下</b>選擇<br>
+  線畫得越高，聲音越高
+</div>
+
+<div class="bar">
+  <button id="playBtn">⏸ 暫停</button>
+  <button id="instBtn"><span id="instDot"></span><span id="instName">鋼琴</span></button>
+  <label class="speed">速度<input id="bpm" type="range" min="60" max="160" value="100"></label>
+  <button id="undoBtn">↩ 復原</button>
+  <button id="clearBtn">🗑 清除</button>
+</div>
+
+<div id="start">
+  <div class="card">
+    <h2>空中畫音樂</h2>
+    <p>用手在空中畫線，掃描線經過時，線就會唱歌！</p>
+    <ul>
+      <li>🤏 捏住手指：畫一條發光的線</li>
+      <li>✋ 張開手掌停一下：選 6 種樂器</li>
+      <li>⬆️ 畫得越高，音就越高</li>
+      <li>🖱️ 沒有鏡頭也能用滑鼠或手指畫</li>
+    </ul><br>
+    <button class="go" id="goBtn">開始玩</button>
+    <div id="msg"></div>
+  </div>
+</div>
+<div class="ver">v1.0.0</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script>
+{
+/* ========== 基本設定 ========== */
+const INSTRUMENTS = [
+  {id:'piano',   name:'鋼琴',   en:'PIANO',   color:'#ff8ad8'},
+  {id:'saw',     name:'電子音', en:'SAW',     color:'#8dff6a'},
+  {id:'bell',    name:'鐘聲',   en:'BELL',    color:'#6fd8ff'},
+  {id:'marimba', name:'木琴',   en:'MARIMBA', color:'#ffc24a'},
+  {id:'bass',    name:'貝斯',   en:'BASS',    color:'#ff4d6d'},
+  {id:'strings', name:'弦樂',   en:'STRINGS', color:'#ff9a4d'}
+];
+// C 大調五聲音階，三個八度（由低到高），怎麼畫都好聽
+const SCALE = [];
+{ const steps=[0,2,4,7,9]; for(let o=0;o<3;o++) for(const s of steps) SCALE.push(130.81*Math.pow(2,(o*12+s)/12)); SCALE.push(130.81*8); }
+const STEPS = 16;            // 每一輪掃描切成 16 拍
+const MAX_STROKES = 24;
+
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const video = document.getElementById('cam');
+const statusEl = document.getElementById('status');
+let W=0,H=0,DPR=1;
+function resize(){ DPR=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; g.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener('resize',resize); resize();
+
+/* ========== 狀態 ========== */
+let strokes = [];            // {pts:[{x,y}] (0~1 正規化座標), inst, glow}
+let current = null;
+let instIdx = 0;
+let playing = true;
+let bpm = 100;
+let hits = [];               // 視覺閃光
+let menu = {open:false, x:0, y:0, hover:-1, openedAt:0, byHand:false};
+
+/* ========== 音效（Web Audio） ========== */
+let AC=null, master=null, wet=null;
+function initAudio(){
+  if(AC) return;
+  AC = new (window.AudioContext||window.webkitAudioContext)();
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4;
+  master = AC.createGain(); master.gain.value=0.55;
+  const conv = AC.createConvolver(); conv.buffer = makeImpulse(2.2);
+  wet = AC.createGain(); wet.gain.value=0.28;
+  master.connect(comp); master.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(AC.destination);
+}
+function makeImpulse(sec){
+  const len=AC.sampleRate*sec, b=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+  return b;
+}
+function env(gain,t,a,peak,dec){ gain.gain.setValueAtTime(0.0001,t); gain.gain.exponentialRampToValueAtTime(peak,t+a); gain.gain.exponentialRampToValueAtTime(0.0001,t+a+dec); }
+function osc(type,f,t,dur,dest,detune=0){ const o=AC.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); o.detune.value=detune; o.connect(dest); o.start(t); o.stop(t+dur+0.05); return o; }
+
+const SYNTH = {
+  piano(f,t,v){
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(4000,t); lp.frequency.exponentialRampToValueAtTime(900,t+1.2);
+    const gn=AC.createGain(); env(gn,t,0.005,v,1.6); lp.connect(gn); gn.connect(master);
+    osc('triangle',f,t,1.7,lp);
+    const h=AC.createGain(); h.gain.value=0.35; h.connect(lp); osc('sine',f*2,t,1.7,h);
+  },
+  saw(f,t,v){
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=6; lp.frequency.setValueAtTime(5000,t); lp.frequency.exponentialRampToValueAtTime(700,t+0.35);
+    const gn=AC.createGain(); env(gn,t,0.01,v*0.6,0.4); lp.connect(gn); gn.connect(master);
+    osc('sawtooth',f,t,0.45,lp,-7); osc('sawtooth',f,t,0.45,lp,7);
+  },
+  bell(f,t,v){
+    const gn=AC.createGain(); env(gn,t,0.003,v*0.9,2.6); gn.connect(master);
+    const car=AC.createOscillator(); car.type='sine'; car.frequency.value=f*2; car.connect(gn);
+    const mod=AC.createOscillator(); mod.frequency.value=f*2*3.5;
+    const mg=AC.createGain(); mg.gain.setValueAtTime(f*4,t); mg.gain.exponentialRampToValueAtTime(1,t+1.8);
+    mod.connect(mg); mg.connect(car.frequency);
+    car.start(t); mod.start(t); car.stop(t+2.7); mod.stop(t+2.7);
+  },
+  marimba(f,t,v){
+    const gn=AC.createGain(); env(gn,t,0.002,v,0.7); gn.connect(master);
+    osc('sine',f*2,t,0.75,gn);
+    const k=AC.createGain(); env(k,t,0.001,v*0.35,0.07); k.connect(master); osc('sine',f*8,t,0.1,k);
+  },
+  bass(f,t,v){
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=8; lp.frequency.setValueAtTime(1400,t); lp.frequency.exponentialRampToValueAtTime(180,t+0.3);
+    const gn=AC.createGain(); env(gn,t,0.005,v*1.1,0.5); lp.connect(gn); gn.connect(master);
+    osc('sawtooth',f/2,t,0.55,lp); osc('sine',f/4,t,0.55,gn);
+  },
+  strings(f,t,v){
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2200;
+    const gn=AC.createGain(); gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(v*0.45,t+0.15); gn.gain.setValueAtTime(v*0.45,t+0.45); gn.gain.exponentialRampToValueAtTime(0.0001,t+1.2);
+    lp.connect(gn); gn.connect(master);
+    const lfo=AC.createOscillator(); lfo.frequency.value=5.5; const lg=AC.createGain(); lg.gain.value=6; lfo.connect(lg); lfo.start(t); lfo.stop(t+1.25);
+    for(const d of [-10,0,10]){ const o=osc('sawtooth',f,t,1.2,lp,d); lg.connect(o.detune); }
+  }
+};
+function play(instId,y,t){ // y: 0(上)~1(下)
+  const idx=Math.max(0,Math.min(SCALE.length-1,Math.round((1-y)*(SCALE.length-1))));
+  SYNTH[instId](SCALE[idx],t,0.32);
+}
+
+/* ========== 掃描線節奏（用音訊時鐘排程，節拍準） ========== */
+let loopStart=0, nextStep=0;
+const stepDur=()=>60/bpm/2;
+function scheduler(){
+  if(!AC||!playing) return;
+  const ahead=AC.currentTime+0.12;
+  while(loopStart+nextStep*stepDur() < ahead){
+    const t=loopStart+nextStep*stepDur();
+    const x=(nextStep%STEPS)/STEPS+0.5/STEPS;
+    for(const s of strokes){
+      const ys=crossings(s.pts,x);
+      for(const y of ys){ play(INSTRUMENTS[s.inst].id,y,Math.max(t,AC.currentTime)); hits.push({x,y,s,t}); }
+    }
+    nextStep++;
+  }
+}
+function crossings(pts,x){
+  const ys=[];
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i];
+    if((a.x<=x&&b.x>x)||(b.x<=x&&a.x>x)){
+      const y=a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);
+      if(!ys.some(v=>Math.abs(v-y)<0.05)) ys.push(y);
+      if(ys.length>=3) break;
+    }
+  }
+  return ys;
+}
+function playheadX(){
+  if(!AC) return 0;
+  const loop=stepDur()*STEPS;
+  return (((AC.currentTime-loopStart)%loop)+loop)%loop/loop;
+}
+function setBpm(v){ // 改速度時保持掃描線位置不跳
+  if(AC){ const p=playheadX(), now=AC.currentTime; bpm=v; loopStart=now-p*stepDur()*STEPS; nextStep=Math.ceil((now-loopStart)/stepDur()); }
+  else bpm=v;
+}
+
+/* ========== 手勢辨識精準度補強 ========== */
+// 1) One Euro Filter：慢慢移動時強力去抖，快速移動時不延遲
+class OneEuro{
+  constructor(minCut=1.2,beta=0.02,dCut=1){this.minCut=minCut;this.beta=beta;this.dCut=dCut;this.x=null;this.dx=0;this.t=0;}
+  a(cut,dt){const r=2*Math.PI*cut*dt;return r/(r+1);}
+  f(v,t){
+    if(this.x===null){this.x=v;this.t=t;return v;}
+    const dt=Math.max(1e-3,(t-this.t)/1000); this.t=t;
+    const d=(v-this.x)/dt; this.dx+= this.a(this.dCut,dt)*(d-this.dx);
+    const cut=this.minCut+this.beta*Math.abs(this.dx);
+    this.x+= this.a(cut,dt)*(v-this.x); return this.x;
+  }
+  reset(){this.x=null;this.dx=0;}
+}
+const fx=new OneEuro(), fy=new OneEuro();
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+let hand={seen:false,x:0,y:0,pinch:false,pinchVal:1,palmHold:0,lastSeen:0};
+let pinchFrames=0, releaseFrames=0, palmStart=0, palmCool=0, lastPalm=null;
+
+// 2) 把鏡頭座標換成螢幕座標（考慮 object-fit:cover 裁切＋鏡像）
+function toScreen(lm){
+  const vw=video.videoWidth||1280, vh=video.videoHeight||720;
+  const sc=Math.max(W/vw,H/vh), dw=vw*sc, dh=vh*sc, ox=(W-dw)/2, oy=(H-dh)/2;
+  return {x: W-(ox+lm.x*dw), y: oy+lm.y*dh};
+}
+
+function onHands(res){
+  const now=performance.now();
+  const lms=res.multiHandLandmarks&&res.multiHandLandmarks[0];
+  if(!lms){
+    if(hand.seen && now-hand.lastSeen>250){ hand.seen=false; endStroke(); fx.reset(); fy.reset(); palmStart=0; }
+    return;
+  }
+  hand.seen=true; hand.lastSeen=now;
+  const size=dist(lms[0],lms[9])||0.1;                   // 手掌大小，用來把距離「正規化」，遠近都準
+  const tip=toScreen(lms[8]), thumb=toScreen(lms[4]);
+  const mid={x:(tip.x*0.7+thumb.x*0.3), y:(tip.y*0.7+thumb.y*0.3)};
+  hand.x=fx.f(mid.x,now); hand.y=fy.f(mid.y,now);
+
+  // 3) 捏合判斷：遲滯門檻＋連續幀確認，不會忽開忽關
+  const pv=dist(lms[4],lms[8])/size; hand.pinchVal=pv;
+  if(!hand.pinch){ if(pv<0.30){ if(++pinchFrames>=2){hand.pinch=true;releaseFrames=0;onPinchStart();} } else pinchFrames=0; }
+  else { if(pv>0.45){ if(++releaseFrames>=3){hand.pinch=false;pinchFrames=0;onPinchEnd();} } else releaseFrames=0; }
+
+  // 4) 張開手掌偵測（四指伸直、沒在捏、手停住）
+  const ext=[[8,6],[12,10],[16,14],[20,18]].every(([t,p])=>dist(lms[0],lms[t])>dist(lms[0],lms[p])*1.12);
+  const palmC=toScreen(lms[9]);
+  const still=lastPalm? Math.hypot(palmC.x-lastPalm.x,palmC.y-lastPalm.y)<W*0.02 : false;
+  lastPalm=palmC;
+  if(!menu.open && ext && pv>0.55 && !current && now>palmCool){
+    if(!palmStart) palmStart=now;
+    if(!still && now-palmStart>200) palmStart=now;            // 手在移動就重新計時
+    hand.palmHold=Math.min(1,(now-palmStart)/800);
+    if(hand.palmHold>=1){ openMenu(palmC.x,palmC.y,true); palmStart=0; hand.palmHold=0; }
+  } else { palmStart=0; hand.palmHold=0; }
+
+  if(current) addPoint(hand.x,hand.y);
+  if(menu.open) menu.hover=sectorAt(hand.x,hand.y);
+}
+
+/* ========== 畫線 ========== */
+function startStroke(x,y){
+  if(strokes.length>=MAX_STROKES) strokes.shift();
+  current={pts:[{x:x/W,y:y/H}],inst:instIdx,glow:0};
+}
+function addPoint(x,y){
+  const p={x:x/W,y:y/H}, l=current.pts[current.pts.length-1];
+  if(Math.hypot((p.x-l.x)*W,(p.y-l.y)*H)>4) current.pts.push(p);   // 太近的點不收，線更平滑
+}
+function endStroke(){
+  if(current && current.pts.length>2) strokes.push(current);
+  current=null;
+}
+function onPinchStart(){
+  if(menu.open){ selectHover(); return; }
+  startStroke(hand.x,hand.y);
+}
+function onPinchEnd(){ endStroke(); }
+
+/* ========== 樂器圓盤 ========== */
+const R_OUT=()=>Math.min(W,H)*0.22, R_IN=()=>R_OUT()*0.38;
+function openMenu(x,y,byHand){
+  const r=R_OUT()+10;
+  menu={open:true,x:Math.max(r,Math.min(W-r,x)),y:Math.max(r+50,Math.min(H-r-80,y)),hover:-1,openedAt:performance.now(),byHand};
+}
+function closeMenu(){ menu.open=false; palmCool=performance.now()+1200; }
+function sectorAt(x,y){
+  const dx=x-menu.x, dy=y-menu.y, d=Math.hypot(dx,dy);
+  if(d<R_IN()||d>R_OUT()*1.35) return -1;
+  let a=Math.atan2(dy,dx)+Math.PI/2; if(a<0) a+=Math.PI*2;
+  return Math.floor(a/(Math.PI*2/6))%6;
+}
+function selectHover(){
+  if(menu.hover>=0){ instIdx=menu.hover; updateInstBtn(); if(AC) play(INSTRUMENTS[instIdx].id,0.45,AC.currentTime); }
+  closeMenu();
+}
+
+/* ========== 滑鼠／觸控備援 ========== */
+let ptrDown=false;
+cv.addEventListener('pointerdown',e=>{
+  if(menu.open){ menu.hover=sectorAt(e.clientX,e.clientY); selectHover(); return; }
+  ptrDown=true; cv.setPointerCapture(e.pointerId); startStroke(e.clientX,e.clientY);
+});
+cv.addEventListener('pointermove',e=>{ if(menu.open) menu.hover=sectorAt(e.clientX,e.clientY); if(ptrDown&&current) addPoint(e.clientX,e.clientY); });
+const up=()=>{ if(ptrDown){ptrDown=false;endStroke();} };
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+
+/* ========== 繪圖 ========== */
+function path(pts){
+  g.beginPath();
+  g.moveTo(pts[0].x*W,pts[0].y*H);
+  for(let i=1;i<pts.length-1;i++){
+    const mx=(pts[i].x+pts[i+1].x)/2*W, my=(pts[i].y+pts[i+1].y)/2*H;
+    g.quadraticCurveTo(pts[i].x*W,pts[i].y*H,mx,my);
+  }
+  const l=pts[pts.length-1]; g.lineTo(l.x*W,l.y*H);
+}
+function neon(s,live){
+  if(s.pts.length<2) return;
+  const c=INSTRUMENTS[s.inst].color, gl=s.glow||0;
+  g.lineCap='round'; g.lineJoin='round';
+  path(s.pts);
+  g.shadowColor=c; g.shadowBlur=22+gl*30; g.strokeStyle=c; g.globalAlpha=0.35+gl*0.3; g.lineWidth=18+gl*8; g.stroke();
+  g.shadowBlur=10; g.globalAlpha=1; g.lineWidth=7; g.stroke();
+  g.shadowBlur=0; g.strokeStyle=gl>0.05?'#fff':'rgba(255,255,255,.85)'; g.lineWidth=2.2+gl*2; g.stroke();
+  g.globalAlpha=1;
+  if(live){ g.fillStyle=c; const l=s.pts[s.pts.length-1]; g.beginPath(); g.arc(l.x*W,l.y*H,6,0,7); g.fill(); }
+}
+function drawGrid(){
+  g.strokeStyle='rgba(255,255,255,.05)'; g.lineWidth=1;
+  for(let i=1;i<STEPS;i++){ const x=i/STEPS*W; g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); }
+  for(let i=1;i<SCALE.length-1;i+=5){ const y=(1-i/(SCALE.length-1))*H; g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+}
+function drawPlayhead(){
+  const x=playheadX()*W;
+  const grd=g.createLinearGradient(x-30,0,x+4,0); grd.addColorStop(0,'rgba(255,255,255,0)'); grd.addColorStop(1,'rgba(255,255,255,.18)');
+  g.fillStyle=grd; g.fillRect(x-30,0,34,H);
+  g.shadowColor='#fff'; g.shadowBlur=14; g.fillStyle='#fff'; g.fillRect(x-1.5,0,3,H); g.shadowBlur=0;
+}
+function drawHits(){
+  const now=AC?AC.currentTime:0;
+  hits=hits.filter(h=>now-h.t<0.6);
+  for(const h of hits){
+    const age=now-h.t; if(age<0) continue;
+    if(age<0.05) h.s.glow=1;
+    const r=8+age*90, c=INSTRUMENTS[h.s.inst].color;
+    g.globalAlpha=Math.max(0,1-age/0.6); g.strokeStyle=c; g.lineWidth=3; g.shadowColor=c; g.shadowBlur=16;
+    g.beginPath(); g.arc(h.x*W,h.y*H,r,0,7); g.stroke();
+  }
+  g.globalAlpha=1; g.shadowBlur=0;
+}
+function drawCursor(){
+  if(!hand.seen) return;
+  const c=INSTRUMENTS[instIdx].color;
+  g.strokeStyle=c; g.lineWidth=3; g.shadowColor=c; g.shadowBlur=12;
+  g.beginPath(); g.arc(hand.x,hand.y,hand.pinch?9:16,0,7); g.stroke();
+  if(hand.pinch){ g.fillStyle=c; g.fill(); }
+  g.shadowBlur=0;
+  if(hand.palmHold>0){ // 張手計時環
+    g.strokeStyle='#fff'; g.lineWidth=4;
+    g.beginPath(); g.arc(hand.x,hand.y,28,-Math.PI/2,-Math.PI/2+hand.palmHold*Math.PI*2); g.stroke();
+  }
+}
+function drawMenu(){
+  if(!menu.open) return;
+  const ro=R_OUT(), ri=R_IN(), step=Math.PI*2/6;
+  g.save(); g.translate(menu.x,menu.y);
+  g.fillStyle='rgba(8,10,16,.82)'; g.beginPath(); g.arc(0,0,ro+6,0,7); g.fill();
+  INSTRUMENTS.forEach((ins,i)=>{
+    const a0=-Math.PI/2+i*step+0.02, a1=a0+step-0.04, hov=i===menu.hover, cur=i===instIdx;
+    g.beginPath(); g.arc(0,0,ro,a0,a1); g.arc(0,0,ri,a1,a0,true); g.closePath();
+    g.fillStyle=hov? ins.color+'55' : 'rgba(255,255,255,.04)'; g.fill();
+    g.strokeStyle=hov||cur? ins.color : 'rgba(255,255,255,.12)'; g.lineWidth=hov?3:1.5; g.stroke();
+    const am=(a0+a1)/2, rm=(ro+ri)/2, lx=Math.cos(am)*rm, ly=Math.sin(am)*rm;
+    // 小波形圖示
+    g.strokeStyle=ins.color; g.lineWidth=2.2; g.shadowColor=ins.color; g.shadowBlur=8; g.beginPath();
+    for(let k=0;k<=24;k++){ const px=lx-18+k*1.5, ph=k/24*Math.PI*4; let py;
+      if(ins.id==='saw') py=((k%8)/8-0.5)*12; else if(ins.id==='bass') py=Math.sin(ph/2)*7; else if(ins.id==='strings') py=Math.sin(ph)*5+Math.sin(ph*3)*2;
+      else if(ins.id==='bell') py=Math.sin(ph*1.5)*7*(1-k/24); else if(ins.id==='marimba') py=Math.sin(ph)*7*Math.exp(-k/8); else py=Math.sin(ph)*6;
+      k?g.lineTo(px,ly-10+py):g.moveTo(px,ly-10+py); }
+    g.stroke(); g.shadowBlur=0;
+    g.fillStyle=hov?'#fff':'#cfd5e2'; g.textAlign='center'; g.font=`700 ${Math.max(13,ro*0.11)}px system-ui,sans-serif`;
+    g.fillText(ins.name,lx,ly+14); g.font=`600 ${Math.max(10,ro*0.065)}px system-ui,sans-serif`; g.fillStyle='#7d8597'; g.fillText(ins.en,lx,ly+28);
+  });
+  const show=INSTRUMENTS[menu.hover>=0?menu.hover:instIdx];
+  g.fillStyle=show.color; g.font=`800 ${Math.max(14,ri*0.32)}px system-ui,sans-serif`; g.textAlign='center'; g.fillText(show.name,0,4);
+  g.fillStyle='#8a91a3'; g.font=`500 ${Math.max(10,ri*0.15)}px system-ui,sans-serif`; g.fillText(menu.byHand?'指到樂器後捏一下':'點選樂器',0,ri*0.42);
+  g.restore();
+  if(menu.byHand && hand.seen===false && performance.now()-menu.openedAt>1500) closeMenu();
+  if(performance.now()-menu.openedAt>7000) closeMenu();
+}
+
+function frame(){
+  scheduler();
+  g.clearRect(0,0,W,H);
+  drawGrid();
+  for(const s of strokes){ neon(s,false); s.glow*=0.88; }
+  if(current) neon(current,true);
+  drawHits();
+  if(playing) drawPlayhead();
+  drawMenu();
+  drawCursor();
+  requestAnimationFrame(frame);
+}
+
+/* ========== 按鈕 ========== */
+const playBtn=document.getElementById('playBtn');
+playBtn.onclick=()=>{
+  playing=!playing; playBtn.textContent=playing?'⏸ 暫停':'▶ 播放';
+  if(playing&&AC){ const now=AC.currentTime; loopStart=now; nextStep=0; }
+};
+function updateInstBtn(){
+  const ins=INSTRUMENTS[instIdx]; document.getElementById('instName').textContent=ins.name;
+  const d=document.getElementById('instDot'); d.style.background=ins.color; d.style.color=ins.color;
+}
+document.getElementById('instBtn').onclick=()=>{ menu.open?closeMenu():openMenu(W/2,H/2,false); };
+document.getElementById('bpm').oninput=e=>setBpm(+e.target.value);
+document.getElementById('undoBtn').onclick=()=>{ strokes.pop(); };
+document.getElementById('clearBtn').onclick=()=>{ strokes=[]; hits=[]; };
+updateInstBtn();
+
+/* ========== 啟動：音效＋鏡頭＋手勢模型 ========== */
+function setStatus(t,ok){ statusEl.textContent=t; statusEl.className='pill'+(ok?' ok':''); }
+document.getElementById('goBtn').onclick=async()=>{
+  const msg=document.getElementById('msg');
+  initAudio(); await AC.resume(); loopStart=AC.currentTime; nextStep=0;
+  msg.textContent='正在開啟鏡頭…';
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=stream; await video.play();
+  }catch(err){
+    document.getElementById('start').remove(); setStatus('沒有鏡頭：用滑鼠或手指畫'); requestAnimationFrame(frame); return;
+  }
+  msg.textContent='正在載入手勢辨識（第一次約 5～10 秒）…';
+  if(typeof Hands==='undefined'){ document.getElementById('start').remove(); setStatus('手勢模組載入失敗：可用滑鼠／觸控'); requestAnimationFrame(frame); return; }
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
+  hands.setOptions({maxNumHands:1,modelComplexity:isIOS?0:1,minDetectionConfidence:0.7,minTrackingConfidence:0.6});
+  hands.onResults(onHands);
+  let busy=false, ready=false;
+  const loop=async()=>{
+    if(!busy && video.readyState>=2){
+      busy=true;
+      try{ await hands.send({image:video}); if(!ready){ready=true; document.getElementById('start').remove(); requestAnimationFrame(frame);} }
+      catch(e){ console.warn(e); }
+      busy=false;
+      setStatus(hand.seen?'看到你的手了 ✋':'請把手舉到鏡頭前',hand.seen);
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+};
+}
+</script>
+</body>
+</html>
