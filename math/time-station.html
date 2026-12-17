@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時光車站站長</title>
+<meta name="claude:search" content="時光車站站長是一款練習時間加減的網頁小遊戲：火車誤點、提早或行駛一段車程，玩家撥動紙板時鐘、填寫時刻與班次表，算出列車到站或出發時間。畫面像手繪的紙本桌遊，有牛皮紙底、粗墨線、黑板時刻表和會開進月台的紅色火車。適合國小生練習時刻、時間量與經過時間。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Iansui&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#f3e7cc,#1f1b16);--card:light-dark(#fffaee,#2a251f);--ink:light-dark(#2b2118,#f0e4c8);--mute:light-dark(#6e5b45,#bba98a);
+--sh:light-dark(#2b2118,#bba98a);--line:light-dark(#d9c7a1,#4a4036);
+--red:#e04a2f;--mus:#f2b632;--teal:#2e7d8c;--sky:light-dark(#bfe1ea,#1c3340);--hill:light-dark(#9cc58a,#2c4636);--hill2:light-dark(#7fb070,#24392c);
+--chalk:#33433a;--hl:light-dark(#f2b63266,#f2b63238);--wood:#8a5a34;--ok:#2f8a4f;--bad:#c9381c;
+--wob:255px 18px 225px 18px/18px 225px 18px 255px;--wob2:14px 6px 18px 8px/8px 16px 6px 14px;
+--d:"Bangers","Iansui",cursive;--b:"Iansui","Bangers",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:18px/1.6 var(--b);overflow-x:clip;background:var(--paper);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
+
+/* 按鈕：紙片 + 墨線 + 硬陰影，懸停下沉 2px，按下下沉 4px */
+button{font:20px/1.1 var(--b);color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:var(--wob);
+ box-shadow:4px 4px 0 var(--sh);min-height:46px;padding:6px 16px;cursor:pointer;transform:translate(0,0);transition:transform .08s ease-out,box-shadow .08s ease-out,background .15s}
+button:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}
+button:active,button[aria-pressed=true]{transform:translate(4px,4px);box-shadow:0 0 0 var(--sh)}
+button[aria-pressed=true]{background:var(--mus);color:#2b2118}
+button:focus-visible,input:focus-visible,#clk:focus-visible{outline:3px dashed var(--red);outline-offset:4px}
+
+header{padding-block:18px 6px}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px}
+h1{margin:0;font:400 clamp(36px,6vw,52px)/1.05 var(--d);letter-spacing:.04em;color:var(--red);text-shadow:3px 3px 0 var(--sh)}
+h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;letter-spacing:.18em;color:var(--teal);text-shadow:none;margin-bottom:4px}
+.tabs,.seg{display:flex;flex-wrap:wrap;gap:10px}
+.tabs button{font-size:22px;padding-inline:20px}
+.opts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding-block:14px 16px}
+.opts button{font-size:17px;min-height:42px;padding-inline:12px}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}
+.opts input{appearance:none;width:24px;height:24px;border:3px solid var(--ink);border-radius:5px 3px 6px 2px;background:var(--card);display:grid;place-items:center;margin:0}
+.opts input:checked::after{content:"";width:12px;height:7px;border:solid var(--red);border-width:0 0 4px 4px;transform:rotate(-45deg) translate(1px,-1px)}
+
+.scene{line-height:0;border-block:3px solid var(--ink);background:var(--sky)}
+.scene svg{width:100%;height:clamp(160px,26vw,260px);display:block}
+#train{transition:transform 1.8s cubic-bezier(.2,.7,.25,1);transform:translateX(-430px)}
+@media(min-width:1000px){#train{transform:translateX(-860px)}}
+#train.in{transform:translateX(0)}#train.off{transition:none}
+
+.game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-block:28px 32px}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
+.card{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:var(--wob2);padding:22px 20px 20px;box-shadow:6px 6px 0 var(--sh)}
+.card::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:26px;margin-left:-55px;background:#f2b63288;border:1px solid #c9922066;transform:rotate(-3deg)}
+
+/* 進度：桌遊格子路線 */
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cars{display:flex;align-items:center;gap:0}
+.cars i{position:relative;display:grid;place-items:center;width:40px;height:40px;border:3px solid var(--ink);margin-left:-3px;background:var(--card);font:400 20px/1 "Bangers",cursive;font-style:normal}
+.cars i:first-child{margin-left:0;border-radius:10px 0 0 10px}.cars i:last-child{border-radius:0 10px 10px 0}
+.cars i.g2{background:var(--mus)}.cars i.g1{background:#9fd0de}.cars i.g0{background:repeating-linear-gradient(45deg,var(--line) 0 4px,var(--card) 4px 9px)}
+.cars i.now{background:var(--red);color:#fff}
+.cars i.now::after{content:"";position:absolute;top:-16px;left:8px;width:18px;height:12px;background:var(--ink);border-radius:4px 8px 2px 2px}
+.tix{margin-left:auto;font:400 24px/1 var(--d);letter-spacing:.04em;background:var(--red);color:#fff;padding:8px 18px;
+ -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+#shift{font:400 24px/1 var(--d);letter-spacing:.04em}
+
+.story{font-size:clamp(20px,2.5vw,23px);line-height:1.75;margin:0 0 18px}
+.story b{font:400 1.12em/1 var(--d);letter-spacing:.03em;color:var(--red);white-space:nowrap;background:linear-gradient(transparent 62%,var(--hl) 62%)}
+.say{display:inline-block;font-size:16px;color:var(--red);border:3px solid var(--red);border-radius:6px 3px 7px 2px;padding:0 8px;margin-right:8px;transform:rotate(-6deg);vertical-align:3px}
+
+/* 黑板時刻表 */
+.board{background:var(--chalk);color:#f4efe2;border:8px solid var(--wood);border-radius:6px;padding:14px;box-shadow:4px 4px 0 var(--sh),inset 0 0 30px #0006}
+.board h3{margin:0 0 10px;font-weight:400;font-size:18px;color:var(--mus);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell{border:2px dashed #f4efe266;border-radius:8px 4px 10px 3px;padding:6px 10px}
+.cell small{display:block;font-size:15px;color:#d8d2c2}
+.cell span{display:block;font:400 clamp(22px,3vw,30px)/1.25 var(--d);letter-spacing:.04em;overflow-wrap:anywhere}
+@media(max-width:600px){.cells{grid-template-columns:minmax(0,1fr)}.cell{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cell span{text-align:right}}
+.bwrap{position:relative}
+.stamp{position:absolute;right:-6px;top:-18px;font:400 30px/1 var(--b);color:var(--red);border:4px double var(--red);background:#fffaeecc;padding:6px 14px;border-radius:8px 4px 10px 3px;transform:rotate(-10deg);pointer-events:none}
+.stamp.g{color:var(--ok);border-color:var(--ok)}
+.stamp.pop{animation:stp .35s cubic-bezier(.3,1.6,.5,1)}@keyframes stp{0%{transform:rotate(-10deg) scale(2.4);opacity:0}100%{transform:rotate(-10deg) scale(1);opacity:1}}
+.tools{display:flex;gap:10px;margin-left:auto}
+.tools button{display:inline-flex;align-items:center;gap:8px;font-size:18px}
+.tools svg{width:22px;height:22px;flex:none}
+#snd .off{display:none}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=false] .off{display:inline}
+.rules{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:12px;text-align:left}
+.rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+.rules li span{display:grid;place-items:center;width:44px;height:44px;border:3px solid var(--ink);border-radius:8px 4px 10px 5px;background:var(--mus);color:#2b2118;font:400 24px/1 "Bangers",cursive}
+.rules li:nth-child(2) span{background:#9fd0de}.rules li:nth-child(3) span{background:var(--card);color:var(--ink)}.rules li:nth-child(4) span{background:var(--red);color:#fff}
+.over .card{max-height:calc(100vh - 32px);overflow:auto}
+#go1{width:100%;background:var(--red);color:#fff;font-size:24px}
+.cell.ask span{color:var(--mus)}.cell.ask.got span{color:#a7eab9}
+.tt{width:100%;border-collapse:collapse}
+.tt th{font-size:15px;color:#d8d2c2;font-weight:400;text-align:left;padding:4px 6px}
+.tt td{padding:5px 6px;font:400 26px/1 var(--d);letter-spacing:.04em;border-top:2px dashed #f4efe244}
+.tt input{width:100%;max-width:130px;height:46px;border:2px solid #f4efe2aa;border-radius:10px 4px 12px 5px;background:transparent;color:var(--mus);font:400 26px/1 var(--d);letter-spacing:.05em;padding:0 8px;text-align:center}
+.tt input::placeholder{color:#f4efe255}
+.tt input.ok{border-color:#a7eab9;color:#a7eab9}.tt input.bad{border-color:#ff8f73;border-style:dashed}
+
+/* 提示：筆記紙 + 跳格弧線 */
+.hint{margin-top:20px;border:3px solid var(--ink);border-radius:var(--wob2);padding:14px 16px 14px 34px;
+ background:linear-gradient(90deg,transparent 22px,#e04a2f88 22px 24px,transparent 24px),repeating-linear-gradient(var(--card) 0 31px,#2e7d8c33 31px 32px)}
+.hint p{margin:0 0 10px}.hint b{font-weight:400;color:var(--red)}
+.jumps{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 0}
+.jumps>b{font:400 22px/1 var(--d);letter-spacing:.03em;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:8px 3px 9px 4px;padding:6px 8px;white-space:nowrap}
+.jumps>b.q{border-color:var(--red);color:var(--red);border-style:dashed}
+.arr{display:inline-flex;flex-direction:column;align-items:center;padding:0 2px;line-height:1;color:var(--red)}
+.arr i{font-style:normal;font-size:16px;white-space:nowrap}
+.arr svg{width:64px;height:26px;margin-bottom:12px}
+
+.panel h2{margin:0 0 4px;font-weight:400;font-size:26px}
+.panel .sub{margin:0 0 14px;color:var(--mute);font-size:17px}
+.clockbox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#clk{width:min(100%,320px);aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%}
+#clk text{font:400 24px "Bangers",cursive;fill:#2b2118;text-anchor:middle;dominant-baseline:central}
+.readout{font:400 36px/1.1 var(--d);letter-spacing:.05em;min-height:40px}
+.turned{font-size:17px;color:var(--mute);min-height:24px}
+.nudge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,360px)}
+.nudge button{font:400 22px/1 var(--d);letter-spacing:.04em;padding-inline:6px}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+#goBtn{flex:1;background:var(--red);color:#fff;font-size:24px;min-height:56px}
+#hintBtn{background:var(--card)}
+.fields{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:22px}
+.fields input{width:96px;height:62px;font:400 36px/1 var(--d);text-align:center;border:3px solid var(--ink);border-radius:12px 5px 14px 6px;background:var(--paper)}
+.fields .seg button{min-height:58px}
+.msg{margin-top:16px;font-size:21px;min-height:30px}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px) rotate(-.5deg)}75%{transform:translateX(8px) rotate(.5deg)}}
+
+.teach{padding-block:0 40px;color:var(--mute);font-size:17px}
+.teach h2{color:var(--ink);font-weight:400;font-size:24px;margin:0 0 6px}
+.teach ul{margin:0;padding-left:22px}
+.over{position:fixed;inset:0;background:#1f1b16cc;display:grid;place-items:center;padding:16px;z-index:9}
+.over .card{max-width:440px;width:100%;text-align:center}
+.over h2{font-weight:400;font-size:28px;margin:4px 0 0}
+.over .big{font:400 52px/1.1 var(--d);color:var(--red);margin:4px 0;text-shadow:3px 3px 0 var(--sh)}
+.over #again{width:100%;background:var(--red);color:#fff;font-size:24px}
+.badge{width:130px;height:130px;margin:4px auto 0;transform:rotate(-8deg)}
+@media(prefers-reduced-motion:reduce){#train,button{transition:none}.shake,.stamp.pop{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+</svg>
+<header>
+  <div class="wrap bar">
+    <h1><small>TIME STATION</small>時光車站站長</h1>
+    <nav class="tabs" id="tabs" aria-label="關卡">
+      <button data-mode="clock">撥時鐘</button>
+      <button data-mode="calc">算一算</button>
+      <button data-mode="sched">排班次</button>
+    </nav>
+  </div>
+  <div class="wrap opts">
+    <div class="seg" id="lv" role="group" aria-label="難度">
+      <button data-lv="1">初級</button><button data-lv="2">中級</button><button data-lv="3">高級</button>
+    </div>
+    <div class="seg" id="fmt" role="group" aria-label="時制">
+      <button data-h24="0">上午／下午</button><button data-h24="1">24 時制</button>
+    </div>
+    <label><input type="checkbox" id="showDigi"> 時鐘下顯示電子時間</label>
+    <div class="tools">
+      <button id="snd" aria-pressed="true" aria-label="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>音效</button>
+      <button id="rulesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5q0-3 2.7-3t2.6 2.6q0 1.6-2 2.5q-.9.5-.9 2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>玩法</button>
+    </div>
+  </div>
+</header>
+
+<section class="scene" aria-hidden="true">
+<svg viewBox="-300 0 1600 250" preserveAspectRatio="xMidYMax slice">
+  <rect x="-300" width="1600" height="250" fill="var(--sky)"/>
+  <g filter="url(#rough)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+    <g stroke-linecap="round"><circle cx="925" cy="52" r="24" fill="var(--mus)"/>
+      <path d="M925 14v-8M925 98v-8M887 52h-8M971 52h-8M898 25l-6-6M958 85l-6-6M952 25l6-6M892 85l6-6" fill="none"/></g>
+    <path d="M110 58q10-22 36-14q14-18 38-4q24-2 22 18z" fill="#fffaee"/>
+    <path d="M400 40q8-16 28-10q12-12 28 0q18 0 14 14z" fill="#fffaee"/>
+    <path d="M-310 150Q-160 110 -10 172Q120 104 240 160T480 152T720 166T1010 140T1310 158V260H-310Z" fill="var(--hill)"/>
+    <path d="M-310 186Q-160 160 -10 194Q160 152 320 186T640 182T1010 176T1310 186V260H-310Z" fill="var(--hill2)"/>
+    <path d="M-200 176l6-26 6 26zM60 180l6-26 6 26zM300 170l7-30 7 30zM520 178l6-24 6 24zM1010 172l6-26 6 26zM1180 178l7-30 7 30z" fill="#5a8a4e"/>
+    <path d="M-170 64q10-20 34-12q14-16 36-2q22 0 20 18z" fill="#fffaee"/>
+    <path d="M1060 30q8-16 28-10q12-12 28 0q18 0 14 14z" fill="#fffaee"/>
+    <rect x="590" y="94" width="300" height="108" fill="#fff3d6"/>
+    <polygon points="566,98 740,46 914,98" fill="var(--teal)"/>
+    <rect x="688" y="58" width="104" height="24" rx="4" fill="#fffaee"/>
+    <rect x="618" y="122" width="40" height="80" fill="var(--teal)"/><rect x="822" y="122" width="40" height="80" fill="var(--teal)"/>
+    <rect x="626" y="130" width="24" height="24" fill="var(--mus)"/><rect x="830" y="130" width="24" height="24" fill="var(--mus)"/>
+    <circle cx="740" cy="126" r="27" fill="#fffaee" stroke-width="5"/>
+    <rect x="-310" y="202" width="1620" height="12" fill="#cdbf9f"/>
+    <rect x="-310" y="214" width="1620" height="40" fill="#8a6a50"/>
+    <path d="M-310 228h1620" fill="none"/>
+  </g>
+  <path d="M-290 240h1600" stroke="#5c4536" stroke-width="7" stroke-dasharray="10 22"/>
+  <text x="740" y="76" text-anchor="middle" font-size="17" fill="#2b2118" font-family="Iansui,cursive">時光車站</text>
+  <line id="sh" x1="740" y1="126" x2="740" y2="112" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/>
+  <line id="sm" x1="740" y1="126" x2="740" y2="106" stroke="#e04a2f" stroke-width="3" stroke-linecap="round"/>
+  <g id="train">
+    <g transform="translate(60 0)" filter="url(#rough)" stroke="#2b2118" stroke-width="3" stroke-linejoin="round">
+      <rect x="0" y="146" width="150" height="70" rx="10" fill="var(--red)"/>
+      <rect x="12" y="158" width="126" height="24" rx="5" fill="#ffe9a8"/>
+      <rect x="160" y="146" width="150" height="70" rx="10" fill="var(--red)"/>
+      <rect x="172" y="158" width="126" height="24" rx="5" fill="#ffe9a8"/>
+      <path d="M320 216V156q0-10 10-10h70q50 4 62 50l4 20z" fill="var(--red)"/>
+      <path d="M392 158h16q30 4 38 28h-54z" fill="#bfe6fa"/>
+      <rect x="332" y="158" width="48" height="24" rx="5" fill="#ffe9a8"/>
+      <path d="M0 194h150M160 194h150M320 194h144" fill="none" stroke="#fffaee" stroke-width="5"/>
+      <rect x="150" y="178" width="10" height="18" fill="#2b2118"/><rect x="310" y="178" width="10" height="18" fill="#2b2118"/>
+      <circle cx="456" cy="204" r="5" fill="var(--mus)"/>
+      <g fill="#2b2118"><circle cx="30" cy="220" r="10"/><circle cx="120" cy="220" r="10"/><circle cx="190" cy="220" r="10"/><circle cx="280" cy="220" r="10"/><circle cx="350" cy="220" r="10"/><circle cx="430" cy="220" r="10"/></g>
+    </g>
+    <text x="135" y="212" font-size="15" fill="#fffaee" font-family="Iansui,cursive" text-anchor="middle">時光號</text>
+  </g>
+</svg>
+</section>
+
+<main class="wrap game">
+  <section class="card">
+    <div class="prog"><span id="shift">1 / 6</span><span class="cars" id="cars"></span><span class="tix" id="tix">車票 0</span></div>
+    <p class="story" id="story"></p>
+    <div class="bwrap"><div class="board" id="board"></div><div class="stamp" id="stamp" hidden></div></div>
+    <div class="hint" id="hint" hidden></div>
+  </section>
+  <section class="card panel" id="panel">
+    <div id="pClock" class="clockbox">
+      <h2>撥動時鐘</h2>
+      <p class="sub">拖曳長針或短針，或用按鈕往後（＋）、往前（－）撥。</p>
+      <svg id="clk" viewBox="0 0 200 200" tabindex="0" role="slider" aria-label="時鐘"></svg>
+      <div class="readout" id="readout"></div>
+      <div class="turned" id="turned"></div>
+      <div class="nudge">
+        <button data-n="-60">−1 時</button><button data-n="-5">−5 分</button><button data-n="-1">−1 分</button>
+        <button data-n="60">+1 時</button><button data-n="5">+5 分</button><button data-n="1">+1 分</button>
+      </div>
+    </div>
+    <div id="pForm"></div>
+    <div class="btns">
+      <button id="hintBtn">提示</button>
+      <button id="goBtn">確認發車</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+</main>
+
+<section class="wrap teach">
+  <h2>給老師與家長</h2>
+  <ul>
+    <li>撥時鐘：從原定時刻出發，把指針往後（誤點）或往前（提早、倒推出發）撥，建立「時間往前走、往回走」的感覺。</li>
+    <li>算一算：求結束時刻、開始時刻與經過時間；提示用「先湊整點」的跳格法拆解。</li>
+    <li>排班次：用固定間隔推算下一班，再加上車程求抵達，練習連續加法。</li>
+    <li>初級不跨整點、5 分一格；中級會跨整點；高級有任意分鐘、超過 1 小時的車程。一班 6 題，第一次就答對得 2 張車票。</li>
+  </ul>
+</section>
+
+<div class="over" id="rules" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="ruT">
+    <h2 id="ruT">站長守則</h2>
+    <ol class="rules">
+      <li><span>1</span><div>聽廣播：火車誤點、提早，或是新路線要排班次。</div></li>
+      <li><span>2</span><div>撥時鐘或填時刻，算好了就按「確認發車」。</div></li>
+      <li><span>3</span><div>答錯會出現跳格提示：先湊到整點，再加減剩下的分鐘。</div></li>
+      <li><span>4</span><div>一班 6 題，第一次答對拿 2 張車票。拿到 11 張以上就是金牌站長！</div></li>
+    </ol>
+    <button id="go1">開始值班</button>
+  </div>
+</div>
+
+<div class="over" id="over" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="ovT">
+    <svg class="badge" viewBox="0 0 130 130" filter="url(#rough)"><circle cx="65" cy="65" r="58" fill="none" stroke="#e04a2f" stroke-width="6"/><circle cx="65" cy="65" r="47" fill="none" stroke="#e04a2f" stroke-width="2"/><path d="M36 80h58v10H36zM42 50h46v28H42z" fill="#e04a2f"/><rect x="48" y="56" width="34" height="10" rx="2" fill="#fffaee"/><circle cx="52" cy="94" r="6" fill="#e04a2f"/><circle cx="78" cy="94" r="6" fill="#e04a2f"/><text x="65" y="36" text-anchor="middle" font-family="Bangers,cursive" font-size="16" fill="#e04a2f" letter-spacing="2">TIME STATION</text></svg>
+    <h2 id="ovT">值班結束！</h2>
+    <div class="big" id="ovRank"></div>
+    <p id="ovTxt"></p>
+    <button id="again">再值一班</button>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+const STN=['晨曦站','鐘塔站','雲朵站','彩虹站','海風站','楓葉站','星光站','蘋果站','燈塔站'];
+const TRN=['時光號','星月號','彩虹號','小雲號','流星號','海豚號'];
+const WHY=['一群鴨子在軌道上散步','突然下起大雷雨','號誌燈打瞌睡了','月台上要救一隻小貓','車長在等一位跑很快的阿公','一陣大風把站牌吹歪了'];
+const PER=6,KEY='time-station-v1';
+let S,best={};
+try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+
+const md=t=>((t%1440)+1440)%1440;
+const half=t=>md(t)<720;
+function fmt(t,short){t=md(t);const h=t/60|0,mm=String(t%60).padStart(2,'0');
+  if(S.h24)return String(h).padStart(2,'0')+':'+mm;
+  return(short?'':(h<12?'上午 ':'下午 '))+(h%12||12)+':'+mm}
+function dur(d){const h=d/60|0,m=d%60;return[h&&h+' 小時',m&&m+' 分鐘'].filter(Boolean).join(' ')||'0 分鐘'}
+const ok12=ts=>S.h24||ts.every(t=>(md(t)/60|0)!==12);
+
+function pair(){
+  for(let i=0;i<5000;i++){
+    const st=S.lv<3?5:1,a=R(Math.ceil(360/st),Math.floor(1200/st))*st;
+    const D=S.lv===1?R(1,11)*5:S.lv===2?R(1,23)*5:R(15,200);
+    const b=a+D,am=a%60;
+    if(S.lv===1&&am+D>=60)continue;
+    if(S.lv>1&&am+D<60)continue;
+    if(b>=1380||!ok12([a,b]))continue;
+    if(!S.h24&&S.lv<3&&half(a)!==half(b))continue;
+    return{a,b,D}}
+  return{a:495,b:520,D:25}}
+
+function genSched(){
+  for(let i=0;i<5000;i++){
+    const lv=S.lv;
+    const iv=lv===1?pick([10,15,20,30]):lv===2?pick([25,35,40,45,50]):pick([55,65,70,75,80,95]);
+    const tv=lv===1?pick([15,20,25,30]):lv===2?R(5,11)*5:R(40,130);
+    const first=R(72,240)*5,dep=[0,1,2,3].map(i=>first+i*iv),arr=dep.map(d=>d+tv),all=[...dep,...arr];
+    if(Math.max(...all)>=1380||!ok12(all))continue;
+    if(!S.h24&&new Set(all.map(half)).size>1)continue;
+    const s=shuf(STN);
+    return{type:'sched',iv,tv,dep,arr,train:pick(TRN),s1:s[0],s2:s[1],
+      blanks:['d1','d2','d3',...(lv===3?['a0']:[]),'a1','a2','a3']}}
+}
+
+const CK=KEY+'-cfg';let cfg={};try{cfg=JSON.parse(localStorage.getItem(CK))||{}}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify({mode:S.mode,lv:S.lv,h24:S.h24,digi:S.digi,snd:cfg.snd,seen:cfg.seen}))}catch(e){}};
+let AC=null;
+function tone(f,t0,d,type,g,f2){if(cfg.snd===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume?.()}catch(e){return}
+  const a=AC,t=a.currentTime+t0,o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+const sfx={tap:()=>tone(380,0,.06,'triangle',.09,240),tick:()=>tone(1600,0,.025,'square',.025),
+  ok:()=>{tone(660,0,.16,'triangle',.15);tone(880,.11,.16,'triangle',.15);tone(1320,.22,.3,'triangle',.13);tone(1180,.6,.55,'sine',.05,1260);tone(1480,.6,.55,'sine',.04,1560)},
+  bad:()=>{tone(230,0,.16,'sawtooth',.05,190);tone(170,.15,.24,'sawtooth',.05,130)},
+  stamp:()=>tone(140,0,.1,'square',.08,60)};
+function stamp(t,good){const e=$('#stamp');S.stamp=t?[t,good]:null;e.hidden=!t;if(!t)return;e.textContent=t;e.className='stamp pop'+(good?' g':'');setTimeout(sfx.stamp,60)}
+function init(){S={mode:cfg.mode||'clock',lv:cfg.lv||1,h24:!!cfg.h24,digi:cfg.digi!==false,n:0,tickets:0,log:[],q:null,cur:0,inp:{},tries:0,done:false,hintOn:false,pm:false,msg:'',mcls:''};newShift()}
+function newShift(){S.n=0;S.tickets=0;S.log=[];newQ()}
+function newQ(){
+  Object.assign(S,{tries:0,done:false,hintOn:false,inp:{},checked:{},msg:'',mcls:''});stamp(null);
+  if(S.mode==='sched')S.q=genSched();
+  else{
+    const type=pick(S.mode==='clock'?['late','late','early','dep']:['late','early','dep','dur']);
+    const{a,b,D}=pair(),s=shuf(STN);
+    const q={type,a,b,D,train:pick(TRN),s1:s[0],s2:s[1],why:pick(WHY)};
+    q.ans=type==='late'?b:type==='dur'?D:a;
+    q.from=type==='late'||type==='dur'?a:b;
+    S.q=q;S.cur=q.from;S.pm=!half(q.from)}
+  trainOut();render()}
+
+/* ---------- 跳格提示 ---------- */
+function jAdd(t,d){const p=[[t,'']],h=d/60|0;let r=d%60;
+  if(h){t+=h*60;p.push([t,'+'+h+' 小時'])}
+  if(r){const k=60-t%60;if(t%60&&r>k){t+=k;p.push([t,'+'+k+' 分']);r-=k}t+=r;p.push([t,'+'+r+' 分'])}
+  return p}
+function jSub(t,d){const p=[[t,'']],h=d/60|0;let r=d%60;
+  if(h){t-=h*60;p.push([t,'−'+h+' 小時'])}
+  if(r){const k=t%60;if(k&&r>k){t-=k;p.push([t,'−'+k+' 分']);r-=k}t-=r;p.push([t,'−'+r+' 分'])}
+  return p}
+function jDur(a,b){const p=[[a,'']];let t=a;
+  if(t%60&&b-t>=60-t%60){const k=60-t%60;t+=k;p.push([t,'+'+k+' 分'])}
+  const h=(b-t)/60|0;if(h){t+=h*60;p.push([t,'+'+h+' 小時'])}
+  if(b>t)p.push([b,'+'+(b-t)+' 分']);return p}
+function jumpHTML(p,hideLast){return'<div class="jumps">'+p.map(([t,l],i)=>{const last=i===p.length-1&&hideLast;
+  return(i?`<span class="arr"><i>${l}</i><svg viewBox="0 0 64 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 22Q32-6 58 20"/><path d="M50 18l8 3 1-9"/></svg></span>`:'')+`<b class="${last?'q':''}">${last?'?':fmt(t)}</b>`}).join('')+'</div>'}
+
+function hintHTML(){
+  const q=S.q,rv=S.done;
+  if(q.type==='sched'){
+    const bad=q.blanks.find(id=>!same(parseT(S.inp[id]),cellAns(id)))||q.blanks[0];
+    const i=+bad[1],isD=bad[0]==='d';
+    const p=isD?jAdd(q.dep[i-1],q.iv):jAdd(q.dep[i],q.tv);
+    return`<p><b>每 ${dur(q.iv)} 一班</b>：下一班出發 = 上一班出發 + ${dur(q.iv)}。<br><b>抵達</b> = 出發 + 車程 ${dur(q.tv)}。</p>
+      <p>${isD?`第 ${i+1} 班出發`:`第 ${i+1} 班抵達`}可以這樣跳：</p>${jumpHTML(p,!rv)}`}
+  let tip,p;
+  if(q.type==='late'){tip='誤點，時間要<b>往後加</b>。先加整小時，再湊到整點，最後加剩下的分鐘。';p=jAdd(q.a,q.D)}
+  if(q.type==='early'){tip='提早，時間要<b>往前減</b>。先減整小時，再退到整點，最後減剩下的分鐘。';p=jSub(q.b,q.D)}
+  if(q.type==='dep'){tip='從抵達時間<b>倒推</b>車程，就是出發時間。';p=jSub(q.b,q.D)}
+  if(q.type==='dur'){tip='從出發數到抵達：先湊到整點，再數整小時，最後數分鐘，全部加起來。';p=jDur(q.a,q.b);
+    const parts=p.slice(1).map(x=>x[1].slice(1)).join(' + ');
+    return`<p>${tip}</p>${jumpHTML(p,false)}<p style="margin-top:8px">合起來：${parts} = <b>${rv?dur(q.D):'?'}</b></p>`}
+  return`<p>${tip}</p>${jumpHTML(p,!rv)}`}
+
+/* ---------- 畫面 ---------- */
+function storyHTML(q){
+  const say='<span class="say">廣播</span>';
+  if(q.type==='late')return`${say}${q.train}原定 <b>${fmt(q.a)}</b> 抵達${q.s2}，因為${q.why}，誤點 <b>${dur(q.D)}</b>。站長，火車幾點會到？`;
+  if(q.type==='early')return`${say}${q.train}今天一路順風，比原定的 <b>${fmt(q.b)}</b> 提早 <b>${dur(q.D)}</b> 到${q.s2}。實際幾點到站？`;
+  if(q.type==='dep')return`${say}${q.train}從${q.s1}開往${q.s2}，車程 <b>${dur(q.D)}</b>，在 <b>${fmt(q.b)}</b> 抵達。它是幾點從${q.s1}出發的？`;
+  if(q.type==='dur')return`${say}${q.train} <b>${fmt(q.a)}</b> 從${q.s1}出發，<b>${fmt(q.b)}</b> 抵達${q.s2}。這趟車程花了多久？`;
+  return`${say}新路線開通！${q.train}從${q.s1}開往${q.s2}，第一班 <b>${fmt(q.dep[0])}</b> 出發，<b>每 ${dur(q.iv)}</b> 一班，車程 <b>${dur(q.tv)}</b>。請把班次表排好。`}
+
+function boardHTML(q){
+  const ans=S.done?(q.type==='dur'?dur(q.D):fmt(q.ans)):'??',cls='cell ask'+(S.done?' got':'');
+  const c=(l,v,k='cell')=>`<div class="${k}"><small>${l}</small><span>${v}</span></div>`;
+  let cells;
+  if(q.type==='late')cells=c('原定到站',fmt(q.a))+c('狀態','誤點 '+dur(q.D))+c('預計到站',ans,cls);
+  if(q.type==='early')cells=c('原定到站',fmt(q.b))+c('狀態','提早 '+dur(q.D))+c('實際到站',ans,cls);
+  if(q.type==='dep')cells=c('抵達'+q.s2,fmt(q.b))+c('車程',dur(q.D))+c('從'+q.s1+'出發',ans,cls);
+  if(q.type==='dur')cells=c('出發',fmt(q.a))+c('抵達',fmt(q.b))+c('車程',ans,cls);
+  return`<h3><span>${q.train}　${q.s1} → ${q.s2}</span><span>月台 ${R(1,4)}</span></h3><div class="cells">${cells}</div>`}
+
+function schedHTML(q){
+  const pm=!S.h24?`<p class="sub">${half(q.dep[0])?'上午':'下午'}班次，填「時:分」，例如 8:40。</p>`:'<p class="sub">用 24 時制填「時:分」，例如 14:05。</p>';
+  const cell=id=>{const i=+id[1],v=(id[0]==='d'?q.dep:q.arr)[i];
+    if(!q.blanks.includes(id))return fmt(v,true);
+    const st=S.checked?.[id]||'';
+    return`<input id="${id}" inputmode="numeric" autocomplete="off" aria-label="第 ${i+1} 班${id[0]==='d'?'出發':'抵達'}" class="${st}" value="${esc(S.inp[id]??'')}" ${S.done?'readonly':''}>`};
+  return`<h2>排班次</h2>${pm}<div class="board"><h3><span>${q.train} 班次表</span><span>每 ${dur(q.iv)}｜車程 ${dur(q.tv)}</span></h3>
+  <table class="tt"><thead><tr><th>班次</th><th>${q.s1} 出發</th><th>${q.s2} 抵達</th></tr></thead><tbody>
+  ${[0,1,2,3].map(i=>`<tr><td>${i+1}</td><td>${cell('d'+i)}</td><td>${cell('a'+i)}</td></tr>`).join('')}</tbody></table></div>`}
+
+function formHTML(q){
+  if(q.type==='dur')return`<h2>車程花了多久？</h2><p class="sub">填入小時與分鐘。</p>
+    <div class="fields"><input id="fh" type="number" inputmode="numeric" min="0" max="12" value="${esc(S.inp.fh??'')}" aria-label="小時"> 小時
+    <input id="fm" type="number" inputmode="numeric" min="0" max="59" value="${esc(S.inp.fm??'')}" aria-label="分鐘"> 分鐘</div>`;
+  const ap=S.h24?'':`<div class="seg" role="group" aria-label="上午或下午"><button data-pm="0" aria-pressed="${!S.pm}">上午</button><button data-pm="1" aria-pressed="${S.pm}">下午</button></div>`;
+  return`<h2>${q.type==='late'?'預計幾點到站？':q.type==='early'?'實際幾點到站？':'幾點出發？'}</h2><p class="sub">${S.h24?'用 24 時制填寫。':'選上午或下午，再填時和分。'}</p>
+    <div class="fields">${ap}<input id="fh" type="number" inputmode="numeric" min="${S.h24?0:1}" max="${S.h24?23:12}" value="${esc(S.inp.fh??'')}" aria-label="時"> 時
+    <input id="fm" type="number" inputmode="numeric" min="0" max="59" value="${esc(S.inp.fm??'')}" aria-label="分"> 分</div>`}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function render(){
+  const q=S.q;
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  $$('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lv===S.lv));
+  $$('#fmt button').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.h24===S.h24));
+  $('#showDigi').checked=S.digi;
+  $('#shift').textContent=`${Math.min(S.n+1,PER)} / ${PER}`;
+  $('#cars').innerHTML=Array.from({length:PER},(_,i)=>`<i class="${i<S.log.length?'g'+S.log[i]:i===S.n?'now':''}">${i+1}</i>`).join('');
+  $('#tix').textContent='車票 '+S.tickets;
+  $('#story').innerHTML=storyHTML(q);
+  const bd=$('#board');
+  if(q.type==='sched'){bd.innerHTML=`<h3><span>${q.train}　${q.s1} → ${q.s2}</span></h3><div class="cells"><div class="cell"><small>首班出發</small><span>${fmt(q.dep[0])}</span></div><div class="cell"><small>班距</small><span>${dur(q.iv)}</span></div><div class="cell"><small>車程</small><span>${dur(q.tv)}</span></div></div>`}
+  else bd.innerHTML=boardHTML(q);
+  $('#pClock').hidden=S.mode!=='clock';
+  $('#pForm').innerHTML=S.mode==='calc'?formHTML(q):S.mode==='sched'?schedHTML(q):'';
+  const h=$('#hint');h.hidden=!S.hintOn;if(S.hintOn)h.innerHTML=hintHTML();
+  $('#goBtn').textContent=S.done?(S.n+1>=PER?'看值班成績':'下一班車'):'確認發車';
+  $('#hintBtn').hidden=S.done;
+  $('#msg').textContent=S.msg;$('#msg').className='msg '+S.mcls;
+  drawClock();save()}
+
+/* ---------- 時鐘 ---------- */
+const clk=$('#clk');
+clk.innerHTML=`<circle cx="102" cy="102" r="95" fill="#2b2118" opacity=".85"/><circle cx="98" cy="98" r="95" fill="#fffaee" stroke="#2b2118" stroke-width="5" filter="url(#rough)"/>`+
+  Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=i%5?86:80;return`<line x1="${100+Math.sin(a)*r1}" y1="${100-Math.cos(a)*r1}" x2="${100+Math.sin(a)*90}" y2="${100-Math.cos(a)*90}" stroke="#2b2118" stroke-width="${i%5?1.2:3.5}" stroke-linecap="round"/>`}).join('')+
+  Array.from({length:12},(_,i)=>{const n=i+1,a=n*30*Math.PI/180;return`<text x="${100+Math.sin(a)*68}" y="${100-Math.cos(a)*68}">${n}</text>`}).join('')+
+  `<path id="ch" d="M100 108L93 100L100 50L107 100Z" fill="#2b2118" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+   <path id="cm" d="M100 110L95 100L100 22L105 100Z" fill="#e04a2f" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+   <circle cx="100" cy="100" r="7" fill="#f2b632" stroke="#2b2118" stroke-width="3"/>`;
+function drawClock(){
+  const q=S.q,t=S.mode==='clock'?S.cur:(q.type==='sched'?q.dep[0]:q.from);
+  const ha=(md(t)%720)/2,ma=(t%60)*6;
+  $('#ch').setAttribute('transform',`rotate(${ha} 100 100)`);$('#cm').setAttribute('transform',`rotate(${ma} 100 100)`);
+  $('#sh').setAttribute('transform',`rotate(${ha} 740 124)`);$('#sm').setAttribute('transform',`rotate(${ma} 740 124)`);
+  if(S.mode!=='clock')return;
+  $('#readout').textContent=S.digi?fmt(S.cur):'';
+  clk.setAttribute('aria-valuetext',fmt(S.cur));
+  const d=S.cur-q.from;
+  $('#turned').textContent=S.hintOn&&!S.done?(d===0?'還沒撥動':`已${d>0?'往後':'往前'}撥 ${dur(Math.abs(d))}`):''}
+function setCur(t){if(S.done)return;t=md(t);if(t!==S.cur)sfx.tick();S.cur=t;drawClock();save()}
+function nearest(v,per){let b=v,bd=1e9;for(let k=-3;k<=3;k++){const c=v+k*per,d=Math.abs(c-S.cur);if(d<bd){bd=d;b=c}}return b}
+function pol(e){const r=clk.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*200-100,y=(e.clientY-r.top)/r.height*200-100;
+  return{ang:(Math.atan2(x,-y)*180/Math.PI+360)%360,r:Math.hypot(x,y)}}
+let drag=null;
+function move(e){const{ang}=pol(e),st=S.lv<3?5:1;
+  if(drag==='m'){const m=(Math.round(ang/6/st)*st)%60;setCur(nearest(Math.floor(S.cur/60)*60+m,60))}
+  else{const m=S.cur%60;let h=Math.round((ang-m*.5)/30);h=((h%12)+12)%12;setCur(nearest(h*60+m,720))}}
+clk.addEventListener('pointerdown',e=>{if(S.done)return;const{ang,r}=pol(e),ha=(md(S.cur)%720)/2,diff=Math.abs(((ang-ha+540)%360)-180);
+  drag=r<60&&diff<30?'h':'m';clk.setPointerCapture(e.pointerId);clk.style.cursor='grabbing';move(e);e.preventDefault()});
+clk.addEventListener('pointermove',e=>{if(drag)move(e)});
+for(const x of['pointerup','pointercancel'])clk.addEventListener(x,()=>{drag=null;clk.style.cursor=''});
+clk.addEventListener('keydown',e=>{const st=S.lv<3?5:1,k={ArrowRight:st,ArrowUp:st,ArrowLeft:-st,ArrowDown:-st,PageUp:60,PageDown:-60}[e.key];
+  if(k){setCur(S.cur+k);e.preventDefault()}});
+$$('.nudge button').forEach(b=>b.addEventListener('click',()=>setCur(S.cur+ +b.dataset.n)));
+
+/* ---------- 判斷答案 ---------- */
+function parseT(s){if(s==null)return null;s=String(s).replace(/[：時點.]/g,':').replace(/[分\s]/g,'');
+  const m=s.match(/^(\d{1,2}):(\d{1,2})$/)||s.match(/^(\d{1,2})(\d{2})$/);if(!m)return null;
+  const h=+m[1],mi=+m[2];return h>23||mi>59?null:h*60+mi}
+function same(v,t){return v!=null&&(md(v)===md(t)||(!S.h24&&md(v+720)===md(t)))}
+function cellAns(id){return(id[0]==='d'?S.q.dep:S.q.arr)[+id[1]]}
+
+function answerTime(){
+  const q=S.q;
+  if(S.mode==='clock')return{ok:md(S.cur)===md(q.ans)};
+  if(S.mode==='calc'){
+    const hs=S.inp.fh,ms=S.inp.fm;
+    if(hs==null||hs===''||ms==null||ms==='')return{empty:true};
+    const h=+hs,m=+ms;
+    if(q.type==='dur')return{ok:h*60+m===q.D};
+    const t=S.h24?h*60+m:(h%12+(S.pm?12:0))*60+m;
+    return{ok:md(t)===md(q.ans)}}
+  S.checked={};let all=true,any=false;
+  for(const id of q.blanks){const v=parseT(S.inp[id]);if(S.inp[id])any=true;const ok=same(v,cellAns(id));S.checked[id]=ok?'ok':'bad';if(!ok)all=false}
+  if(!any){S.checked={};return{empty:true}}
+  return{ok:all}}
+
+function go(){
+  if(S.done){S.log.length>S.n||S.log.push(0);S.n++;if(S.n>=PER){finish();return}S.checked={};newQ();return}
+  const r=answerTime(),q=S.q;
+  if(r.empty){S.msg='先填好答案再發車喔！';S.mcls='bad';render();return}
+  if(r.ok){const g=S.tries===0?2:1;S.tickets+=g;S.log.push(g);S.done=true;S.hintOn=false;
+    S.msg=g===2?pick(['準時進站！拿到 2 張車票。','站長好厲害！2 張車票。','完全正確，旅客都笑了！'])+'':'改正成功，拿到 1 張車票。';S.mcls='good';
+    if(S.mode==='sched')S.checked=Object.fromEntries(q.blanks.map(i=>[i,'ok']));
+    render();trainIn();sfx.ok();stamp(g===2?'準點抵達':'改正成功',true);return}
+  S.tries++;sfx.bad();
+  if(S.tries>=2){S.done=true;S.hintOn=true;S.log.push(0);
+    if(S.mode==='clock')S.cur=md(q.ans);
+    if(S.mode==='calc'){const a=q.type==='dur'?q.D:md(q.ans);
+      if(q.type==='dur')S.inp={fh:String(a/60|0),fm:String(a%60)};else{const h=a/60|0;S.pm=h>=12;S.inp={fh:String(S.h24?h:(h%12||12)),fm:String(a%60)}}}
+    if(S.mode==='sched')for(const id of q.blanks)S.inp[id]=fmt(cellAns(id),true);
+    S.msg='答案是 '+(q.type==='dur'?dur(q.D):q.type==='sched'?'看上方的班次表':fmt(q.ans))+'。看看提示怎麼跳的。';S.mcls='bad';
+    render();trainIn();stamp('看解法',false);return}
+  S.hintOn=true;S.msg='差一點！看看下方的跳格提示，再試一次。';S.mcls='bad';render();
+  const p=$('#panel');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+
+function finish(){
+  const k=S.mode+S.lv,t=S.tickets;best[k]=Math.max(best[k]||0,t);try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}
+  $('#ovRank').textContent=t>=11?'金牌站長':t>=8?'站長':t>=5?'副站長':'見習站長';
+  $('#ovTxt').textContent=`這一班拿到 ${t} / ${PER*2} 張車票，這個關卡最佳紀錄 ${best[k]} 張。`;
+  $('#over').hidden=false;$('#again').focus();sfx.ok()}
+
+/* ---------- 火車 ---------- */
+const tr=$('#train');
+function trainOut(){tr.classList.add('off');tr.classList.remove('in');void tr.getBoundingClientRect();tr.classList.remove('off')}
+function trainIn(){requestAnimationFrame(()=>tr.classList.add('in'))}
+
+/* ---------- 事件 ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.mode!==S.mode){S.mode=b.dataset.mode;newShift()}});
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.lv!==S.lv){S.lv=+b.dataset.lv;newShift()}});
+$('#fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!!+b.dataset.h24!==S.h24){S.h24=!!+b.dataset.h24;newShift()}});
+$('#showDigi').addEventListener('change',e=>{S.digi=e.target.checked;drawClock();save()});
+$('#pForm').addEventListener('input',e=>{if(e.target.id){S.inp[e.target.id]=e.target.value;if(S.checked)delete S.checked[e.target.id];e.target.classList.remove('ok','bad');save()}});
+$('#pForm').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(b&&!S.done){S.pm=b.dataset.pm==='1';$$('[data-pm]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+$('#pForm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go()}});
+$('#goBtn').addEventListener('click',go);
+$('#hintBtn').addEventListener('click',()=>{S.hintOn=!S.hintOn;render()});
+$('#again').addEventListener('click',()=>{$('#over').hidden=true;newShift()});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))sfx.tap()},true);
+$('#snd').addEventListener('click',()=>{cfg.snd=cfg.snd===false;$('#snd').setAttribute('aria-pressed',cfg.snd!==false);saveCfg()});
+const openRules=()=>{$('#rules').hidden=false;$('#go1').focus()};
+$('#rulesBtn').addEventListener('click',openRules);
+$('#go1').addEventListener('click',()=>{$('#rules').hidden=true;cfg.seen=1;saveCfg();$('#goBtn').focus()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#rules').hidden)$('#go1').click();else if(!$('#over').hidden)$('#again').click()});
+
+function save(){saveCfg()}
+function start(d){$('#snd').setAttribute('aria-pressed',cfg.snd!==false);
+  if(d&&d.q){S=d;trainOut();if(S.done)tr.classList.add('in');render();if(S.stamp){const e=$('#stamp');e.hidden=false;e.textContent=S.stamp[0];e.className='stamp'+(S.stamp[1]?' g':'')}}else init();
+  if(!cfg.seen)openRules();
+  window.claude?.hot?.snapshot?.(()=>S)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
