@@ -129,6 +129,16 @@ body.read.hint #rBig{font-size:72px}
 body.read.hint #rName{font-size:20px}
 body.read.hint #figWrap{display:flex}
 #rHint{display:none;margin-top:6px}
+#rMemo{display:none;font-size:28px;font-weight:900;color:var(--lav);line-height:1.4}
+#rMemo span{font-size:16px;font-weight:400;color:var(--muted)}
+body.memo #rMemo{display:block}
+body.memo #rBig,body.memo #rName,body.memo #rNext{display:none}
+body.memo.hint #rBig{display:block;font-size:110px}
+body.memo.hint #rMemo{display:none}
+body.memo.hint #figWrap{display:none}
+.memo-card{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px 10px;border-radius:18px;background:rgba(255,255,255,.6);border:2px dashed #c3c8e3;text-align:center}
+.memo-card b{font-size:40px;color:var(--acc);line-height:1.1}
+.memo-card .muted{font-size:15px}
 body.read.ask #rHint{display:inline-flex}
 #sheet.noname small{display:none}
 .shead{display:flex;align-items:center;gap:8px}
@@ -159,6 +169,7 @@ button.go{margin-left:auto;min-height:44px;padding:6px 22px;font-size:17px}
 .stf .miss{fill:#e0894a;stroke:#e0894a}.stf .nh.open.miss{fill:#fff}
 .stf .now{fill:var(--acc);stroke:var(--acc)}.stf .nh.open.now{fill:#fff;stroke-width:2.4}
 .stf .lab.now{font-weight:700;fill:var(--acc)}
+.stf .num{font:700 14px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle}
 .stf .halo{fill:rgba(127,136,230,.18);stroke:none}
 .sfoot{font-size:12px;text-align:right;margin-top:2px}
 .n .d{display:inline-block;padding:0 1px 2px}
@@ -238,7 +249,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </style>
 <header>
   <h1 class="logo">直笛小樂手</h1>
-  <span class="sub">英式指法 · v2.9.0</span>
+  <span class="sub">英式指法 · v2.10.0</span>
   <p id="total" class="tot"></p>
   <nav>
     <button data-mode="practice" aria-pressed="true">單音</button>
@@ -263,7 +274,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
     <svg id="fig" viewBox="0 0 300 470" role="img" aria-label="直笛指法圖"></svg>
     <div id="cover"><div>想一想，這個音怎麼按？</div><button id="btnHint" class="pri">看提示</button></div>
   </div>
-  <div id="readWrap" aria-live="polite"><div id="rBig"></div><div id="rName"></div><div id="rNext"></div><button id="rHint">想不起來？看指法提示</button></div>
+  <div id="readWrap" aria-live="polite"><div id="rMemo">🎵 背譜挑戰<br><span>不看譜，用記的吹出來！</span></div><div id="rBig"></div><div id="rName"></div><div id="rNext"></div><button id="rHint">想不起來？看指法提示</button></div>
   <div id="tip"></div>
 </section>
 
@@ -291,7 +302,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </section>
 </main>
 <footer class="ticker">
-  <small class="copy">直笛小樂手 v2.9.0　·　© 2026 筱晴老師　版權所有</small>
+  <small class="copy">直笛小樂手 v2.10.0　·　© 2026 筱晴老師　版權所有</small>
 </footer>
 
 <style>
@@ -445,11 +456,13 @@ const KEY = "recorder-buddy-v1";
 let store = {sens:5, tol:50, hold:300, swap:false, tune:0, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
-if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.9.0：預設改成最寬鬆
+if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.10.0：預設改成最寬鬆
 if(typeof store.tune !== "number") store.tune = 0;
 if(!store.badges || typeof store.badges!=="object") store.badges = {};
 if(typeof store.bgm !== "boolean") store.bgm = true;
-if(typeof store.staff !== "boolean") store.staff = false;
+if(!["num","staff","both","memo"].includes(store.sheet)) store.sheet = store.staff ? "staff" : "num";   // 數字譜／五線譜／五線＋數字／背譜
+const isStaff = () => store.sheet==="staff" || store.sheet==="both";
+const isMemo = () => mode==="song" && store.sheet==="memo";
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} renderTotal(); };
 
 /* ---------- 每日目標與連續天數 ---------- */
@@ -548,9 +561,10 @@ function armHint(){
   read.timer = setTimeout(()=>{
     if(!read.on || rhy.on) return;
     document.body.classList.add("ask");
-    say("想不起來的話，可以按「看指法提示」", "warn");
+    say(document.body.classList.contains("memo") ? "想不起來的話，可以按「偷看這個音」" : "想不起來的話，可以按「看指法提示」", "warn");
   }, 5000);
 }
+function setMemo(on){ document.body.classList.toggle("memo", on); $("rHint").textContent = on ? "想不起來？偷看這個音" : "想不起來？看指法提示"; }
 $("rHint").onclick = () => {
   read.hint = true; document.body.classList.remove("ask"); document.body.classList.add("hint");
   if(mode==="song") song.hintUsed = true;
@@ -729,8 +743,9 @@ function tick(){
       const low = target==="1" || target==="2";
       if(near - tm === 12 && low) say("跳到高音了！檢查最下面的孔有沒有蓋緊，氣再小一點", "warn");
       else if(low && near > tm && near - tm <= 5) say("有孔漏氣了！右手無名指、小指的孔要蓋緊", "warn");
-      else if(near - tm === 12) say(`太用力了！輕輕吹，要吹 ${want}`, "warn");
+      else if(near - tm === 12) say(isMemo() ? "太用力了！輕輕吹" : `太用力了！輕輕吹，要吹 ${want}`, "warn");
       else if(near === tm) say(off>0 ? "有點高，氣輕一點" : "有點低，氣稍微用力", "warn");
+      else if(isMemo()) say("這個音不對喔，再想想看～", "warn");
       else if(CHROMA[near]) say(`你吹的是 ${CHROMA[near]}，要吹 ${want} 喔`, "warn");
       else say(near<tm ? "音太低了，檢查孔有沒有蓋緊" : "音太高了，輕輕吹", "warn");
     }
@@ -826,7 +841,7 @@ function renderPracticeCount(){ const el=$("pc"); if(el) el.textContent = `這�
 /* ---------- 模式：跟譜吹奏（等我模式／跟節奏模式） ---------- */
 const song = {i:0, bars:null, flat:null, pos:0, t0:0, rh:false, speed:1, res:null};
 function renderSongList(){
-  judge.onOK = null; target = null; song.rlFor = -1; setReadMode(1);
+  judge.onOK = null; target = null; song.rlFor = -1; setReadMode(1); setMemo(false);
   let html = `<h2>歌曲地圖 <span class="muted"><span class="gold">★ 等我</span>　<span class="teal">★ 跟節奏</span>　<span class="pur">★ 看譜</span>　🏅 看譜達人</span></h2>`;
   const gt = Math.min(store.gTab||0, GROUPS.length-1);
   html += `<div class="row" style="margin-bottom:6px">${seg("gt", GROUPS.map((G,j)=>[j, G.g]), gt)}<span class="muted">${GROUPS[gt].d}</span></div><div class="levels">`;
@@ -853,18 +868,19 @@ function startSong(i){
   song.i=i; song.bars=parseSong(SONGS[i].s); song.flat=song.bars.flat().filter(n=>!n.rest); song.pos=0; song.t0=0; song.res=null; song.hintUsed=false;
   if(song.rlFor !== i){ song.rl = gradeRL(i); song.rlFor = i; }
   song.rl = Math.max(song.rl, store.rlMin||1);
-  setReadMode(song.rl);
+  setReadMode(store.sheet==="memo" ? 3 : song.rl);
+  setMemo(store.sheet==="memo");
   panel.innerHTML = `<div class="shead"><button id="sBack" class="ico" aria-label="回歌曲地圖">‹</button><h2>${SONGS[i].t}</h2><span id="sProg" class="muted"></span>
       <span class="sbtn"><button id="sDemo" class="sec">示範</button><button id="sRe">重來</button></span></div>
     <div class="pbar"><i id="sBar"></i></div>
     <div class="ctl">
       <label>模式${seg("rm",[[0,"等我"],[1,"跟節奏"]],song.rh?1:0)}</label>
-      <label>譜${seg("sf",[[0,"數字譜"],[1,"五線譜"]],store.staff?1:0)}</label>
-      <label>提示${seg("rl",[[1,"有指法"],[2,"數字＋唱名"],[3,"只看數字"]],song.rl)}</label>
+      <label>譜${seg("sf",[["num","數字譜"],["staff","五線譜"],["both","五線＋數字"],["memo","背譜"]],store.sheet)}</label>
+      ${store.sheet==="memo" ? "" : `<label>提示${seg("rl",[[1,"有指法"],[2,"數字＋唱名"],[3,"只看數字"]],song.rl)}</label>`}
     </div>
     ${song.rh?`<div class="ctl"><label>速度${seg("sp",[[0.5,"0.5"],[0.75,"0.75"],[1,"1 倍"]],song.speed)}</label><label>伴奏${seg("bgm",[[1,"開"],[0,"關"]],store.bgm?1:0)}</label><button id="rStart" class="pri go">▶ 開始</button></div>`:""}
-    <div id="sheet" class="sheet ${song.rl>=3?"noname":""} ${store.staff?"staff":""}"></div>`;
-  panel.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{ store.staff = b.dataset.sf==="1"; save(); startSong(i); });
+    <div id="sheet" class="sheet ${song.rl>=3?"noname":""} ${isStaff()?"staff":""}"></div>`;
+  panel.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{ store.sheet = b.dataset.sf; save(); startSong(i); });
   panel.querySelectorAll("[data-rl]").forEach(b=>{ if(+b.dataset.rl < (store.rlMin||1)) b.disabled = true; b.onclick=()=>{ song.rl = +b.dataset.rl; startSong(i); }; });
   panel.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ song.rh = b.dataset.rm==="1"; startSong(i); });
   panel.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ song.speed = +b.dataset.sp; startSong(i); });
@@ -895,7 +911,7 @@ function startSong(i){
     lastMsg=""; say(song.flat[song.pos].beats>=2 ? "下一個是長音，要吹久一點喔！" : "很好，下一個！","good");
   };
   read.next = song.flat.slice(1,4).map(n=>n.k);
-  drawSheet(); setSongTarget(); say(song.rl>1 ? "看數字譜，吹第一個音" : "看左邊的指法，吹第一個音","");
+  drawSheet(); setSongTarget(); say(store.sheet==="memo" ? "背譜挑戰！用記的吹出第一個音" : song.rl>1 ? "看譜，吹第一個音" : "看左邊的指法，吹第一個音","");
 }
 // 等我模式：長音要吹比較久才算對（每多一拍多 0.45 秒）
 function setSongTarget(){
@@ -906,12 +922,13 @@ function setSongTarget(){
 /* 給星星：有指法→金星／藍星；看譜→紫色看譜星（第二段最多 2 顆、第三段最多 3 顆，用了提示少 1 顆） */
 function awardSong(kind, perf){
   const id = SONGS[song.i].id;
-  if(song.rl===1){ if(perf) setStar((kind==="song"?"song:":"rhy:")+id, perf); return {st:perf, kind}; }
-  const cap = (song.rl>=3 ? 3 : 2) - (song.hintUsed ? 1 : 0);
+  const rl = store.sheet==="memo" ? 3 : song.rl;
+  if(rl===1){ if(perf) setStar((kind==="song"?"song:":"rhy:")+id, perf); return {st:perf, kind}; }
+  const cap = (rl>=3 ? 3 : 2) - (song.hintUsed ? 1 : 0);
   const st = Math.min(perf, cap);
   if(st) setStar("read:"+id, st);
   let badge = false;
-  if(song.rl>=3 && !song.hintUsed && perf===3 && !store.badges[id]){ store.badges[id] = 1; badge = true; save(); }
+  if(rl>=3 && !song.hintUsed && perf===3 && !store.badges[id]){ store.badges[id] = 1; badge = true; save(); }
   return {st, kind:"read", cap, capped: perf>st, badge};
 }
 function chimeSmall(){ if(ac){ tone(100,.06); } }
@@ -919,7 +936,8 @@ function drawSheet(){
   const n = song.flat.length, p = Math.min(song.pos, n);
   if($("sProg")) $("sProg").textContent = `${p} / ${n}`;
   if($("sBar")) $("sBar").style.width = (p/n*100) + "%";
-  if(store.staff){ drawStaff(); return; }
+  if(store.sheet==="memo"){ drawMemo(); return; }
+  if(isStaff()){ drawStaff(); return; }
   let idx = 0;
   $("sheet").innerHTML = song.bars.map(bar=>`<div class="bar">${bar.map(n=>{
     // 簡譜記號：一拍以上加「–」，半拍畫一條底線，四分之一拍畫兩條，附點加「·」
@@ -939,6 +957,16 @@ function drawSheet(){
     if(r.top < pr.top + 50 || r.bottom > pr.bottom - 10) P.scrollTo({top: P.scrollTop + r.top - pr.top - 60, behavior:"smooth"});
   }
 }
+/* ---------- 背譜：不顯示譜，只告訴你吹到第幾小節 ---------- */
+function drawMemo(){
+  let bi = 0, c = 0;
+  for(; bi<song.bars.length; bi++){ const k = song.bars[bi].filter(n=>!n.rest).length; if(song.pos < c + k) break; c += k; }
+  const done = song.pos >= song.flat.length;
+  $("sheet").innerHTML = `<div class="memo-card"><span class="muted">樂譜藏起來了，用記的吹！</span>
+    <b>${done ? "完成！" : `第 ${Math.min(bi+1, song.bars.length)} 小節`}</b>
+    <span class="muted">共 ${song.bars.length} 小節・卡住 5 秒可以偷看一個音（會少 1 顆星）</span></div>`;
+}
+
 /* ---------- 五線譜：自動排版、吹到下一行自動換行，一次顯示 2～3 行 ---------- */
 const CLEF_D = "M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z";
 const STEP = {"1":0,"2":1,"3":2,"4":3,"#4":3,"5":4,"6":5,"7":6,"1'":7,"2'":8,"3'":9};
@@ -961,7 +989,8 @@ function staffLines(W){
 }
 function drawStaff(){
   const box = $("sheet"), W = Math.max(280, box.clientWidth);
-  const gap = W < 520 ? 8 : 9, top = 26, lineH = top + gap*4 + (read.lv < 3 ? 32 : 20);
+  const both = store.sheet==="both", nameOn = read.lv < 3;
+  const gap = W < 520 ? 8 : 9, top = 26, lineH = top + gap*4 + (both ? (nameOn ? 46 : 32) : (nameOn ? 32 : 20));
   const lines = staffLines(W);
   let cl = lines.findIndex(L=>L.bars.some(b=>b.notes.some(n=>n.i===song.pos)));
   if(cl < 0) cl = song.pos >= song.flat.length ? lines.length-1 : 0;
@@ -1007,7 +1036,14 @@ function drawStaff(){
           }
         }
         if([1.5,3,.75].includes(n.beats)) svg += `<circle class="nh ${c}" cx="${cx+rx+5}" cy="${st%2===0 ? y-gap/2 : y}" r="${gap*.2}"/>`;
-        if(read.lv < 3) svg += `<text class="lab ${c}" x="${cx}" y="${top+gap*4+26}">${shortName(n.k)}</text>`;
+        let ly = top + gap*4 + 26;
+        if(both){
+          const hi = n.k.endsWith("'");
+          svg += `<text class="num ${c}" x="${cx}" y="${ly}">${n.k[0]==="#" ? "♯"+n.k[1] : n.k[0]}</text>`;
+          if(hi) svg += `<circle class="nh ${c}" cx="${cx + (n.k[0]==="#"?4:0)}" cy="${ly-14}" r="1.8"/>`;
+          ly += 14;
+        }
+        if(nameOn) svg += `<text class="lab ${c}" x="${cx}" y="${ly}">${shortName(n.k)}</text>`;
         x += w;
       });
       x += 5*L.k;
@@ -1021,7 +1057,7 @@ function drawStaff(){
     <div class="sfoot muted">第 ${start+1}～${start+vis.length} 行，共 ${lines.length} 行</div>`;
 }
 // 螢幕轉向或大小改變時重新排版
-const staffRO = new ResizeObserver(()=>{ if(mode==="song" && store.staff && $("sheet") && song.bars) drawStaff(); });
+const staffRO = new ResizeObserver(()=>{ if(mode==="song" && isStaff() && $("sheet") && song.bars) drawStaff(); });
 staffRO.observe($("panel"));
 
 const demo = {on:false, timer:null};
@@ -1049,7 +1085,7 @@ function renderSongDone(statHTML, r){
   const S = SONGS[song.i], st = r.st;
   const col = r.kind==="read" ? "#8a6fe0" : song.rh ? "#2a9fbf" : "#e3a72f";
   clearHint();
-  panel.innerHTML = `<h2>${S.t}　完成！<span class="muted">${song.rh?`跟節奏 ${song.speed} 倍速`:"等我模式"}・${RL_NAME[song.rl]}</span></h2>
+  panel.innerHTML = `<h2>${S.t}　完成！<span class="muted">${song.rh?`跟節奏 ${song.speed} 倍速`:"等我模式"}・${store.sheet==="memo" ? "背譜" : RL_NAME[song.rl]}</span></h2>
     <div class="big" style="color:${col}">${starStr(st)}${r.badge?"　🏅":""}</div>
     ${r.kind==="read" ? `<p class="muted" style="margin:4px 0">${r.badge?"第一次不看指法、不用提示就拿滿分，獲得「看譜達人」徽章！":r.capped?(song.hintUsed?"這次有用到指法提示，":"")+`「${RL_NAME[song.rl]}」最多 ${r.cap} 顆看譜星`+(song.rl<3?"，挑戰「只看數字」可以拿 3 顆！":""):"看譜星會分開記在紫色星星"}</p>` : ""}
     <div class="stat" style="margin:10px 0"><span>${statHTML}</span><span>共 <b>${song.flat.length}</b> 個音</span></div>
@@ -1127,7 +1163,7 @@ function rhyLoop(){
   let ci = rhy.evs.findIndex(e=>t < e.end); if(ci<0) ci = rhy.evs.length;
   if(ci !== rhy.ci){
     rhy.ci = ci; song.pos = ci;
-    if(ci < rhy.evs.length){ read.next = rhy.evs.slice(ci+1, ci+4).map(e=>e.k); setTarget(rhy.evs[ci].k); const nx = rhy.evs[ci+1]; say(nx ? `下一個：${shortName(nx.k)}` : "最後一個音！", ""); }
+    if(ci < rhy.evs.length){ read.next = rhy.evs.slice(ci+1, ci+4).map(e=>e.k); setTarget(rhy.evs[ci].k); const nx = rhy.evs[ci+1]; say(nx ? (isMemo() ? "繼續吹！" : `下一個：${shortName(nx.k)}`) : "最後一個音！", ""); }
     drawSheet();
   }
   if(cur) for(const e of rhy.evs){
@@ -1433,7 +1469,7 @@ function renderStats(){
 const NEED_MIC = {practice:1, song:1, basic:1, game:1};
 function setMode(m){
   stopGameTimers(); stopRhythm(); stopDemo(); stopDrill(); stopTune(); stopClicks(); quiz.on = false; judge.passive = false;
-  read.next = []; setReadMode(1);
+  read.next = []; setReadMode(1); setMemo(false);
   mode = m;
   document.querySelectorAll("nav button[data-mode]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.mode===m));
   $("cover").style.display="none"; $("tip").style.visibility="visible";
@@ -1491,7 +1527,7 @@ const TOURS = {
     {sel:"[data-rm]", up:true, text:"<b>等我模式</b>會等你吹對才往下。"},
     {sel:"[data-rm='1']", text:"<b>跟節奏</b>會有伴奏和「嗒」的拍子，太快就選 <b>0.5 倍速</b>。"},
     {sel:"#sheet", text:"數字後面的「<b>–</b>」是長音，要吹久一點；底下有線的是短音。"},
-    {sel:"[data-sf]", text:"也可以切換成<b>五線譜</b>！吹完一行會自動換到下一行。"},
+    {sel:"[data-sf]", text:"譜可以選<b>數字譜、五線譜、兩個一起看</b>，熟了就挑戰<b>背譜</b>！"},
     {sel:"[data-rl]", text:"想練<b>看數字譜</b>，就選「數字＋唱名」或「只看數字」，指法會收起來！"},
     {sel:"[data-rl='3']", text:"只看數字、不用提示拿滿分，可以得到 🏅<b>看譜達人</b>徽章！"},
     {sel:"#sheet", text:"吹到哪裡，譜上就會亮起來喔！"}

@@ -1,5 +1,5 @@
-// 直笛小樂手 離線快取 v2.9.0（只管 recorder-buddy 開頭的頁面，不影響其他遊戲）
-const CACHE = "recorder-buddy-v2.9.0";
+// 直笛小樂手 離線快取 v2.10.0（只管 recorder-buddy 開頭的頁面，不影響其他遊戲）
+const CACHE = "recorder-buddy-v2.10.0";
 const CORE = ["./recorder-buddy.html", "./recorder-manifest.json", "./recorder-icon-192.png", "./recorder-icon-512.png"];
 const CDN = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net", "storage.googleapis.com"];
 
