@@ -1,7 +1,9 @@
 [
+  {"title": "空中畫音樂", "image": "https://hcsunny-tw.github.io/fun/img/air-music.png", "link": "https://hcsunny-tw.github.io/fun/art/air-music.html", "category": "藝術遊戲", "description": "用手指在空中畫下線條演奏不同的樂器音階", "tags": ["音樂", "繪圖", "創意"], "date": "2026-12-17", "grade": [3, 4, 5, 6], "featured": false},
+  
   {"title": "記憶力大考驗", "image": "https://hcsunny-tw.github.io/fun/img/memory.png", "link": "https://hcsunny-tw.github.io/fun/focus/memory.html", "category": "其他遊戲", "description": "你的腦袋瓜能記住多少呢？", "tags": ["記憶力", "挑戰", "專注"], "date": "2026-12-13", "grade": [1, 2, 3, 4, 5, 6], "featured": false},
 
-  {"title": "直笛小樂手", "image": "https://hcsunny-tw.github.io/fun/img/recorder-buddy.png", "link": "https://hcsunny-tw.github.io/fun/art/recorder-buddy.html", "category": "其他遊戲", "description": "能不能勇闖多關呢？", "tags": ["直笛", "音樂", "平板"], "date": "2026-12-06", "grade": [3, 4, 5, 6], "featured": false},
+  {"title": "直笛小樂手", "image": "https://hcsunny-tw.github.io/fun/img/recorder-buddy.png", "link": "https://hcsunny-tw.github.io/fun/art/recorder-buddy.html", "category": "藝術遊戲", "description": "能不能勇闖多關呢？", "tags": ["直笛", "音樂", "平板"], "date": "2026-12-13", "grade": [3, 4, 5, 6], "featured": false},
 
   {"title": "反應力挑戰", "image": "https://hcsunny-tw.github.io/fun/img/schultetable.png", "link": "https://hcsunny-tw.github.io/fun/focus/schultetable.html", "category": "其他遊戲", "description": "反應力如何呢？快來試試看！", "tags": ["反應", "速度", "專注"], "date": "2026-10-31", "grade": [1, 2, 3, 4, 5, 6], "featured": false},
 
