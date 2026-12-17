@@ -9,7 +9,8 @@
 <meta name="theme-color" content="#7f88e6">
 <link rel="manifest" href="recorder-manifest.json">
 <link rel="apple-touch-icon" href="recorder-icon-192.png">
-<link rel="icon" href="recorder-icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%238f97ec'/><stop offset='1' stop-color='%233aa7c9'/></linearGradient></defs><path d='M24 10 L54 4 V44 A9 8 0 1 1 48 36.5 V17 L30 20.5 V50 A9 8 0 1 1 24 42.5 Z' fill='url(%23g)'/></svg>">
+<link rel="alternate icon" href="recorder-icon-192.png">
 <title>直笛小樂手</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -206,7 +207,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </style>
 <header>
   <h1 class="logo">直笛小樂手</h1>
-  <span class="sub">英式指法 · v2.6.1</span>
+  <span class="sub">英式指法 · v2.6.2</span>
   <p id="total" class="tot"></p>
   <nav>
     <button data-mode="practice" aria-pressed="true">單音</button>
@@ -259,7 +260,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </section>
 </main>
 <footer class="ticker">
-  <small class="copy">直笛小樂手 v2.6.1　·　© 2026 筱晴老師　版權所有</small>
+  <small class="copy">直笛小樂手 v2.6.2　·　© 2026 筱晴老師　版權所有</small>
 </footer>
 
 <style>
@@ -405,7 +406,7 @@ const KEY = "recorder-buddy-v1";
 let store = {sens:5, tol:50, hold:300, swap:false, tune:0, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
-if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.6.1：預設改成最寬鬆
+if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.6.2：預設改成最寬鬆
 if(typeof store.tune !== "number") store.tune = 0;
 if(!store.badges || typeof store.badges!=="object") store.badges = {};
 if(typeof store.bgm !== "boolean") store.bgm = true;
