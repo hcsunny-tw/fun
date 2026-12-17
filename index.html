@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- 晴光遊樂園 Sunshine Arcade 首頁 v2.0.0 -->
+<!-- 晴光遊樂園 Sunshine Arcade 首頁（版本號寫在下方 script 的 VERSION） -->
 <title>晴光遊樂園 Sunshine Arcade｜筱晴老師的教育遊戲</title>
 <meta name="description" content="國語、英語、數學、打字……給國小孩子邊玩邊學的互動教育遊戲，由筱晴老師設計製作。">
 <meta property="og:title" content="晴光遊樂園 Sunshine Arcade">
@@ -36,12 +36,15 @@
 }
 
 * { box-sizing: border-box; }
+html { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
 body {
   margin: 0; min-height: 100vh;
   font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
   background: var(--bg); background-attachment: fixed;
   color: var(--text); transition: background .4s, color .4s;
   overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 a { color: inherit; }
 button { font: inherit; }
@@ -69,7 +72,8 @@ main, header, footer { position: relative; z-index: 1; }
   display: flex; align-items: center; gap: 10px; border-radius: 999px;
   background: var(--panel); box-shadow: 0 8px 20px rgba(0,0,0,.08);
 }
-.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.search { min-width: 0; }
+.search input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; }
 .search input::placeholder { color: var(--sub); }
 .search-clear { border: 0; background: none; color: var(--sub); cursor: pointer; font-size: 20px; padding: 0 4px; display: none; }
 .theme-group { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
@@ -81,8 +85,12 @@ main, header, footer { position: relative; z-index: 1; }
 }
 
 /* ===== 主視覺 ===== */
-.hero { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding-top: 24px; padding-bottom: 32px; }
-.hero-text { flex: 0 1 380px; }
+.hero {
+  display: grid; gap: 28px 32px; align-items: center; padding-top: 24px; padding-bottom: 32px;
+  grid-template-columns: minmax(0, 380px) 210px minmax(0, 1fr);
+  grid-template-areas: "text new galaxy";
+}
+.hero-text { grid-area: text; min-width: 0; }
 .tape {
   display: inline-block; font-size: 18px; padding: 6px 18px; transform: rotate(-3deg);
   background: rgba(255,214,107,.8); color: #5A3B00;
@@ -98,7 +106,7 @@ main, header, footer { position: relative; z-index: 1; }
 .pick-msg { font-size: 22px; margin: 20px 0 0; min-height: 1em; }
 
 /* 本月新作（拍立得） */
-.new-col { flex: 0 0 210px; display: flex; flex-direction: column; gap: 24px; }
+.new-col { grid-area: new; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .new-col h2 {
   align-self: flex-start; font-size: 24px; margin: 0; padding: 2px 14px; transform: rotate(-1.5deg);
   background: rgba(255,179,199,.75); color: #4A1630;
@@ -110,7 +118,9 @@ main, header, footer { position: relative; z-index: 1; }
 }
 .polaroid:hover { transform: rotate(0deg) scale(1.04) !important; }
 .polaroid .tape-strip { position: absolute; top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px; opacity: .85; transform: rotate(-4deg); }
-.polaroid .pic { aspect-ratio: 16/10; border-radius: 4px; overflow: hidden; }
+.polaroid { width: 100%; max-width: 210px; }
+.polaroid .pic { display: flex !important; width: 100%; aspect-ratio: 16/10; border-radius: 4px; overflow: hidden; }
+.polaroid .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .polaroid .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 8px; }
 .polaroid .cap b { font-size: 17px; }
 .polaroid .cap small { font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -121,9 +131,10 @@ main, header, footer { position: relative; z-index: 1; }
 }
 
 /* 星系 */
-.galaxy { flex: 1 1 380px; position: relative; height: 400px; }
+.galaxy { grid-area: galaxy; position: relative; width: 100%; max-width: 480px; aspect-ratio: 480 / 400; justify-self: center; }
+.galaxy .stage { position: absolute; left: 0; top: 0; width: 480px; height: 400px; transform-origin: top left; transform: scale(var(--gs, 1)); }
 .orbit { position: absolute; border-style: dashed; border-color: var(--orbit); border-radius: 50%; pointer-events: none; }
-.orbit.o1 { left: -8%; right: -8%; top: 110px; height: 190px; border-width: 3px; transform: rotate(-8deg); }
+.orbit.o1 { left: 0; right: 0; top: 110px; height: 190px; border-width: 3px; transform: rotate(-8deg); }
 .orbit.o2 { left: 6%; right: 6%; top: 40px; height: 320px; border-width: 2px; transform: rotate(12deg); opacity: .7; }
 .planet { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text); }
 .planet .bob { position: absolute; inset: 0; animation: bob 6s ease-in-out infinite; }
@@ -144,7 +155,13 @@ main, header, footer { position: relative; z-index: 1; }
 .games-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; margin-bottom: 18px; }
 .games-head h2 { font-size: 34px; margin: 0; }
 .games-head span { font-size: 15px; color: var(--sub); }
-.pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 26px; }
+.pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.grade-pills { padding-left: 22px; border-left: 2px dashed var(--orbit); }
+.grade-pills .pill { background: var(--panel); color: var(--text); }
+.grade-pills .pill[aria-pressed="true"] { background: #FFD66B !important; color: #3D2A00 !important; }
+.grade-note { font-size: 13px; color: var(--sub); }
+@media (max-width: 640px) { .grade-pills { padding-left: 0; border-left: 0; } }
 .pill {
   height: 46px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer;
   font-size: 16px; font-weight: 700; box-shadow: 0 4px 0 rgba(0,0,0,.06);
@@ -172,7 +189,9 @@ main, header, footer { position: relative; z-index: 1; }
 }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { font-size: 13px; color: var(--sub); border: 0; background: rgba(127,110,90,.12); padding: 3px 10px; border-radius: 8px; cursor: pointer; }
-.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 8px; margin-top: auto; }
+.card-foot .actions { margin-left: auto; }
+.grade-note, .play { white-space: nowrap; }
 .card-foot time { font-size: 13px; color: var(--sub); }
 .play {
   display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 999px;
@@ -212,16 +231,58 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
 }
 #toTop.show { opacity: 1; pointer-events: auto; transform: none; }
 
-/* ===== 平板／手機 ===== */
-@media (max-width: 860px) {
-  .hero-text { flex: 1 1 100%; }
-  .new-col { flex: 1 1 100%; align-items: flex-start; }
-  .new-col .polaroid { width: 100%; max-width: 240px; }
+/* ===== 鍵盤焦點===== */
+:focus-visible { outline: 3px solid #FFB020; outline-offset: 3px; border-radius: 12px; }
+.search:focus-within { box-shadow: 0 0 0 3px #FFB020, 0 8px 20px rgba(0,0,0,.08); }
+.search input:focus-visible { outline: none; }
+
+/* ===== QR Code===== */
+.qr-btn {
+  width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(127,110,90,.14); color: var(--text);
 }
-@media (max-width: 640px) {
-  .hero h1 { font-size: 46px; }
-  .galaxy { height: 340px; }
-  .planet { transform: scale(.78); transform-origin: top left; }
+.card-foot .actions { display: flex; gap: 8px; align-items: center; }
+#qrDialog {
+  border: 0; border-radius: 32px; padding: 28px 28px 24px; width: min(92vw, 560px);
+  background: #FFFDF6; color: #2B2540; text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+}
+#qrDialog::backdrop { background: rgba(20,22,58,.72); }
+#qrDialog h2 { font-size: 30px; margin: 0 0 4px; }
+#qrDialog .hint { margin: 0 0 16px; color: #5A5270; font-size: 16px; }
+#qrBox {
+  width: min(70vmin, 420px); aspect-ratio: 1; margin: 0 auto; background: #fff; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; padding: 8px;
+}
+#qrBox svg { width: 100%; height: 100%; display: block; }
+#qrUrl { font-size: 14px; color: #5A5270; word-break: break-all; margin: 14px 0 16px; }
+#qrDialog .row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+#qrDialog .row button {
+  height: 48px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer; font-size: 16px; font-weight: 700;
+}
+#qrCopy { background: #FFD66B; color: #3D2A00; }
+#qrClose { background: #2B2540; color: #fff; }
+
+/* ===== 平板／手機 ===== */
+/* 平板（直放、橫放）：左邊文字＋新作，右邊星系，不用一直往下滑 */
+@media (max-width: 1099px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "text galaxy" "new galaxy"; }
+  .hero h1 { font-size: 52px; }
+  .new-col { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 22px 18px; align-items: start; }
+  .new-col h2 { grid-column: 1 / -1; justify-self: start; }
+  .new-col .polaroid { max-width: none; }
+}
+@media (max-width: 900px) {
+  .search { flex-basis: 150px; }
+  .theme-group button { padding: 0 12px; }
+  .teacher-link { padding: 0 12px; }
+  .grade-pills { padding-left: 0; border-left: 0; }
+}
+/* 手機：一欄 */
+@media (max-width: 699px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "new" "galaxy"; }
+  .hero h1 { font-size: 44px; }
   .search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
 }
 </style>
@@ -237,7 +298,7 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
   <label class="search">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <span class="sr-only">搜尋遊戲</span>
-    <input id="searchInput" type="search" placeholder="搜尋遊戲，例如：注音、打字" autocomplete="off">
+    <input id="searchInput" type="search" placeholder="搜尋：注音、打字…" autocomplete="off">
     <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">×</button>
   </label>
   <div class="theme-group" role="group" aria-label="天空模式">
@@ -264,9 +325,11 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
     </div>
 
     <div class="galaxy" id="galaxy">
-      <div class="orbit o1" aria-hidden="true"></div>
-      <div class="orbit o2" aria-hidden="true"></div>
-      <!-- JS 產生星球 -->
+      <div class="stage" id="stage">
+        <div class="orbit o1" aria-hidden="true"></div>
+        <div class="orbit o2" aria-hidden="true"></div>
+        <!-- JS 產生星球 -->
+      </div>
     </div>
   </section>
 
@@ -275,7 +338,10 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
       <h2 class="hd">所有遊戲</h2>
       <span>共 <b id="gameCount">0</b> 款</span>
     </div>
-    <div class="pills" id="pills" role="group" aria-label="科目篩選"></div>
+    <div class="filters">
+      <div class="pills" id="pills" role="group" aria-label="科目篩選"></div>
+      <div class="pills grade-pills" id="gradePills" role="group" aria-label="年級篩選"></div>
+    </div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -290,12 +356,24 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
 </main>
 
 <footer>
-  <p>© <span id="year">2026</span> 晴光遊樂園 Sunshine Arcade｜遊戲製作與設計：筱晴老師｜v2.0.0</p>
+  <p>© <span id="year">2026</span> 晴光遊樂園 Sunshine Arcade｜遊戲製作與設計：筱晴老師｜<span id="ver"></span></p>
   <div class="links">
     <a href="https://www.facebook.com/profile.php?id=61578088267283" target="_blank" rel="noopener noreferrer">晴光科技實驗室</a>
     <a href="https://sites.google.com/view/sunnypeng/" target="_blank" rel="noopener noreferrer">筱晴老師個人網站</a>
   </div>
 </footer>
+
+<!-- QR Code 視窗：上課時投影在大屏，學生用平板掃描 -->
+<dialog id="qrDialog" aria-labelledby="qrTitle">
+  <h2 class="hd" id="qrTitle">遊戲名稱</h2>
+  <p class="hint">拿出平板，用相機掃描就能開始玩</p>
+  <div id="qrBox"></div>
+  <p id="qrUrl"></p>
+  <div class="row">
+    <button type="button" id="qrCopy">複製連結</button>
+    <button type="button" id="qrClose">關閉</button>
+  </div>
+</dialog>
 
 <button type="button" id="toTop" aria-label="回到最上面">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>
@@ -303,11 +381,16 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
 
 <script>
 /* ============================================================
-   晴光遊樂園 v2.0.0
+   晴光遊樂園（版本號只改這裡 ↓）
    - 遊戲資料讀取 games.json（新增遊戲只要改 JSON）
    - category 對應：國語遊戲／英語遊戲／數學遊戲／打字遊戲／其他遊戲 → 學生區；工具區 → 老師專區
    ============================================================ */
-const VERSION = 'v2.0.0';
+const VERSION = 'v2.1.1'; // 唯一的版本號，頁尾會自動顯示
+
+// 人氣統計（GoatCounter，不用 cookie、不蒐集個資）
+// 到 https://www.goatcounter.com 註冊後，把妳取的代碼填進來，例如 'sunshine-arcade'
+// 留空 = 不統計
+const GOATCOUNTER_CODE = '';
 
 // 科目設定：顏色、星球外觀、在星系中的位置
 const CATS = {
@@ -325,8 +408,17 @@ const ROTS = [-3, 2];
 let allGames = [];      // 學生遊戲
 let tools = [];         // 老師工具
 let currentCat = 'all'; // 'all' 或 CATS 的 key
+let currentGrade = 'all'; // 'all' 或 '12'、'34'、'56'
+const GRADES = [
+  { key: 'all', label: '全部年級', list: [] },
+  { key: '12', label: '1–2 年級', list: [1, 2] },
+  { key: '34', label: '3–4 年級', list: [3, 4] },
+  { key: '56', label: '5–6 年級', list: [5, 6] }
+];
 let query = '';
 let glowLink = null;
+let lastPickLink = null; // 抽遊戲時不重複上一次
+let composing = false;   // 注音輸入法選字中
 
 // ---------- 小工具 ----------
 const $ = (s) => document.querySelector(s);
@@ -345,6 +437,9 @@ const isExternal = (url) => !/^https:\/\/hcsunny-tw\.github\.io\//.test(url);
 // ---------- 啟動 ----------
 document.addEventListener('DOMContentLoaded', async () => {
   $('#year').textContent = new Date().getFullYear();
+  $('#ver').textContent = VERSION;
+  initAnalytics();
+  initQR();
   initTheme();
   drawStars();
 
@@ -352,7 +447,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const res = await fetch('./games.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    data.sort((a, b) => monthIndex(b.date) - monthIndex(a.date)); // 新的在前
+    data.sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))); // 日期新的在前（YYYY-MM-DD）
     allGames = data.filter((g) => CATS[g.category]);
     tools = data.filter((g) => g.category === TEACHER_CAT);
   } catch (err) {
@@ -364,11 +459,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 網址參數 ?cat=zh 直接開啟該科
   const urlCat = new URLSearchParams(location.search).get('cat');
   if (urlCat && KEY_TO_CAT[urlCat]) currentCat = urlCat;
+  const urlGrade = new URLSearchParams(location.search).get('grade');
+  if (GRADES.some((x) => x.key === urlGrade)) currentGrade = urlGrade;
 
   renderUpdateTape();
   renderNew();
   renderPlanets();
   renderPills();
+  renderGrades();
   renderGrid();
   renderTools();
   initSearch();
@@ -414,7 +512,10 @@ function thumbHTML(g, fallbackSize) {
 
 function renderNew() {
   const box = $('#new');
-  allGames.slice(0, 2).forEach((g, i) => {
+  // 本月新作：先放 featured: true 的，不足兩款再用日期最新的補
+  const featured = allGames.filter((g) => g.featured === true);
+  const picks = featured.concat(allGames.filter((g) => g.featured !== true)).slice(0, 2);
+  picks.forEach((g, i) => {
     const c = CATS[g.category];
     const a = document.createElement('a');
     a.className = 'polaroid';
@@ -422,6 +523,7 @@ function renderNew() {
     a.target = '_blank';
     a.rel = 'noopener';
     a.style.transform = `rotate(${ROTS[i]}deg)`;
+    a.addEventListener('click', () => track('play', g.title, '本月新作'));
     a.innerHTML = `
       <span class="tape-strip" aria-hidden="true" style="background:${TAPES[i]}"></span>
       <span class="pic" style="display:flex;align-items:center;justify-content:center;background:${c.bg}">${thumbHTML(g, 36)}</span>
@@ -432,7 +534,7 @@ function renderNew() {
 }
 
 function renderPlanets() {
-  const box = $('#galaxy');
+  const box = $('#stage');
   Object.entries(CATS).forEach(([name, c], i) => {
     const count = allGames.filter((g) => g.category === name).length;
     if (!count) return;
@@ -456,6 +558,16 @@ function renderPlanets() {
     });
     box.appendChild(b);
   });
+  fitGalaxy();
+}
+
+// 星系舞台依外框寬度等比縮放，星球位置在任何螢幕都一樣
+function fitGalaxy() {
+  const g = $('#galaxy');
+  const apply = () => g.style.setProperty('--gs', (g.clientWidth / 480).toFixed(4));
+  apply();
+  if ('ResizeObserver' in window) new ResizeObserver(apply).observe(g);
+  else window.addEventListener('resize', apply);
 }
 
 // ---------- 篩選 ----------
@@ -465,6 +577,7 @@ function setCat(key) {
   if (key === 'all') url.searchParams.delete('cat'); else url.searchParams.set('cat', key);
   history.replaceState(null, '', url);
   renderPills();
+  renderGrades();
   renderGrid();
 }
 
@@ -492,8 +605,41 @@ function renderPills() {
     pl.classList.toggle('active', pl.dataset.key === currentCat));
 }
 
+function setGrade(key) {
+  currentGrade = key;
+  const url = new URL(location.href);
+  if (key === 'all') url.searchParams.delete('grade'); else url.searchParams.set('grade', key);
+  history.replaceState(null, '', url);
+  renderGrades();
+  renderGrid();
+}
+function renderGrades() {
+  const box = $('#gradePills');
+  box.innerHTML = '';
+  GRADES.forEach((gr) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill';
+    b.setAttribute('aria-pressed', String(currentGrade === gr.key));
+    b.textContent = gr.label;
+    b.addEventListener('click', () => setGrade(gr.key));
+    box.appendChild(b);
+  });
+}
+// [3,4,5,6] → 「3–6 年級」；[1,2,3,4,5,6] → 「全年級」
+function gradeText(g) {
+  const a = Array.isArray(g.grade) ? [...g.grade].sort((x, y) => x - y) : [];
+  if (!a.length || a.length === 6) return '全年級';
+  return a.length === 1 ? `${a[0]} 年級` : `${a[0]}–${a[a.length - 1]} 年級`;
+}
+
 function matches(g) {
   if (currentCat !== 'all' && g.category !== KEY_TO_CAT[currentCat]) return false;
+  if (currentGrade !== 'all') {
+    const want = GRADES.find((x) => x.key === currentGrade).list;
+    // 沒填 grade 的遊戲視為全年級適用
+    if (Array.isArray(g.grade) && g.grade.length && !g.grade.some((n) => want.includes(n))) return false;
+  }
   if (!query) return true;
   const text = [g.title, g.description, g.category, ...(g.tags || [])].join(' ').toLowerCase();
   return text.includes(query);
@@ -507,16 +653,16 @@ function renderGrid() {
   if (!list.length) {
     grid.innerHTML = `
       <div class="empty">
-        <p>找不到「${esc(query)}」相關的遊戲</p>
+        <p>${query ? `找不到「${esc(query)}」相關的遊戲` : '這個科目和年級目前還沒有遊戲'}</p>
         <p>試試看：
           <button type="button" class="tag" data-try="注音">注音</button>
           <button type="button" class="tag" data-try="打字">打字</button>
           <button type="button" class="tag" data-try="英文">英文</button>
         </p>
-        <button type="button" class="pill" style="background:#2B2540;color:#fff" id="resetAll">清除搜尋，看全部遊戲</button>
+        <button type="button" class="pill" style="background:#2B2540;color:#fff" id="resetAll">清除條件，看全部遊戲</button>
       </div>`;
     grid.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => setQuery(b.dataset.try)));
-    $('#resetAll').addEventListener('click', () => { setQuery(''); setCat('all'); });
+    $('#resetAll').addEventListener('click', () => { setQuery(''); currentGrade = 'all'; renderGrades(); setCat('all'); });
     return;
   }
 
@@ -535,11 +681,16 @@ function renderGrid() {
           <p>${esc(g.description)}</p>
           ${tags ? `<div class="tags">${tags}</div>` : ''}
           <div class="card-foot">
-            <time>${esc(g.date || '')}</time>
-            <a class="play" href="${esc(g.link)}" target="_blank" rel="noopener" style="background:${c.ink}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
-              開始玩${isExternal(g.link) ? ' ↗' : ''}
-            </a>
+            <span class="grade-note">${gradeText(g)} · <time>${esc(g.date || '')}</time></span>
+            <span class="actions">
+              <button type="button" class="qr-btn" data-qr="${esc(g.link)}" data-title="${esc(g.title)}" aria-label="顯示「${esc(g.title)}」的 QR Code">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+              </button>
+              <a class="play" href="${esc(g.link)}" target="_blank" rel="noopener" data-title="${esc(g.title)}" style="background:${c.ink}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
+                開始玩${isExternal(g.link) ? ' ↗' : ''}
+              </a>
+            </span>
           </div>
         </div>
       </article>`;
@@ -547,9 +698,16 @@ function renderGrid() {
 
   // 點卡片任何地方（標籤以外）都能開遊戲，平板好點
   grid.onclick = (e) => {
+    const qr = e.target.closest('[data-qr]');
+    if (qr) { openQR(qr.dataset.title, qr.dataset.qr); return; }
+    const play = e.target.closest('a.play');
+    if (play) { track('play', play.dataset.title, '卡片按鈕'); return; }
     if (e.target.closest('a, button')) return;
     const card = e.target.closest('.card');
-    if (card) window.open(card.dataset.link, '_blank', 'noopener');
+    if (card) {
+      track('play', card.querySelector('h3').textContent, '卡片');
+      window.open(card.dataset.link, '_blank', 'noopener');
+    }
   };
 
   grid.querySelectorAll('[data-tag]').forEach((b) =>
@@ -564,7 +722,19 @@ function renderGrid() {
 // ---------- 搜尋 ----------
 function initSearch() {
   const input = $('#searchInput');
-  input.addEventListener('input', () => setQuery(input.value, true));
+  // 注音輸入法選字時不搜尋，選完字才搜尋（避免一直閃「找不到」）
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => { composing = false; setQuery(input.value, true); });
+  input.addEventListener('input', (e) => {
+    if (composing || e.isComposing) return;
+    setQuery(input.value, true);
+  });
+  // 停止打字 1.5 秒後記錄搜尋字（了解孩子都在找什麼）
+  let searchTimer;
+  input.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { if (query && !composing) track('search', query); }, 1500);
+  });
   $('#searchClear').addEventListener('click', () => { setQuery(''); input.focus(); });
 }
 function setQuery(v, fromInput) {
@@ -580,8 +750,12 @@ function setQuery(v, fromInput) {
 function initRandom() {
   $('#randomBtn').addEventListener('click', () => {
     if (!allGames.length) return;
-    const g = allGames[Math.floor(Math.random() * allGames.length)];
+    // 不重複上一次抽到的遊戲
+    const pool = allGames.length > 1 ? allGames.filter((x) => x.link !== lastPickLink) : allGames;
+    const g = pool[Math.floor(Math.random() * pool.length)];
+    lastPickLink = g.link;
     glowLink = g.link;
+    track('random', g.title);
     query = ''; $('#searchInput').value = ''; $('#searchClear').style.display = 'none';
     setCat('all');
     $('#pickMsg').textContent = `抽到了：「${g.title}」！往下找找發光的卡片`;
@@ -604,6 +778,82 @@ function renderTools() {
       <span>${esc(t.description)}</span>
     </a>`).join('');
   if (!tools.length) $('#teacher').hidden = true;
+}
+
+// ---------- QR Code----------
+// 需要時才載入 QR 產生器，不拖慢首頁
+let qrLibPromise = null;
+function loadQRLib() {
+  if (window.qrcode) return Promise.resolve();
+  if (!qrLibPromise) {
+    qrLibPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+      s.onload = resolve;
+      s.onerror = () => { qrLibPromise = null; reject(new Error('QR 載入失敗')); };
+      document.head.appendChild(s);
+    });
+  }
+  return qrLibPromise;
+}
+
+function initQR() {
+  const dlg = $('#qrDialog');
+  $('#qrClose').addEventListener('click', () => dlg.close());
+  // 點視窗外的暗色區域也能關閉
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  $('#qrCopy').addEventListener('click', async () => {
+    const btn = $('#qrCopy');
+    try {
+      await navigator.clipboard.writeText(dlg.dataset.url);
+      btn.textContent = '已複製 ✓';
+    } catch (e) {
+      btn.textContent = '請長按上方網址複製';
+    }
+    setTimeout(() => { btn.textContent = '複製連結'; }, 2000);
+  });
+}
+
+async function openQR(title, url) {
+  const dlg = $('#qrDialog');
+  const box = $('#qrBox');
+  const fullUrl = new URL(url, location.href).href;
+  dlg.dataset.url = fullUrl;
+  $('#qrTitle').textContent = title;
+  $('#qrUrl').textContent = fullUrl;
+  box.innerHTML = '<span style="color:#5A5270">QR Code 產生中…</span>';
+  if (!dlg.open) dlg.showModal();
+  track('qr', title);
+  try {
+    await loadQRLib();
+    const qr = window.qrcode(0, 'M');
+    qr.addData(fullUrl);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  } catch (e) {
+    box.innerHTML = '<span style="color:#B23A1E;padding:20px">QR Code 載入失敗，請確認網路後再試一次，或直接複製下方網址。</span>';
+  }
+}
+
+// ---------- 人氣統計----------
+function initAnalytics() {
+  if (!GOATCOUNTER_CODE) return;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.dataset.goatcounter = `https://${GOATCOUNTER_CODE}.goatcounter.com/count`;
+  document.head.appendChild(s);
+}
+// 記錄事件：play（開始玩）、random（抽遊戲）、qr（開 QR Code）、search（搜尋字）
+function track(type, name, from) {
+  if (!GOATCOUNTER_CODE || !window.goatcounter || !window.goatcounter.count) return;
+  try {
+    window.goatcounter.count({
+      path: `${type}/${name}`,
+      title: from ? `${name}（${from}）` : name,
+      event: true
+    });
+  } catch (e) {}
 }
 
 // ---------- 回到最上面 ----------
