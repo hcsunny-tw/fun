@@ -8,9 +8,18 @@
 :root{--bg:#07080c;--ink:#f3f5fa;--dim:#9aa3b5;--panel:rgba(14,16,24,.72);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;border-radius:0}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000;filter:brightness(.62) saturate(.85)}
-canvas{position:absolute;inset:0;width:100%;height:100%}
+#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#141b2e 0%,#07080c 75%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+/* 小鏡頭窗 */
+#pip{position:fixed;z-index:3;right:12px;top:calc(56px + env(safe-area-inset-top));width:min(26vw,260px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 30px rgba(0,0,0,.5);background:#000;pointer-events:none}
+#pip video,#pip canvas{position:absolute;inset:0;width:100%;height:100%}
+#pip video{object-fit:cover;transform:scaleX(-1);filter:brightness(.8)}
+/* 背景模式：鏡頭畫面淡淡鋪滿整個背景 */
+body.bg #pip{inset:0;width:auto;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;z-index:1}
+body.bg #pip video{filter:brightness(.55) saturate(.85)}
+body.bg #pipCv{display:none}
+@media (max-width:600px){#pip{width:34vw}}
+.top,.hint,.bar,.ver{z-index:5}
 .top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;pointer-events:none}
 .top h1{font-size:18px;font-weight:800;letter-spacing:.02em;text-shadow:0 0 12px rgba(111,216,255,.6)}
 .top small{color:var(--dim);font-size:12px}
@@ -40,12 +49,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 </head>
 <body>
 <div id="stage">
-  <video id="cam" playsinline muted></video>
   <canvas id="cv"></canvas>
+</div>
+<div id="pip">
+  <video id="cam" playsinline muted></video>
+  <canvas id="pipCv"></canvas>
 </div>
 
 <div class="top">
-  <h1>空中畫音樂</h1><small>v1.3.0</small>
+  <h1>空中畫音樂</h1><small>v1.4.0</small>
   <span class="pill" id="status">尚未開始</span>
 </div>
 
@@ -54,7 +66,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 <div class="bar">
   <button id="playBtn">⏸ 暫停</button>
   <button id="modeBtn"></button>
-  <button id="fitBtn"></button>
+  <button id="camBtn"></button>
   <button id="instBtn"><span id="instDot"></span><span id="instName">鋼琴</span></button>
   <label class="speed">速度<input id="bpm" type="range" min="60" max="160" value="100"></label>
   <button id="undoBtn">↩ 復原</button>
@@ -76,7 +88,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
     <div id="msg"></div>
   </div>
 </div>
-<div class="ver">v1.3.0</div>
+<div class="ver">v1.4.0</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 <script>
@@ -100,20 +112,18 @@ const cv = document.getElementById('cv'), g = cv.getContext('2d');
 const video = document.getElementById('cam');
 const statusEl = document.getElementById('status');
 let W=0,H=0,DPR=1;
-// 畫面模式：full＝完整顯示鏡頭拍到的全部畫面（臉不會被放大）；fill＝填滿螢幕（會裁切、看起來比較大）
-let fitMode='full';
-try{ fitMode=localStorage.getItem('airMusicFit')||'full'; }catch(e){}
-const stage=document.getElementById('stage');
-let SX=0,SY=0;   // 舞台在螢幕上的位置
+// 鏡頭顯示：pip＝全螢幕畫布＋角落小鏡頭窗（預設，臉不會變大）；bg＝鏡頭畫面當背景
+let camMode='pip';
+try{ camMode=localStorage.getItem('airMusicCam')||'pip'; }catch(e){}
+const SX=0, SY=0;
+const pipBox=document.getElementById('pip'), pipCv=document.getElementById('pipCv'), pg=pipCv.getContext('2d');
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
-  const sw=innerWidth, sh=innerHeight, vw=video.videoWidth, vh=video.videoHeight;
-  if(fitMode==='full' && vw && vh){
-    const sc=Math.min(sw/vw,sh/vh); W=Math.round(vw*sc); H=Math.round(vh*sc);   // 舞台跟鏡頭同比例，整個畫面都看得到
-  } else { W=sw; H=sh; }
-  SX=Math.round((sw-W)/2); SY=Math.round((sh-H)/2);
-  Object.assign(stage.style,{left:SX+'px',top:SY+'px',width:W+'px',height:H+'px'});
+  W=innerWidth; H=innerHeight;
   cv.width=W*DPR; cv.height=H*DPR; g.setTransform(DPR,0,0,DPR,0,0);
+  document.body.classList.toggle('bg',camMode==='bg');
+  if(video.videoWidth) pipBox.style.aspectRatio=camMode==='pip'?`${video.videoWidth}/${video.videoHeight}`:'auto';
+  const r=pipBox.getBoundingClientRect(); pipCv.width=r.width*DPR; pipCv.height=r.height*DPR;
 }
 addEventListener('resize',resize); video.addEventListener('loadedmetadata',resize); video.addEventListener('resize',resize); resize();
 
@@ -244,6 +254,7 @@ class OneEuro{
 const fx=new OneEuro(), fy=new OneEuro();
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
+let lastLms=null;
 let hand={seen:false,x:0,y:0,pinch:false,pinchVal:1,palmHold:0,arm:0,lastSeen:0};
 let pinchFrames=0, releaseFrames=0, palmStart=0, palmCool=0, lastPalm=null;
 let drawMode='point';
@@ -252,7 +263,12 @@ let rawPose='none', poseFrames=0, pose='none', poseSince=0;   // 手勢要連續
 let palmBlock=false, rawOffAt=0, armStart=0, menuCool=0, dwell={idx:-1,start:0,p:0};
 
 // 2) 把鏡頭座標換成螢幕座標（考慮 object-fit:cover 裁切＋鏡像）
+// 小鏡頭窗模式：把鏡頭「中間 84% 的範圍」對應到整個螢幕
+// → 不用把手伸到鏡頭最邊邊（那裡最容易偵測不到）就能畫到螢幕邊緣
+const MARGIN=0.08;
+const norm=v=>Math.max(0,Math.min(1,(v-MARGIN)/(1-2*MARGIN)));
 function toScreen(lm){
+  if(camMode==='pip') return {x: W*(1-norm(lm.x)), y: H*norm(lm.y)};
   const vw=video.videoWidth||1280, vh=video.videoHeight||720;
   const sc=Math.max(W/vw,H/vh), dw=vw*sc, dh=vh*sc, ox=(W-dw)/2, oy=(H-dh)/2;
   return {x: W-(ox+lm.x*dw), y: oy+lm.y*dh};
@@ -276,7 +292,7 @@ function onHands(res){
     if(hand.seen && now-hand.lastSeen>250){ hand.seen=false; endStroke(rawOffAt||hand.lastSeen); fx.reset(); fy.reset(); palmStart=0; armStart=0; hand.arm=0; pose='none'; }
     return;
   }
-  hand.seen=true; hand.lastSeen=now;
+  hand.seen=true; hand.lastSeen=now; lastLms=lms;
   const size=dist(lms[0],lms[9])||0.1;                       // 手掌大小，讓手離鏡頭遠近都一樣準
   const tip=toScreen(lms[8]), thumb=toScreen(lms[4]);
   const cur= drawMode==='point' ? tip : {x:(tip.x*0.7+thumb.x*0.3), y:(tip.y*0.7+thumb.y*0.3)};
@@ -485,6 +501,23 @@ function drawMenu(){
   if(performance.now()-menu.openedAt>7000) closeMenu();
 }
 
+// 小鏡頭窗上畫出手的骨架和「可畫範圍」框，讓孩子知道手在哪裡
+const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
+function drawPip(){
+  if(camMode!=='pip') return;
+  const pw=pipCv.width/DPR, ph=pipCv.height/DPR;
+  pg.setTransform(DPR,0,0,DPR,0,0); pg.clearRect(0,0,pw,ph);
+  pg.strokeStyle='rgba(255,255,255,.35)'; pg.setLineDash([4,4]); pg.lineWidth=1;
+  pg.strokeRect(pw*MARGIN,ph*MARGIN,pw*(1-2*MARGIN),ph*(1-2*MARGIN)); pg.setLineDash([]);
+  if(!lastLms||!hand.seen) return;
+  const P=i=>({x:pw*(1-lastLms[i].x), y:ph*lastLms[i].y});
+  pg.strokeStyle='rgba(255,255,255,.7)'; pg.lineWidth=1.5; pg.beginPath();
+  for(const [a,b] of BONES){ const A=P(a),B=P(b); pg.moveTo(A.x,A.y); pg.lineTo(B.x,B.y); }
+  pg.stroke();
+  const c=INSTRUMENTS[instIdx].color, t=P(8);
+  pg.fillStyle=c; pg.shadowColor=c; pg.shadowBlur=8; pg.beginPath(); pg.arc(t.x,t.y,current?5:3.5,0,7); pg.fill(); pg.shadowBlur=0;
+}
+
 function frame(){
   scheduler();
   g.clearRect(0,0,W,H);
@@ -495,6 +528,7 @@ function frame(){
   if(playing) drawPlayhead();
   drawMenu();
   drawCursor();
+  drawPip();
   requestAnimationFrame(frame);
 }
 
@@ -526,14 +560,15 @@ modeBtn.onclick=()=>{
   updateMode();
 };
 updateMode();
-const fitBtn=document.getElementById('fitBtn');
-function updateFit(){ fitBtn.textContent=fitMode==='full'?'🔍 完整畫面':'🔍 填滿畫面'; }
-fitBtn.onclick=()=>{
-  fitMode=fitMode==='full'?'fill':'full';
-  try{ localStorage.setItem('airMusicFit',fitMode); }catch(e){}
-  updateFit(); resize();
+const camBtn=document.getElementById('camBtn');
+function updateCam(){ camBtn.textContent=camMode==='pip'?'📷 小視窗':'📷 背景'; }
+camBtn.onclick=()=>{
+  camMode=camMode==='pip'?'bg':'pip';
+  try{ localStorage.setItem('airMusicCam',camMode); }catch(e){}
+  fx.reset(); fy.reset(); endStroke();
+  updateCam(); resize();
 };
-updateFit();
+updateCam();
 
 /* ========== 啟動：音效＋鏡頭＋手勢模型 ========== */
 function setStatus(t,ok){ statusEl.textContent=t; statusEl.className='pill'+(ok?' ok':''); }
