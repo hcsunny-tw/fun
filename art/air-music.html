@@ -29,7 +29,7 @@ body.bg #pipCv{display:none}
 #instDot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.25)}
 .speed{display:flex;align-items:center;gap:6px;padding:0 8px;color:var(--dim);font-size:13px;font-weight:600}
 .speed input{width:90px;accent-color:#f0a020}
-.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(248,242,228,.96);padding:20px}
+.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow-y:auto;background:rgba(248,242,228,.96);padding:20px}
 .overlay.hide{display:none}
 .card{max-width:480px;text-align:center;background:#fffdf7;border:3px solid var(--ink);border-radius:22px;padding:26px 24px;box-shadow:6px 6px 0 var(--ink)}
 .card h2{font-size:38px;line-height:1.1;margin-bottom:10px;font-weight:900}
@@ -38,6 +38,11 @@ body.bg #pipCv{display:none}
 .go{margin-top:12px;min-height:56px;padding:0 36px;border:3px solid var(--ink);border-radius:16px;font:inherit;font-size:20px;font-weight:900;color:var(--ink);background:#ffd84a;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
 .go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .msg{margin-top:12px;font-size:14px;color:#c0602a;min-height:1.5em}
+.foot{margin-top:18px;padding-top:12px;border-top:2px dashed var(--line);font-size:12.5px;line-height:1.8;color:var(--dim);text-align:center}
+.foot a{color:#2f7fd8;font-weight:700;text-decoration:underline}
+.foot button{margin-left:6px;min-height:30px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.toast{position:fixed;z-index:6;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-10px);padding:10px 18px;border-radius:14px;background:#fffdf7;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:800;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .ver{position:fixed;z-index:5;right:10px;bottom:4px;font-size:11px;color:#a39a88;pointer-events:none}
 @media (max-width:600px){#pip{width:32vw}.speed input{width:70px}.card h2{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -52,7 +57,7 @@ body.bg #pipCv{display:none}
 </div>
 
 <div class="top">
-  <h1><span>空</span><span>中</span><span>畫</span><span>音</span><span>樂</span></h1><small>v2.1.0</small>
+  <h1><span>空</span><span>中</span><span>畫</span><span>音</span><span>樂</span></h1><small>v2.3.1</small>
   <span class="pill" id="status">尚未開始</span>
 </div>
 
@@ -74,6 +79,7 @@ body.bg #pipCv{display:none}
     <ul class="rules"></ul><br>
     <button class="go" id="goBtn">開始玩</button>
     <div class="msg" id="msg"></div>
+    <footer class="foot"></footer>
   </div>
 </div>
 <div class="overlay hide" id="help">
@@ -81,9 +87,11 @@ body.bg #pipCv{display:none}
     <h2>怎麼玩？</h2>
     <ul class="rules"></ul><br>
     <button class="go" id="helpClose">知道了</button>
+    <footer class="foot"></footer>
   </div>
 </div>
-<div class="ver">v2.1.0</div>
+<div class="toast" id="toast"></div>
+<div class="ver">v2.3.1</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 <script>
@@ -120,6 +128,10 @@ let playing = true;
 let bpm = 100;
 let hits = [];
 let pots = [];               // 左邊顏料罐的位置
+let tools = [];              // 右邊工具：橡皮擦、垃圾桶（編號 6、7）
+let tool = 'draw';           // draw＝畫線；eraser＝橡皮擦
+let history = [];            // 復原用的動作紀錄
+let toastT=0;
 
 /* ========== 紙張與蠟筆質感 ========== */
 function drawPaper(){
@@ -147,6 +159,8 @@ function layoutPots(){
   const size=Math.max(40,Math.min(76,(avail-5*10)/6));
   const total=size*6+10*5, y0=top+(avail-total)/2;
   pots=INSTRUMENTS.map((ins,i)=>({i,x:14,y:y0+i*(size+10),w:size*0.9,h:size}));
+  const tw=size*0.95, tx=W-14-tw, tb=bottom-size;
+  tools=[{i:6,k:'eraser',x:tx,y:tb-size-14,w:tw,h:size},{i:7,k:'trash',x:tx,y:tb,w:tw,h:size}];
 }
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
@@ -279,8 +293,8 @@ const fx=new OneEuro(), fy=new OneEuro();
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
 /* ========== 手勢 ========== */
-let lastLms=null, hist=[], pinchDownAt=0;
-let hand={seen:false,x:0,y:0,pinch:false,arm:0,lastSeen:0};
+let lastLms=null, hist=[], pinchDownAt=0, thumbStart=0, thumbDone=false;
+let hand={seen:false,x:0,y:0,pinch:false,arm:0,thumb:0,lastSeen:0};
 let pinchFrames=0, releaseFrames=0;
 let rawPose='none', poseFrames=0, pose='none', poseSince=0;   // 手勢要連續 3 格都一樣才算數
 let rawOffAt=0, armStart=0, drawCool=0, dwell={idx:-1,start:0,p:0,done:false};
@@ -301,7 +315,12 @@ function classify(l){
   const ext=r.map(v=>v>1.12), curl=r.map(v=>v<1.05);
   if(ext.every(Boolean)) return 'palm';
   if(ext[0]&&curl[1]&&curl[2]&&curl[3]) return 'point';
-  if(curl.every(Boolean)) return 'fist';
+  if(curl.every(Boolean)){
+    // 比讚：四指握起來，大拇指指尖明顯高過食指根部，而且大拇指是伸直往上的
+    const sz=dist(l[0],l[9])||0.1;
+    if(l[4].y < l[5].y - sz*0.45 && l[4].y < l[3].y && l[3].y < l[2].y) return 'thumb';
+    return 'fist';
+  }
   return 'other';
 }
 
@@ -329,6 +348,13 @@ function onHands(res){
   if(rawDrawing) rawOffAt=0; else if(current && !rawOffAt) rawOffAt=now;
 
   // 手指伸進顏料罐：停筆，停 0.5 秒就沾到那個樂器
+  // 比讚停 0.6 秒＝復原上一步（要先放下手勢才能再復原一次）
+  if(pose==='thumb' && !current){
+    if(!thumbStart) thumbStart=now;
+    hand.thumb=Math.min(1,(now-thumbStart)/600);
+    if(hand.thumb>=1 && !thumbDone){ thumbDone=true; undo(); }
+  } else { thumbStart=0; hand.thumb=0; if(pose!=='thumb') thumbDone=false; }
+
   const pi=potAt(hand.x,hand.y);
   if(pi>=0){
     if(current) endStroke(rawOffAt||now);
@@ -351,7 +377,7 @@ function pointLogic(now){
       if(hand.arm>=1){ startStroke(hand.x,hand.y); armStart=0; hand.arm=0; }
     } else { armStart=0; hand.arm=0; }
   } else {
-    if(pose==='palm'||pose==='fist') endStroke(rawOffAt||now);
+    if(pose==='palm'||pose==='fist'||pose==='thumb') endStroke(rawOffAt||now);
     else if(pose==='other' && now-poseSince>150) endStroke(rawOffAt||now);
   }
 }
@@ -376,18 +402,29 @@ function pinchTrack(pv,canDraw,now){
 /* ========== 顏料罐（換樂器） ========== */
 function potAt(x,y){
   for(const p of pots) if(x>=p.x-10 && x<=p.x+p.w+14 && y>=p.y-5 && y<=p.y+p.h+5) return p.i;
+  for(const p of tools) if(x>=p.x-14 && x<=p.x+p.w+10 && y>=p.y-5 && y<=p.y+p.h+5) return p.i;
   return -1;
 }
+const itemOf=i=>i<6?pots[i]:tools[i-6];
+const colorOf=i=>i<6?INSTRUMENTS[i].color:(i===6?'#f08fb0':'#6b6458');
+const dwellMs=i=>i===7?1500:500;   // 垃圾桶要停久一點，避免不小心全部清掉
 function resetDwell(){ dwell={idx:-1,start:0,p:0,done:false}; }
 function potDwell(i,now){
   if(dwell.idx!==i) dwell={idx:i,start:now,p:0,done:false};
   if(dwell.done) return;
-  dwell.p=Math.min(1,(now-dwell.start)/500);
-  if(dwell.p>=1){ dwell.done=true; pickInst(i); }
+  dwell.p=Math.min(1,(now-dwell.start)/dwellMs(i));
+  if(dwell.p>=1){ dwell.done=true; pickItem(i); }
 }
 let splash=null;
+function pickItem(i){
+  if(i<6) return pickInst(i);
+  const p=itemOf(i);
+  if(i===6){ tool='eraser'; updateInstBtn(); drawCool=performance.now()+600; toast('🧽 橡皮擦：碰到的線會整條擦掉'); }
+  else clearAll();
+  splash={x:p.x+p.w/2,y:p.y+p.h*0.35,c:colorOf(i),t:performance.now()};
+}
 function pickInst(i){
-  instIdx=i; updateInstBtn();
+  instIdx=i; tool='draw'; updateInstBtn();
   const p=pots[i]; splash={x:p.x+p.w/2,y:p.y+p.h*0.35,c:INSTRUMENTS[i].color,t:performance.now()};
   drawCool=performance.now()+600;          // 沾完顏色 0.6 秒內不會馬上畫線
   if(AC) play(INSTRUMENTS[i].id,0.45,AC.currentTime);
@@ -395,19 +432,22 @@ function pickInst(i){
 
 /* ========== 畫線 ========== */
 function startStroke(x,y){
+  if(tool==='eraser'){ current={eraser:true,pts:[{x:x/W,y:y/H,t:performance.now()}]}; eraseAt(x,y); return; }
   if(strokes.length>=MAX_STROKES) strokes.shift();
   current={pts:[{x:x/W,y:y/H,t:performance.now()}],inst:instIdx,glow:0};
   rawOffAt=0;
 }
 function addPoint(x,y){
+  if(current.eraser){ eraseAt(x,y); current.pts.push({x:x/W,y:y/H,t:performance.now()}); if(current.pts.length>12) current.pts.shift(); return; }
   const p={x:x/W,y:y/H,t:performance.now()}, l=current.pts[current.pts.length-1];
   if(Math.hypot((p.x-l.x)*W,(p.y-l.y)*H)>4) current.pts.push(p);
 }
 function endStroke(trimFrom){
   if(!current) return;
+  if(current.eraser){ current=null; rawOffAt=0; return; }
   if(trimFrom){ const keep=current.pts.filter(p=>p.t<trimFrom-40); if(keep.length>=2) current.pts=keep; }  // 剪掉換手勢時多畫的尾巴
   let len=0; for(let i=1;i<current.pts.length;i++) len+=Math.hypot((current.pts[i].x-current.pts[i-1].x)*W,(current.pts[i].y-current.pts[i-1].y)*H);
-  if(current.pts.length>2 && len>=24){ current.snap=snapOf(current.pts); strokes.push(current); }   // 太短的線（不小心捏一下）自動丟掉
+  if(current.pts.length>2 && len>=24){ current.snap=snapOf(current.pts); strokes.push(current); history.push({type:'add',s:current}); }   // 太短的線（不小心捏一下）自動丟掉
   current=null; rawOffAt=0;
 }
 // 線沒有穿過任何一格的正中間 → 歸到最近的一格，保證至少響一次
@@ -420,11 +460,40 @@ function snapOf(pts){
   return {col,y:best.y};
 }
 
+/* ========== 橡皮擦、復原、清除 ========== */
+let puffs=[];
+function segDist(px,py,a,b){
+  const ax=a.x*W,ay=a.y*H,bx=b.x*W,by=b.y*H,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;
+  const t=L?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L)):0;
+  return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+}
+function eraseAt(x,y){
+  const gone=strokes.filter(s=>s.pts.some((p,i)=>i>0&&segDist(x,y,s.pts[i-1],p)<22));
+  if(!gone.length) return;
+  strokes=strokes.filter(s=>!gone.includes(s));
+  history.push({type:'erase',list:gone});
+  for(const s of gone) puffs.push({x,y,c:INSTRUMENTS[s.inst].color,t:performance.now()});
+}
+function clearAll(){
+  if(!strokes.length){ toast('畫紙已經是空的囉'); return; }
+  history.push({type:'clear',list:strokes}); strokes=[]; hits=[];
+  toast('🗑 全部清除！比讚 👍 可以救回來');
+}
+function undo(){
+  const a=history.pop();
+  if(!a){ toast('沒有可以復原的了'); return; }
+  if(a.type==='add') strokes=strokes.filter(s=>s!==a.s);
+  else strokes=a.list.concat(strokes);
+  toast('↩ 復原了！');
+}
+const toastEl=document.getElementById('toast');
+function toast(t){ toastEl.textContent=t; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),1500); }
+
 /* ========== 滑鼠／觸控 ========== */
 let ptrDown=false;
 cv.addEventListener('pointerdown',e=>{
   const pi=potAt(e.clientX,e.clientY);
-  if(pi>=0){ pickInst(pi); drawCool=0; return; }
+  if(pi>=0){ pickItem(pi); drawCool=0; return; }
   ptrDown=true; cv.setPointerCapture(e.pointerId); startStroke(e.clientX,e.clientY);
 });
 cv.addEventListener('pointermove',e=>{ if(ptrDown&&current) addPoint(e.clientX,e.clientY); });
@@ -473,7 +542,7 @@ function roundRect(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w
 function drawPots(){
   const now=performance.now();
   for(const p of pots){
-    const ins=INSTRUMENTS[p.i], sel=p.i===instIdx, hov=dwell.idx===p.i&&!dwell.done;
+    const ins=INSTRUMENTS[p.i], sel=p.i===instIdx&&tool==='draw', hov=dwell.idx===p.i&&!dwell.done;
     const lift=hov?-3:0, x=p.x, y=p.y+lift, w=p.w, h=p.h;
     // 罐身
     g.fillStyle='rgba(60,50,30,.15)'; roundRect(x+3,y+4,w,h,10); g.fill();
@@ -503,10 +572,57 @@ function drawPots(){
     }
   }
 }
+function drawTools(){
+  const now=performance.now();
+  for(const p of tools){
+    const hov=dwell.idx===p.i&&!dwell.done, sel=p.k==='eraser'&&tool==='eraser';
+    const shake=hov&&p.k==='trash'?Math.sin(now/40)*dwell.p*3:0;
+    const x=p.x+shake, y=p.y+(hov?-3:0), w=p.w, h=p.h;
+    g.fillStyle='rgba(60,50,30,.15)'; roundRect(x+3,y+4,w,h,12); g.fill();
+    g.fillStyle=sel?'#ffe3ec':'#fffdf7'; roundRect(x,y,w,h,12); g.fill();
+    g.strokeStyle='#2e2b26'; g.lineWidth=sel?4:2; roundRect(x,y,w,h,12); g.stroke();
+    if(hov && p.k==='trash'){ g.fillStyle='rgba(217,54,62,.25)'; g.fillRect(x+2,y+h*(1-dwell.p),w-4,h*dwell.p); }
+    const cx=x+w/2, cy=y+h*0.4;
+    if(p.k==='eraser') drawEraserIcon(cx,cy,w*0.022);
+    else { // 垃圾桶
+      g.strokeStyle='#2e2b26'; g.lineWidth=2.5; g.fillStyle='#cfc8b8';
+      const bw=w*0.38,bh=h*0.34; roundRect(cx-bw/2,cy-bh/2+3,bw,bh,4); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx-bw*0.65,cy-bh/2-1); g.lineTo(cx+bw*0.65,cy-bh/2-1); g.moveTo(cx-5,cy-bh/2-5); g.lineTo(cx+5,cy-bh/2-5); g.stroke();
+    }
+    g.font=`800 ${Math.max(11,Math.min(14,w*0.2))}px system-ui,sans-serif`; g.textAlign='center'; g.fillStyle='#2e2b26';
+    g.fillText(p.k==='eraser'?'橡皮擦':'全部清除',cx,y+h*0.86);
+    if(sel){ g.beginPath(); g.moveTo(x-8,y+h/2); g.lineTo(x-16,y+h/2-6); g.lineTo(x-16,y+h/2+6); g.fill(); }
+  }
+}
+function drawEraserIcon(cx,cy,sc){
+  g.save(); g.translate(cx,cy); g.scale(sc*2.2,sc*2.2); g.rotate(-0.35);
+  g.fillStyle='#f08fb0'; roundRect(-6,-3.5,12,7,2); g.fill();
+  g.fillStyle='#4a7bd0'; roundRect(-6,-3.5,4.5,7,1.5); g.fill();
+  g.strokeStyle='#2e2b26'; g.lineWidth=0.9; roundRect(-6,-3.5,12,7,2); g.stroke();
+  g.restore();
+}
+function drawPuffs(){   // 擦掉時冒出的小煙霧
+  const now=performance.now();
+  puffs=puffs.filter(p=>now-p.t<500);
+  for(const p of puffs){
+    const k=(now-p.t)/500; g.globalAlpha=(1-k)*0.8; g.fillStyle=crayon(p.c);
+    for(let a=0;a<7;a++){ const ang=a*0.9+p.t%3, r=6+k*28; g.beginPath(); g.arc(p.x+Math.cos(ang)*r,p.y+Math.sin(ang)*r,4*(1-k)+1.5,0,7); g.fill(); }
+  }
+  g.globalAlpha=1;
+}
+function drawEraser(x,y,active){
+  g.save(); g.translate(x,y); g.rotate(-0.35);
+  g.fillStyle='rgba(240,143,176,.18)'; g.beginPath(); g.arc(0,0,22,0,7); g.fill();          // 擦得到的範圍
+  g.fillStyle='#f08fb0'; roundRect(-15,-9,30,18,5); g.fill();
+  g.fillStyle='#4a7bd0'; roundRect(-15,-9,11,18,4); g.fill();
+  g.strokeStyle='#2e2b26'; g.lineWidth=active?3:2; roundRect(-15,-9,30,18,5); g.stroke();
+  g.restore();
+}
 function drawCursor(){
   if(!hand.seen) return;
   const c=INSTRUMENTS[instIdx].color;
-  if(current){   // 畫線中：實心筆尖
+  if(tool==='eraser'){ drawEraser(hand.x,hand.y,!!current); }
+  else if(current){   // 畫線中：實心筆尖
     g.fillStyle=crayon(c); g.strokeStyle='#2e2b26'; g.lineWidth=2;
     g.beginPath(); g.arc(hand.x,hand.y,8,0,7); g.fill(); g.stroke();
   } else {       // 還沒下筆：明顯的「筆尖預覽」，先看準位置再捏
@@ -518,7 +634,8 @@ function drawCursor(){
   }
   const ring=(p,r,col,w)=>{ g.strokeStyle=col; g.lineWidth=w; g.beginPath(); g.arc(hand.x,hand.y,r,-Math.PI/2,-Math.PI/2+p*Math.PI*2); g.stroke(); };
   if(hand.arm>0) ring(hand.arm,19,c,4);
-  if(dwell.idx>=0 && !dwell.done && dwell.p>0) ring(dwell.p,22,INSTRUMENTS[dwell.idx].color,5);
+  if(dwell.idx>=0 && !dwell.done && dwell.p>0) ring(dwell.p,dwell.idx===7?30:22,colorOf(dwell.idx),5);
+  if(hand.thumb>0){ ring(hand.thumb,34,'#3aa845',5); g.font='26px system-ui'; g.textAlign='center'; g.fillText('👍',hand.x,hand.y-42); }
 }
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
 function drawPip(){
@@ -535,23 +652,35 @@ function drawPip(){
   const t=P(8); pg.fillStyle=INSTRUMENTS[instIdx].color; pg.beginPath(); pg.arc(t.x,t.y,current?5:4,0,7); pg.fill();
 }
 
+// 出錯時不要讓整個畫面停住：記下錯誤、清掉正在畫的狀態，下一格繼續跑
+let lastErr='', errAt=0;
+function reportErr(e,where){
+  lastErr=`${where}：${e&&e.message||e}`; console.error(where,e);
+  current=null; rawOffAt=0; hand.pinch=false; pinchDownAt=0; armStart=0; hand.arm=0;
+  const n=performance.now(); if(n-errAt>3000){ errAt=n; toast('⚠️ 剛剛出了點小狀況，已自動恢復'); }
+}
 function frame(){
+  try{ drawFrame(); }catch(e){ reportErr(e,'畫面'); }
+  requestAnimationFrame(frame);
+}
+function drawFrame(){
   scheduler();
   g.clearRect(0,0,W,H);
   if(playing) drawPlayhead();
   for(const s of strokes){ crayonStroke(s); s.glow*=0.85; }
-  if(current) crayonStroke(current);
+  if(current&&!current.eraser) crayonStroke(current);
+  drawPuffs();
   drawHits();
   drawPots();
+  drawTools();
   drawCursor();
   drawPip();
-  requestAnimationFrame(frame);
 }
 
 /* ========== 按鈕與說明 ========== */
 const RULES={
-  point:['☝️ 比 1（只伸出食指）：畫蠟筆線','✊ 握拳或 ✋ 張開手：停筆','🎨 手指伸進左邊顏料罐停一下：換樂器','⬆️ 線畫得越高，聲音越高','🖱️ 也可以用滑鼠或手指直接畫'],
-  pinch:['🎯 先看準螢幕上的筆尖位置','🤏 大拇指＋食指捏住：畫蠟筆線','✋ 放開手指：停筆','🎨 手指伸進左邊顏料罐停一下：換樂器','⬆️ 線畫得越高，聲音越高','🖱️ 也可以用滑鼠或手指直接畫']
+  point:['☝️ 比 1（只伸出食指）：畫蠟筆線','✊ 握拳或 ✋ 張開手：停筆','🎨 手指伸進左邊顏料罐停一下：換樂器','⬆️ 線畫得越高，聲音越高','👍 比讚停一下：復原上一步','🧽 右邊橡皮擦：碰到的線整條擦掉','🗑 右邊垃圾桶停 1.5 秒：全部清除'],
+  pinch:['🎯 先看準螢幕上的筆尖位置','🤏 大拇指＋食指捏住：畫蠟筆線','✋ 放開手指：停筆','🎨 手指伸進左邊顏料罐停一下：換樂器','⬆️ 線畫得越高，聲音越高','👍 比讚停一下：復原上一步','🧽 右邊橡皮擦：碰到的線整條擦掉','🗑 右邊垃圾桶停 1.5 秒：全部清除']
 };
 function renderRules(){ document.querySelectorAll('.rules').forEach(u=>{ u.innerHTML=RULES[drawMode].map(t=>`<li>${t}</li>`).join(''); }); }
 const playBtn=document.getElementById('playBtn');
@@ -560,13 +689,14 @@ playBtn.onclick=()=>{
   if(playing&&AC){ loopStart=AC.currentTime; nextStep=0; }
 };
 function updateInstBtn(){
-  const ins=INSTRUMENTS[instIdx]; document.getElementById('instName').textContent=ins.name;
-  document.getElementById('instDot').style.background=ins.color;
+  const ins=INSTRUMENTS[instIdx], er=tool==='eraser';
+  document.getElementById('instName').textContent=er?'橡皮擦':ins.name;
+  document.getElementById('instDot').style.background=er?'#f08fb0':ins.color;
 }
-document.getElementById('instBtn').onclick=()=>pickInst((instIdx+1)%INSTRUMENTS.length);
+document.getElementById('instBtn').onclick=()=>pickInst(tool==='eraser'?instIdx:(instIdx+1)%INSTRUMENTS.length);
 document.getElementById('bpm').oninput=e=>setBpm(+e.target.value);
-document.getElementById('undoBtn').onclick=()=>{ strokes.pop(); };
-document.getElementById('clearBtn').onclick=()=>{ strokes=[]; hits=[]; };
+document.getElementById('undoBtn').onclick=()=>undo();
+document.getElementById('clearBtn').onclick=()=>clearAll();
 const helpBox=document.getElementById('help');
 document.getElementById('helpBtn').onclick=()=>helpBox.classList.remove('hide');
 document.getElementById('helpClose').onclick=()=>helpBox.classList.add('hide');
@@ -588,6 +718,26 @@ camBtn.onclick=()=>{
 };
 updateInstBtn(); updateMode(); updateCam();
 
+/* ========== 版權與報錯 ========== */
+const VERSION='v2.3.1', MAIL='sunny990698@gmail.com';
+const mailHref=()=>{
+  const sub=`【空中畫音樂 ${VERSION}】問題回報`;
+  const body=`老師您好，我發現了一個問題：\n\n（請描述發生什麼事、在哪個步驟）\n\n——\n版本：${VERSION}\n裝置：${navigator.userAgent}\n畫線模式：${drawMode==='point'?'比1':'捏住'}／鏡頭：${camMode==='pip'?'小視窗':'背景'}／工具：${tool==='eraser'?'橡皮擦':'畫筆'}\n最近錯誤：${lastErr||'無'}`;
+  return `mailto:${MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+};
+document.querySelectorAll('.foot').forEach(f=>{
+  f.innerHTML=`© 2026 彭彭老師　版權所有<br>
+  程式與美術為原創，手勢辨識使用 Google MediaPipe（Apache 2.0 授權）<br>
+  發現問題或有建議？寫信給 <a class="mail" href="#">${MAIL}</a><button type="button" class="copyMail">複製信箱</button>`;
+  const a=f.querySelector('.mail'); a.addEventListener('click',()=>{ a.href=mailHref(); });
+  const b=f.querySelector('.copyMail');
+  b.addEventListener('click',async()=>{
+    try{ await navigator.clipboard.writeText(MAIL); b.textContent='已複製 ✓'; }
+    catch(e){ b.textContent='請手動複製'; }
+    setTimeout(()=>b.textContent='複製信箱',1600);
+  });
+});
+
 /* ========== 啟動：音效＋鏡頭＋手勢模型 ========== */
 function setStatus(t,ok){ statusEl.textContent=t; statusEl.className='pill'+(ok?' ok':''); }
 function begin(text){ document.getElementById('start').remove(); setStatus(text); requestAnimationFrame(frame); }
@@ -604,15 +754,17 @@ document.getElementById('goBtn').onclick=async()=>{
   const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
   hands.setOptions({maxNumHands:1,modelComplexity:isIOS?0:1,minDetectionConfidence:0.7,minTrackingConfidence:0.6});
-  hands.onResults(onHands);
-  let busy=false, ready=false;
+  hands.onResults(r=>{ try{ onHands(r); }catch(e){ reportErr(e,'手勢'); } });
+  let busy=false, ready=false, sentAt=0;
+  // 看門狗：手勢辨識超過 3 秒沒回應，就重新送下一張畫面，避免卡死
+  setInterval(()=>{ if(busy && performance.now()-sentAt>3000){ busy=false; reportErr('辨識逾時','手勢'); } },1000);
   const loop=async()=>{
     if(!busy && video.readyState>=2){
-      busy=true;
+      busy=true; sentAt=performance.now();
       try{ await hands.send({image:video}); if(!ready){ ready=true; begin('看到你的手了 ✋'); } }
       catch(e){ console.warn(e); }
       busy=false;
-      if(ready) setStatus(!hand.seen?'請把手舉到鏡頭前':dwell.idx>=0&&!dwell.done?'沾顏料中…':current?'畫線中 ✍️':hand.arm>0?'準備下筆…':'看到你的手了 ✋',hand.seen);
+      if(ready) setStatus(!hand.seen?'請把手舉到鏡頭前':hand.thumb>0?'比讚：準備復原…':dwell.idx>=0&&!dwell.done?(dwell.idx===7?'準備全部清除…':'選擇中…'):tool==='eraser'?(current?'擦擦擦 🧽':'橡皮擦模式'):current?'畫線中 ✍️':hand.arm>0?'準備下筆…':'看到你的手了 ✋',hand.seen);
     }
     requestAnimationFrame(loop);
   };
