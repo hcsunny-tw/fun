@@ -202,15 +202,11 @@ h3.grp span{font-size:12px;color:var(--muted);font-weight:400}
 @media(max-height:790px){#right{gap:8px}.levels{gap:5px}.levels button.sb{min-height:38px}h3.grp{margin:4px 0 3px}h2{margin-bottom:4px}#cam{padding:6px 12px}#fb{padding:8px 14px}}
 @media(max-height:700px){#tName{font-size:32px}#tNum{font-size:28px}#heard{font-size:26px}#msg{font-size:17px}.logo{font-size:26px}#vbox{width:120px}}
 @media(max-width:600px){body{height:auto;overflow:auto}main{grid-template-columns:minmax(0,1fr)}#figWrap{height:360px;flex:none}#panel{max-height:none}}
-footer.ticker{flex:none;display:flex;align-items:center;background:var(--band);color:#dfe4f5;white-space:nowrap;font:700 12px/1 "Noto Sans TC",sans-serif;padding:7px 0 calc(7px + env(safe-area-inset-bottom))}
-.mq{flex:1;min-width:0;overflow:hidden;letter-spacing:.12em}
-.mq div{display:inline-block;padding-left:100%;animation:mq 26s linear infinite}
-.copy{flex:none;padding:0 max(14px,env(safe-area-inset-right)) 0 14px;border-left:1px solid rgba(255,255,255,.25);font-weight:400;letter-spacing:.04em}
-@keyframes mq{to{transform:translateX(-100%)}}
+footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;background:var(--band);color:#dfe4f5;white-space:nowrap;font:400 12px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em;padding:7px max(14px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 </style>
 <header>
   <h1 class="logo">直笛小樂手</h1>
-  <span class="sub">英式指法 · v2.6.0</span>
+  <span class="sub">英式指法 · v2.6.1</span>
   <p id="total" class="tot"></p>
   <nav>
     <button data-mode="practice" aria-pressed="true">單音</button>
@@ -263,8 +259,7 @@ footer.ticker{flex:none;display:flex;align-items:center;background:var(--band);c
 </section>
 </main>
 <footer class="ticker">
-  <div class="mq" aria-hidden="true"><div>✦ 輕輕吹，不要太用力 ✦ 左手在上、右手在下 ✦ 每個孔都要蓋緊 ✦ 換音時用舌頭「嘟」一下 ✦ 每天練習五分鐘 ✦ RECORDER BUDDY v2.6.0 ✦</div></div>
-  <small class="copy">© 2026 筱晴老師　版權所有</small>
+  <small class="copy">直笛小樂手 v2.6.1　·　© 2026 筱晴老師　版權所有</small>
 </footer>
 
 <style>
@@ -410,7 +405,7 @@ const KEY = "recorder-buddy-v1";
 let store = {sens:5, tol:50, hold:300, swap:false, tune:0, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
-if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.6.0：預設改成最寬鬆
+if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.6.1：預設改成最寬鬆
 if(typeof store.tune !== "number") store.tune = 0;
 if(!store.badges || typeof store.badges!=="object") store.badges = {};
 if(typeof store.bgm !== "boolean") store.bgm = true;
