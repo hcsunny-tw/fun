@@ -68,6 +68,7 @@ button.chip{min-height:36px;padding:2px 12px;font-size:14px}
 .gold{color:#e3a72f}.pur{color:#8a6fe0}.teal,.stars.teal{color:#2a9fbf}
 .st2{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;flex:none}
 .st2 .stars{font-size:10px!important;line-height:1}
+.st2 .stars.teal{color:#2a9fbf}.st2 .stars.pur{color:#8a6fe0}
 .n.hit{color:var(--ok)}.n.miss{color:#d0632e}
 .dv{margin:10px 0 4px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .lbar{flex:1;min-width:200px;height:26px;border-radius:13px;background:rgba(255,255,255,.8);border:2px solid #fff;overflow:hidden}
@@ -130,6 +131,36 @@ body.read.hint #figWrap{display:flex}
 #rHint{display:none;margin-top:6px}
 body.read.ask #rHint{display:inline-flex}
 #sheet.noname small{display:none}
+.shead{display:flex;align-items:center;gap:8px}
+.shead h2{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shead .sbtn{margin-left:auto;display:flex;gap:6px;flex:none}
+#sProg{flex:none;font-size:13px}
+button.ico{min-width:44px;padding:0;font-size:26px;line-height:1}
+.pbar{height:6px;border-radius:3px;background:rgba(255,255,255,.8);margin:6px 0 8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd8bd,#3aa7c9,#5a62d8);transition:width .3s}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:6px}
+.ctl label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
+.ctl .seg button{min-height:36px;padding:2px 10px;font-size:13px}
+button.go{margin-left:auto;min-height:44px;padding:6px 22px;font-size:17px}
+.sheet.staff{display:block;margin-top:4px}
+.stf{display:block;max-width:100%}
+.stf .sl{stroke:#6c7391;stroke-width:1}
+.stf .bl{stroke:#6c7391;stroke-width:1.2}.stf .bl.end{stroke-width:3}
+.stf .clef{fill:var(--ink)}
+.stf .ts{font:900 18px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle}
+.stf .nh{fill:var(--ink)}.stf .nh.open{fill:#fff;stroke:var(--ink);stroke-width:1.8}
+.stf .stem{stroke:var(--ink);stroke-width:1.5}
+.stf .flag{fill:none;stroke:var(--ink);stroke-width:2}
+.stf .acc{font:700 16px serif;fill:var(--ink);text-anchor:middle}
+.stf .lab{font:400 11px "Noto Sans TC",sans-serif;fill:var(--muted);text-anchor:middle}
+.stf .rs,.stf .rsp{fill:var(--ink)}.stf .rsp{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+.stf .done{fill:#b9bed3;stroke:#b9bed3}.stf .nh.open.done{fill:#fff}
+.stf .hit{fill:var(--ok);stroke:var(--ok)}.stf .nh.open.hit{fill:#fff}
+.stf .miss{fill:#e0894a;stroke:#e0894a}.stf .nh.open.miss{fill:#fff}
+.stf .now{fill:var(--acc);stroke:var(--acc)}.stf .nh.open.now{fill:#fff;stroke-width:2.4}
+.stf .lab.now{font-weight:700;fill:var(--acc)}
+.stf .halo{fill:rgba(127,136,230,.18);stroke:none}
+.sfoot{font-size:12px;text-align:right;margin-top:2px}
 .n .d{display:inline-block;padding:0 1px 2px}
 .n.u1 .d{border-bottom:2px solid currentColor}
 .n.u2 .d{border-bottom:5px double currentColor}
@@ -207,7 +238,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </style>
 <header>
   <h1 class="logo">直笛小樂手</h1>
-  <span class="sub">英式指法 · v2.6.2</span>
+  <span class="sub">英式指法 · v2.9.0</span>
   <p id="total" class="tot"></p>
   <nav>
     <button data-mode="practice" aria-pressed="true">單音</button>
@@ -260,7 +291,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </section>
 </main>
 <footer class="ticker">
-  <small class="copy">直笛小樂手 v2.6.2　·　© 2026 筱晴老師　版權所有</small>
+  <small class="copy">直笛小樂手 v2.9.0　·　© 2026 筱晴老師　版權所有</small>
 </footer>
 
 <style>
@@ -366,8 +397,16 @@ const SONGS = [
   {id:"bee", g:"四年級", t:"小蜜蜂", s:"5 3 3- | 4 2 2- | 1 2 3 4 | 5 5 5- | 5 3 3- | 4 2 2- | 1 3 5 5 | 3--- | 2 2 2 2 | 2 3 4- | 3 3 3 3 | 3 4 5- | 5 3 3- | 4 2 2- | 1 3 5 5 | 1---"},
   {id:"star",g:"四年級", t:"小星星", s:"1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1- | 5 5 4 4 | 3 3 2- | 5 5 4 4 | 3 3 2- | 1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1-"},
   {id:"london",g:"四年級", t:"倫敦鐵橋", s:"5. 6_ 5 4 | 3 4 5- | 2 3 4- | 3 4 5- | 5. 6_ 5 4 | 3 4 5- | 2- 5- | 3 1--"},
-  {id:"jingle",g:"四年級", t:"聖誕鈴聲", s:"3 3 3- | 3 3 3- | 3 5 1. 2_ | 3--- | 4 4 4. 4_ | 4 3 3 3_ 3_ | 3 2 2 3 | 2- 5- | 3 3 3- | 3 3 3- | 3 5 1. 2_ | 3--- | 4 4 4 4 | 4 3 3 3_ 3_ | 5 5 4 2 | 1---"},
+  {id:"jbells",g:"四年級", t:"Jingle Bells", bpm:108, s:"7 7 7- | 7 7 7- | 7 2' 5. 6_ | 7--- | 1' 1' 1'. 1'_ | 1' 7 7 7_ 7_ | 7 6 6 7 | 6- 2'- | 7 7 7- | 7 7 7- | 7 2' 5. 6_ | 7--- | 1' 1' 1' 1' | 1' 7 7 7_ 7_ | 2' 2' 1' 6 | 5---"},
   {id:"scale",g:"四年級", t:"音階上下樓梯", s:"1 2 3 4 | 5 6 7 1' | 2'--- | 2' 1' 7 6 | 5 4 3 2 | 1---"},
+  {id:"mac",g:"四年級", t:"王老先生有塊地", bpm:112, s:"5 5 5 2 | 3 3 2- | 7 7 6 6 | 5- 0 2 | 5 5 5 2 | 3 3 2- | 7 7 6 6 | 5- 0 2_ 2_ | 5 5 5 2_ 2_ | 5 5 5- | 5_ 5_ 5 5_ 5_ 5 | 5_ 5_ 5_ 5_ 5 5 | 5 5 5 2 | 3 3 2- | 7 7 6 6 | 5---"},
+  {id:"saints",g:"四年級", t:"聖者進行曲", bpm:116, s:"0 1 3 4 | 5--- | 0 1 3 4 | 5--- | 0 1 3 4 | 5- 3- | 1- 3- | 2--- | 0 3 3 2 | 1-- 1 | 3- 5- | 5 4-- | 0 0 3 4 | 5- 3- | 1- 2- | 1---"},
+  {id:"row",g:"四年級", t:"划船歌", beat:3, ts:"6/8", bpm:132, s:"1. 1. | 1 2_ 3. | 3 2_ 3 4_ | 5-- | 1'_ 1'_ 1'_ 5_ 5_ 5_ | 3_ 3_ 3_ 1_ 1_ 1_ | 5 4_ 3 2_ | 1--"},
+  {id:"home",g:"四年級", t:"念故鄉", bpm:60, s:"3 5 5- | 3 2 1- | 2 3 5 3 | 2--- | 3 5 5- | 3 2 1- | 2 3 2 1 | 1---"},
+  {id:"surprise",g:"五、六年級", t:"驚愕交響曲", bpm:100, s:"5 5 7 7 | 2' 2' 7- | 1' 1' 6 6 | #4 #4 2- | 5 5 7 7 | 2' 2' 7- | 1' 1' 6 6 | #4 #4 2-"},
+  {id:"lune",g:"五、六年級", t:"月光下", bpm:92, s:"5 5 5 6 | 7- 6- | 5 7 6 6 | 5--- | 5 5 5 6 | 7- 6- | 5 7 6 6 | 5--- | 6 6 6 6 | 3- 3- | 6 5 #4 3 | 2--- | 5 5 5 6 | 7- 6- | 5 7 6 6 | 5---"},
+  {id:"yankee",g:"五、六年級", t:"洋基歌", bpm:112, s:"5 5 6 7 | 5 7 6 2 | 5 5 6 7 | 5- #4- | 5 5 6 7 | 1' 7 6 5 | #4 2 3 #4 | 5- 5-"},
+  {id:"bday",g:"五、六年級", t:"生日快樂", beat:3, bpm:100, s:"2_. 2= | 3 2 5 | #4- 2_. 2= | 3 2 6 | 5- 2_. 2= | 2' 7 5 | #4 3 1'_. 1'= | 7 5 6 | 5--"},
   {id:"flag",g:"五年級", t:"國旗歌", bpm:84, s:"3 1_. 3= 5 5 | 1' 7_. 6= 6 5 | 6 5 5 3_. 1= | 4_. 4= 3 2- | 3 1_. 2= 3 5 | 1' 7_. 6= 6 5 | 6 5 5 4_ 3_ | 2_. 3= 2 1- | 2. 3_ 4 4 | 6 6_. 6= 5_. 4= 3 | 3. 5_ 1' 1' | 2'_. 1'= 7_ 6_ 5- | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 2 3_. 4= 3 0 | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 3 4_. 2= 1-"},
   {id:"anthem",g:"五年級", t:"國歌", bpm:76, s:"1 | 1-- 3 | 3-- 5 | 5-- 3 | 2-- 3 | 1'-- 6_ 5_ | 6-- 3 | 6-- 5_ #4_ | 5-- 5 | 3 6 5 1' | 7 2' 1' 6 | 6 1' 6 5 | 3 2 1 5 | 5-- 6_ 5_ | 5-- 1' | 1'-- 6_ 5_ | 5-- 5 | 3'-- 2'_. 3'= | 2'-- 5 | 2'-- 2'_. 3'= | 1'---"}
 ];
@@ -375,8 +414,8 @@ const SONGS = [
 /* 歌曲依年級分組（六年級會再複習國歌、國旗歌，星星跟五年級共用） */
 const GROUPS = [
   {g:"三年級", d:"只用 Sol La Si", ids:["lt1","lt2","lt3","slt1","slt2","slt3","mary","cradle","hcb"]},
-  {g:"四年級", d:"Do 到高音 Re 全部的音", ids:["bugu","ode","bee","star","london","jingle","scale"]},
-  {g:"五、六年級", d:"典禮歌曲", ids:["flag","anthem"]}
+  {g:"四年級", d:"Do 到高音 Re 全部的音", ids:["bugu","ode","bee","jbells","star","home","row","mac","saints","london","scale"]},
+  {g:"五、六年級", d:"升 Fa 和典禮歌曲", ids:["lune","yankee","surprise","bday","flag","anthem"]}
 ];
 function parseSong(s){
   return s.split("|").map(bar=>bar.trim().split(/\s+/).map(tok=>{
@@ -406,10 +445,11 @@ const KEY = "recorder-buddy-v1";
 let store = {sens:5, tol:50, hold:300, swap:false, tune:0, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
-if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.6.2：預設改成最寬鬆
+if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.9.0：預設改成最寬鬆
 if(typeof store.tune !== "number") store.tune = 0;
 if(!store.badges || typeof store.badges!=="object") store.badges = {};
 if(typeof store.bgm !== "boolean") store.bgm = true;
+if(typeof store.staff !== "boolean") store.staff = false;
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} renderTotal(); };
 
 /* ---------- 每日目標與連續天數 ---------- */
@@ -438,6 +478,9 @@ function weakNotes(){
   return ORDER.map(k=>{ const ok=store.count[k]||0, miss=store.miss[k]||0; return {k, ok, miss, rate: miss/Math.max(1,ok+miss)}; })
     .filter(x=>x.ok+x.miss>=3 && x.miss>0).sort((a,b)=>b.rate-a.rate).slice(0,3);
 }
+
+/* 移除已經不在歌單上的歌曲星星 */
+for(const k of Object.keys(store.stars)){ const m = k.match(/^(song|rhy|read):(.+)$/); if(m && !SONGS.some(x=>x.id===m[2])) delete store.stars[k]; }
 
 /* ---------- 星星總數與稱號 ---------- */
 const MAXSTAR = SONGS.length*9 + LEVELS.length*3 + 12 + 3 + 3;
@@ -587,10 +630,13 @@ function tone(midi, dur, when=0){
   g.gain.setValueAtTime(.25,t0+dur-.06); g.gain.linearRampToValueAtTime(0,t0+dur);
   o.connect(lp).connect(g).connect(ac.destination);
   o.start(t0); o.stop(t0+dur+.02);
+  voices.push(o); o.onended = () => { const j = voices.indexOf(o); if(j>=0) voices.splice(j,1); };
   muteUntil = Math.max(muteUntil, performance.now() + (when+dur)*1000 + 200);
 }
+const voices = [];
+function stopVoices(){ voices.splice(0).forEach(o=>{ try{ o.stop(); }catch(e){} }); muteUntil = performance.now() + 150; }
 function chime(){ if(!ac) return; tone(96,.09); tone(100,.09,.08); tone(103,.16,.16); }
-$("btnDemo").onclick = () => { if(target) tone(NOTES[target].midi, .9); };
+$("btnDemo").onclick = () => { if(!target) return; stopDemo(); stopVoices(); tone(NOTES[target].midi, .9); };
 
 /* ---------- 節拍器（短促的「嗒」，不會被當成直笛的音） ---------- */
 let noiseBuf = null; const clicks = [];
@@ -782,21 +828,16 @@ const song = {i:0, bars:null, flat:null, pos:0, t0:0, rh:false, speed:1, res:nul
 function renderSongList(){
   judge.onOK = null; target = null; song.rlFor = -1; setReadMode(1);
   let html = `<h2>歌曲地圖 <span class="muted"><span class="gold">★ 等我</span>　<span class="teal">★ 跟節奏</span>　<span class="pur">★ 看譜</span>　🏅 看譜達人</span></h2>`;
-  let inHalf = false;
-  for(const G of GROUPS){
-    if(G.half && !inHalf){ html += `<div class="halves">`; inHalf = true; }
-    if(G.half) html += `<div>`;
-    html += `<h3 class="grp">${G.g}<span>　${G.d}</span></h3><div class="levels">`;
-    for(const id of G.ids){
-      const i = SONGS.findIndex(x=>x.id===id); if(i<0) continue; const x = SONGS[i];
-      html += `<button class="sb" data-i="${i}"><b>${store.badges[x.id]?"🏅":""}${x.t}</b><span class="st2"><span class="stars">${starStr(store.stars["song:"+x.id]||0)}</span><span class="stars teal">${starStr(store.stars["rhy:"+x.id]||0)}</span><span class="stars pur">${starStr(store.stars["read:"+x.id]||0)}</span></span></button>`;
-    }
-    html += `</div>`;
-    if(G.half) html += `</div>`;
+  const gt = Math.min(store.gTab||0, GROUPS.length-1);
+  html += `<div class="row" style="margin-bottom:6px">${seg("gt", GROUPS.map((G,j)=>[j, G.g]), gt)}<span class="muted">${GROUPS[gt].d}</span></div><div class="levels">`;
+  for(const id of GROUPS[gt].ids){
+    const i = SONGS.findIndex(x=>x.id===id); if(i<0) continue; const x = SONGS[i];
+    html += `<button class="sb" data-i="${i}"><b>${store.badges[x.id]?"🏅":""}${x.t}</b><span class="st2"><span class="stars">${starStr(store.stars["song:"+x.id]||0)}</span><span class="stars teal">${starStr(store.stars["rhy:"+x.id]||0)}</span><span class="stars pur">${starStr(store.stars["read:"+x.id]||0)}</span></span></button>`;
   }
-  if(inHalf) html += `</div>`;
+  html += `</div>`;
   panel.innerHTML = html;
   panel.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>startSong(+b.dataset.i));
+  panel.querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{ store.gTab = +b.dataset.gt; save(); renderSongList(); });
   setTarget("5"); say("選一首歌開始吧！","");
 }
 const bpmOf = S => S.bpm || 96;
@@ -807,26 +848,33 @@ function gradeRL(i){
 }
 const RL_NAME = {1:"有指法", 2:"數字＋唱名", 3:"只看數字"};
 function startSong(i){
-  stopRhythm();
+  stopRhythm(); stopDemo();
+  { const gi = GROUPS.findIndex(g=>g.ids.includes(SONGS[i].id)); if(gi>=0 && store.gTab!==gi){ store.gTab = gi; save(); } }
   song.i=i; song.bars=parseSong(SONGS[i].s); song.flat=song.bars.flat().filter(n=>!n.rest); song.pos=0; song.t0=0; song.res=null; song.hintUsed=false;
   if(song.rlFor !== i){ song.rl = gradeRL(i); song.rlFor = i; }
   song.rl = Math.max(song.rl, store.rlMin||1);
   setReadMode(song.rl);
-  panel.innerHTML = `<div class="row"><h2 style="margin:0">${SONGS[i].t}</h2>
-    <div class="row" style="margin-left:auto"><button id="sDemo" class="sec">示範</button><button id="sRe">重來</button><button id="sBack">地圖</button></div></div>
-    <div class="row" style="margin-top:6px">${seg("rm",[[0,"等我模式"],[1,"跟節奏"]],song.rh?1:0)}
-      ${song.rh?seg("sp",[[0.5,"0.5 倍速"],[0.75,"0.75 倍"],[1,"1 倍"]],song.speed)+seg("bgm",[[1,"伴奏開"],[0,"伴奏關"]],store.bgm?1:0)+`<button id="rStart" class="pri">開始</button>`:""}</div>
-    <div class="row" style="margin-top:6px"><span class="muted">看譜：</span>${seg("rl",[[1,"有指法"],[2,"數字＋唱名"],[3,"只看數字"]],song.rl)}</div>
-    <div id="sheet" class="sheet ${song.rl>=3?"noname":""}"></div>`;
+  panel.innerHTML = `<div class="shead"><button id="sBack" class="ico" aria-label="回歌曲地圖">‹</button><h2>${SONGS[i].t}</h2><span id="sProg" class="muted"></span>
+      <span class="sbtn"><button id="sDemo" class="sec">示範</button><button id="sRe">重來</button></span></div>
+    <div class="pbar"><i id="sBar"></i></div>
+    <div class="ctl">
+      <label>模式${seg("rm",[[0,"等我"],[1,"跟節奏"]],song.rh?1:0)}</label>
+      <label>譜${seg("sf",[[0,"數字譜"],[1,"五線譜"]],store.staff?1:0)}</label>
+      <label>提示${seg("rl",[[1,"有指法"],[2,"數字＋唱名"],[3,"只看數字"]],song.rl)}</label>
+    </div>
+    ${song.rh?`<div class="ctl"><label>速度${seg("sp",[[0.5,"0.5"],[0.75,"0.75"],[1,"1 倍"]],song.speed)}</label><label>伴奏${seg("bgm",[[1,"開"],[0,"關"]],store.bgm?1:0)}</label><button id="rStart" class="pri go">▶ 開始</button></div>`:""}
+    <div id="sheet" class="sheet ${song.rl>=3?"noname":""} ${store.staff?"staff":""}"></div>`;
+  panel.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{ store.staff = b.dataset.sf==="1"; save(); startSong(i); });
   panel.querySelectorAll("[data-rl]").forEach(b=>{ if(+b.dataset.rl < (store.rlMin||1)) b.disabled = true; b.onclick=()=>{ song.rl = +b.dataset.rl; startSong(i); }; });
   panel.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ song.rh = b.dataset.rm==="1"; startSong(i); });
   panel.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ song.speed = +b.dataset.sp; startSong(i); });
   panel.querySelectorAll("[data-bgm]").forEach(b=>b.onclick=()=>{ store.bgm = b.dataset.bgm==="1"; save(); startSong(i); });
-  $("sDemo").onclick = demoSong; $("sRe").onclick = ()=>startSong(i); $("sBack").onclick = renderSongList;
+  $("sDemo").onclick = demoSong; $("sRe").onclick = ()=>startSong(i); $("sBack").onclick = ()=>{ stopDemo(); renderSongList(); };
   setTimeout(()=>{ if(!tour.on) startTour("songIn"); }, 250);
   if(song.rh){
     judge.onOK = null;
     $("rStart").onclick = () => rhy.on ? startSong(i) : startRhythm();
+    panel.classList.add("songview");
     read.next = song.flat.slice(1,4).map(n=>n.k);
     drawSheet(); setTarget(song.flat[0].k);
     say(`按「開始」，先聽 ${SONGS[i].beat||4} 下「嗒」，再跟著拍子吹`,"");
@@ -868,6 +916,10 @@ function awardSong(kind, perf){
 }
 function chimeSmall(){ if(ac){ tone(100,.06); } }
 function drawSheet(){
+  const n = song.flat.length, p = Math.min(song.pos, n);
+  if($("sProg")) $("sProg").textContent = `${p} / ${n}`;
+  if($("sBar")) $("sBar").style.width = (p/n*100) + "%";
+  if(store.staff){ drawStaff(); return; }
   let idx = 0;
   $("sheet").innerHTML = song.bars.map(bar=>`<div class="bar">${bar.map(n=>{
     // 簡譜記號：一拍以上加「–」，半拍畫一條底線，四分之一拍畫兩條，附點加「·」
@@ -887,12 +939,111 @@ function drawSheet(){
     if(r.top < pr.top + 50 || r.bottom > pr.bottom - 10) P.scrollTo({top: P.scrollTop + r.top - pr.top - 60, behavior:"smooth"});
   }
 }
+/* ---------- 五線譜：自動排版、吹到下一行自動換行，一次顯示 2～3 行 ---------- */
+const CLEF_D = "M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z";
+const STEP = {"1":0,"2":1,"3":2,"4":3,"#4":3,"5":4,"6":5,"7":6,"1'":7,"2'":8,"3'":9};
+function staffLines(W){
+  const unit = W < 520 ? 30 : 38, head = 46, ts = 22;
+  const nw = b => unit * (b>=4 ? 1.7 : b>=2 ? 1.35 : b>=1 ? 1 : b>=.5 ? .8 : .66);
+  const lines = []; let cur = {bars:[], w:head+ts, x0:head+ts}, idx = 0;
+  song.bars.forEach(bar=>{
+    const notes = bar.map(n=>{ const o = {...n, w:nw(n.beats), i: n.rest ? -1 : idx}; if(!n.rest) idx++; return o; });
+    const bw = 10 + notes.reduce((a,n)=>a+n.w, 0);
+    if(cur.bars.length && cur.w + bw > W - 4){ lines.push(cur); cur = {bars:[], w:head, x0:head}; }
+    cur.bars.push({notes, w:bw}); cur.w += bw;
+  });
+  lines.push(cur);
+  lines.forEach((L,li)=>{
+    const nat = L.w - L.x0, room = W - 6 - L.x0;
+    L.k = (li < lines.length-1 || nat/room > .6) ? room/nat : 1;
+  });
+  return lines;
+}
+function drawStaff(){
+  const box = $("sheet"), W = Math.max(280, box.clientWidth);
+  const gap = W < 520 ? 8 : 9, top = 26, lineH = top + gap*4 + (read.lv < 3 ? 32 : 20);
+  const lines = staffLines(W);
+  let cl = lines.findIndex(L=>L.bars.some(b=>b.notes.some(n=>n.i===song.pos)));
+  if(cl < 0) cl = song.pos >= song.flat.length ? lines.length-1 : 0;
+  const P = $("panel"), avail = P.clientHeight - box.offsetTop - 26;
+  const show = Math.max(2, Math.min(3, Math.floor(avail / lineH)));
+  const start = Math.max(0, Math.min(cl, lines.length - show));
+  const vis = lines.slice(start, start + show);
+  const yOf = st => top + gap*4 - (st-2)*gap/2;
+  const rx = gap*.66, ry = gap*.48, stemL = gap*3.4;
+  let svg = "";
+  vis.forEach((L, vi)=>{
+    const oy = vi * lineH, li = start + vi;
+    svg += `<g transform="translate(0,${oy})">`;
+    for(let j=0;j<5;j++) svg += `<line class="sl" x1="2" x2="${W-2}" y1="${top+j*gap}" y2="${top+j*gap}"/>`;
+    const sc = 7.4*gap/1191;
+    svg += `<path class="clef" transform="translate(4,${top+gap*4+2.3*gap}) scale(${sc},${-sc}) translate(-120,291)" d="${CLEF_D}"/>`;
+    if(li===0){ const [tn, td] = (SONGS[song.i].ts || `${SONGS[song.i].beat||4}/4`).split("/"); svg += `<text class="ts" x="${46+8}" y="${top+gap*1.9}">${tn}</text><text class="ts" x="${46+8}" y="${top+gap*3.9}">${td}</text>`; }
+    let x = L.x0;
+    L.bars.forEach((B, bi)=>{
+      x += 5*L.k;
+      B.notes.forEach(n=>{
+        const w = n.w * L.k, cx = x + w*.42;
+        if(n.rest){
+          const ym = top + gap*2;
+          if(n.beats>=2) svg += `<rect class="rs" x="${cx-gap*.6}" y="${ym-gap*.5}" width="${gap*1.2}" height="${gap*.5}"/>`;
+          else svg += `<path class="rsp" d="M${cx-2} ${ym-gap*1.4} l${gap*.55} ${gap*.75} l-${gap*.5} ${gap*.7} l${gap*.55} ${gap*.7} q-${gap*.9} -${gap*.3} -${gap*.3} ${gap*.9}"/>`;
+          x += w; return;
+        }
+        let c = n.i<song.pos ? "done" : n.i===song.pos ? "now" : "";
+        if(song.res && song.res[n.i]!==undefined) c = song.res[n.i] ? "hit" : "miss";
+        const st = STEP[n.k], y = yOf(st), open = n.beats>=2, up = st < 6;
+        if(c==="now") svg += `<circle class="halo" cx="${cx}" cy="${y}" r="${gap*1.5}"/>`;
+        if(st<=0) svg += `<line class="sl ${c}" x1="${cx-rx-4}" x2="${cx+rx+4}" y1="${yOf(0)}" y2="${yOf(0)}"/>`;
+        if(n.k==="#4") svg += `<text class="acc ${c}" x="${cx-rx-11}" y="${y+gap*.55}">♯</text>`;
+        svg += `<ellipse class="nh ${c} ${open?"open":""}" cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-20 ${cx} ${y})"/>`;
+        if(n.beats<4){
+          const sx = up ? cx+rx-.8 : cx-rx+.8, ey = up ? y-stemL : y+stemL;
+          svg += `<line class="stem ${c}" x1="${sx}" x2="${sx}" y1="${y}" y2="${ey}"/>`;
+          const flags = n.beats<.5 ? 2 : n.beats<1 ? 1 : 0;
+          for(let f=0; f<flags; f++){
+            const fy = ey + (up ? f*gap*.8 : -f*gap*.8), d = up ? 1 : -1;
+            svg += `<path class="flag ${c}" d="M${sx} ${fy} q${gap*.9} ${d*gap*.8} ${gap*.8} ${d*gap*1.9}"/>`;
+          }
+        }
+        if([1.5,3,.75].includes(n.beats)) svg += `<circle class="nh ${c}" cx="${cx+rx+5}" cy="${st%2===0 ? y-gap/2 : y}" r="${gap*.2}"/>`;
+        if(read.lv < 3) svg += `<text class="lab ${c}" x="${cx}" y="${top+gap*4+26}">${shortName(n.k)}</text>`;
+        x += w;
+      });
+      x += 5*L.k;
+      const last = li===lines.length-1 && bi===L.bars.length-1;
+      svg += `<line class="bl" x1="${x}" x2="${x}" y1="${top}" y2="${top+gap*4}"/>`;
+      if(last) svg += `<line class="bl end" x1="${x-4}" x2="${x-4}" y1="${top}" y2="${top+gap*4}"/>`;
+    });
+    svg += `</g>`;
+  });
+  box.innerHTML = `<svg class="stf" viewBox="0 0 ${W} ${vis.length*lineH}" width="${W}" height="${vis.length*lineH}" role="img" aria-label="五線譜，第 ${start+1} 行">${svg}</svg>
+    <div class="sfoot muted">第 ${start+1}～${start+vis.length} 行，共 ${lines.length} 行</div>`;
+}
+// 螢幕轉向或大小改變時重新排版
+const staffRO = new ResizeObserver(()=>{ if(mode==="song" && store.staff && $("sheet") && song.bars) drawStaff(); });
+staffRO.observe($("panel"));
+
+const demo = {on:false, timer:null};
+function stopDemo(){
+  if(!demo.on) return;
+  demo.on = false; clearTimeout(demo.timer); stopVoices(); stopClicks();
+  const b = $("sDemo"); if(b){ b.textContent = "示範"; b.className = "sec"; }
+}
 function demoSong(){
-  stopRhythm(); stopClicks(); ensureAC();
+  if(demo.on){ stopDemo(); say("示範停止了",""); return; }
+  stopRhythm(); stopClicks(); stopVoices(); ensureAC();
   const spb = 60/(bpmOf(SONGS[song.i]) * (song.rh?song.speed:1)); let t = .1;
   for(const n of song.bars.flat()){ if(!n.rest) tone(NOTES[n.k].midi, n.beats*spb*0.9, t); t += n.beats*spb; }
   if(store.bgm) scheduleBGM(ac.currentTime + .1, spb, song.bars, SONGS[song.i].beat||4);
-  say("仔細聽……","");
+  demo.on = true;
+  const b = $("sDemo"); if(b){ b.textContent = "■ 停止"; b.className = ""; }
+  demo.timer = setTimeout(()=>{ demo.on = false; const b2 = $("sDemo"); if(b2){ b2.textContent = "示範"; b2.className = "sec"; } say("換你吹吹看！",""); }, (t+.4)*1000);
+  say("仔細聽……（再按一次可以停止）","");
+}
+function nextSong(){
+  const order = GROUPS.flatMap(g=>g.ids), j = order.indexOf(SONGS[song.i].id);
+  return j>=0 && j+1<order.length ? SONGS.findIndex(x=>x.id===order[j+1]) : -1;
 }
 function renderSongDone(statHTML, r){
   const S = SONGS[song.i], st = r.st;
@@ -902,9 +1053,9 @@ function renderSongDone(statHTML, r){
     <div class="big" style="color:${col}">${starStr(st)}${r.badge?"　🏅":""}</div>
     ${r.kind==="read" ? `<p class="muted" style="margin:4px 0">${r.badge?"第一次不看指法、不用提示就拿滿分，獲得「看譜達人」徽章！":r.capped?(song.hintUsed?"這次有用到指法提示，":"")+`「${RL_NAME[song.rl]}」最多 ${r.cap} 顆看譜星`+(song.rl<3?"，挑戰「只看數字」可以拿 3 顆！":""):"看譜星會分開記在紫色星星"}</p>` : ""}
     <div class="stat" style="margin:10px 0"><span>${statHTML}</span><span>共 <b>${song.flat.length}</b> 個音</span></div>
-    <div class="row"><button id="dAgain" class="pri">再吹一次</button>${song.rh?"":`<button id="dRh" class="sec">試試跟節奏</button>`}${song.i+1<SONGS.length?`<button id="dNext">下一首</button>`:""}<button id="dBack">回地圖</button></div>`;
-  $("dAgain").onclick = ()=>startSong(song.i); $("dBack").onclick = renderSongList;
-  if($("dNext")) $("dNext").onclick = ()=>startSong(song.i+1);
+    <div class="row"><button id="dAgain" class="pri">再吹一次</button>${song.rh?"":`<button id="dRh" class="sec">試試跟節奏</button>`}${nextSong()>=0?`<button id="dNext">下一首</button>`:""}<button id="dBack">回地圖</button></div>`;
+  $("dAgain").onclick = ()=>startSong(song.i); $("dBack").onclick = ()=>{ stopDemo(); renderSongList(); };
+  if($("dNext")) $("dNext").onclick = ()=>startSong(nextSong());
   if($("dRh")) $("dRh").onclick = ()=>{ song.rh = true; startSong(song.i); };
   judge.onOK = null; target = null;
 }
@@ -951,7 +1102,7 @@ function scheduleBGM(t0, spb, bars, bpb){
 /* ----- 跟節奏模式 ----- */
 const rhy = {on:false};
 function startRhythm(){
-  ensureAC(); stopRhythm();
+  ensureAC(); stopRhythm(); stopDemo(); stopVoices();
   const S = SONGS[song.i], bpb = S.beat||4, spb = 60/(bpmOf(S)*song.speed);
   const evs = []; let b = 0, idx = 0;
   for(const n of song.bars.flat()){ if(!n.rest) evs.push({k:n.k, start:b*spb, end:(b+n.beats)*spb, i:idx++, hit:0}); b += n.beats; }
@@ -964,7 +1115,7 @@ function startRhythm(){
   judge.passive = true; judge.onOK = null;
   read.next = evs.slice(1,4).map(e=>e.k); clearHint();
   setTarget(evs[0].k); drawSheet();
-  $("rStart").textContent = "停止"; $("rStart").className = "";
+  $("rStart").textContent = "■ 停止"; $("rStart").className = "go";
   rhy.raf = requestAnimationFrame(rhyLoop);
 }
 function rhyLoop(){
@@ -1281,7 +1432,7 @@ function renderStats(){
 /* ---------- 切換模式 ---------- */
 const NEED_MIC = {practice:1, song:1, basic:1, game:1};
 function setMode(m){
-  stopGameTimers(); stopRhythm(); stopDrill(); stopTune(); stopClicks(); quiz.on = false; judge.passive = false;
+  stopGameTimers(); stopRhythm(); stopDemo(); stopDrill(); stopTune(); stopClicks(); quiz.on = false; judge.passive = false;
   read.next = []; setReadMode(1);
   mode = m;
   document.querySelectorAll("nav button[data-mode]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.mode===m));
@@ -1340,6 +1491,7 @@ const TOURS = {
     {sel:"[data-rm]", up:true, text:"<b>等我模式</b>會等你吹對才往下。"},
     {sel:"[data-rm='1']", text:"<b>跟節奏</b>會有伴奏和「嗒」的拍子，太快就選 <b>0.5 倍速</b>。"},
     {sel:"#sheet", text:"數字後面的「<b>–</b>」是長音，要吹久一點；底下有線的是短音。"},
+    {sel:"[data-sf]", text:"也可以切換成<b>五線譜</b>！吹完一行會自動換到下一行。"},
     {sel:"[data-rl]", text:"想練<b>看數字譜</b>，就選「數字＋唱名」或「只看數字」，指法會收起來！"},
     {sel:"[data-rl='3']", text:"只看數字、不用提示拿滿分，可以得到 🏅<b>看譜達人</b>徽章！"},
     {sel:"#sheet", text:"吹到哪裡，譜上就會亮起來喔！"}
