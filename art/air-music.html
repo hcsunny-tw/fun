@@ -43,6 +43,14 @@ body.bg #pipCv{display:none}
 .foot button{margin-left:6px;min-height:30px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
 .toast{position:fixed;z-index:6;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-10px);padding:10px 18px;border-radius:14px;background:#fffdf7;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:800;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.go.alt{background:#fff;margin-left:6px}
+#qr{display:block;margin:12px auto 4px;width:220px;height:220px;image-rendering:pixelated;background:#fff;border:3px solid var(--ink);border-radius:10px}
+.qrNote{font-size:13px;color:var(--dim);margin:2px 0 8px}
+.linkRow{display:flex;gap:6px;margin:6px 0 4px}
+.linkRow input{flex:1;min-width:0;min-height:40px;padding:0 10px;border:2px solid var(--line);border-radius:10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+.linkRow button{min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;background:#ffd84a;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+body.nocam #pip{display:none}
+.rec .pill{border-color:#d9363e;color:#d9363e}
 .ver{position:fixed;z-index:5;right:10px;bottom:4px;font-size:11px;color:#a39a88;pointer-events:none}
 @media (max-width:600px){#pip{width:32vw}.speed input{width:70px}.card h2{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -57,7 +65,7 @@ body.bg #pipCv{display:none}
 </div>
 
 <div class="top">
-  <h1><span>空</span><span>中</span><span>畫</span><span>音</span><span>樂</span></h1><small>v2.3.1</small>
+  <h1><span>空</span><span>中</span><span>畫</span><span>音</span><span>樂</span></h1><small>v2.5.0</small>
   <span class="pill" id="status">尚未開始</span>
 </div>
 
@@ -69,15 +77,17 @@ body.bg #pipCv{display:none}
   <label class="speed">速度<input id="bpm" type="range" min="60" max="160" value="100"></label>
   <button id="undoBtn">↩ 復原</button>
   <button id="clearBtn">🗑 清除</button>
+  <button id="shareBtn">📤 分享</button>
   <button id="helpBtn">❓ 玩法</button>
 </div>
 
 <div class="overlay" id="start">
   <div class="card">
-    <h2>空中畫音樂</h2>
-    <p>用手指在空中畫蠟筆線，螢光筆掃過去，線就會唱歌！</p>
+    <h2 id="startTitle">空中畫音樂</h2>
+    <p id="startSub">用手指在空中畫蠟筆線，螢光筆掃過去，線就會唱歌！</p>
     <ul class="rules"></ul><br>
     <button class="go" id="goBtn">開始玩</button>
+    <button class="go alt" id="listenBtn" hidden>🎧 只聽作品</button>
     <div class="msg" id="msg"></div>
     <footer class="foot"></footer>
   </div>
@@ -90,10 +100,23 @@ body.bg #pipCv{display:none}
     <footer class="foot"></footer>
   </div>
 </div>
+<div class="overlay hide" id="share">
+  <div class="card">
+    <h2>分享作品</h2>
+    <p>掃 QR Code 或打開連結，就能看到這張畫、聽到這首曲子</p>
+    <canvas id="qr" width="260" height="260"></canvas>
+    <p class="qrNote" id="qrNote"></p>
+    <div class="linkRow"><input id="shareLink" readonly><button type="button" id="copyLink">複製連結</button></div>
+    <button class="go" id="recBtn">🎬 下載影片</button>
+    <p class="qrNote">影片只錄畫紙和聲音，不會錄到臉 🙂</p>
+    <button class="go alt" id="shareClose">關閉</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
-<div class="ver">v2.3.1</div>
+<div class="ver">v2.5.0</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 {
 /* ========== 基本設定 ========== */
@@ -110,8 +133,9 @@ const SCALE = [];
 { const steps=[0,2,4,7,9]; for(let o=0;o<3;o++) for(const s of steps) SCALE.push(130.81*Math.pow(2,(o*12+s)/12)); SCALE.push(130.81*8); }
 const STEPS = 24;            // 每一輪掃描切成 24 格
 const MAX_STROKES = 24;
+const WARN_AT = 20;          // 畫到第 20 條時提醒
 
-const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const cv = document.getElementById('cv'); let g = cv.getContext('2d');
 const paper = document.getElementById('paper'), pp = paper.getContext('2d');
 const video = document.getElementById('cam');
 const statusEl = document.getElementById('status');
@@ -175,7 +199,7 @@ function resize(){
 addEventListener('resize',resize); video.addEventListener('loadedmetadata',resize); video.addEventListener('resize',resize); resize();
 
 /* ========== 音效（Web Audio） ========== */
-let AC=null, master=null, wet=null;
+let AC=null, master=null, wet=null, recDest=null;
 function initAudio(){
   if(AC) return;
   AC = new (window.AudioContext||window.webkitAudioContext)();
@@ -184,6 +208,7 @@ function initAudio(){
   const conv = AC.createConvolver(); conv.buffer = makeImpulse(2.2);
   wet = AC.createGain(); wet.gain.value=0.28;
   master.connect(comp); master.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(AC.destination);
+  try{ recDest=AC.createMediaStreamDestination(); comp.connect(recDest); }catch(e){}   // 錄影片用的聲音出口
 }
 function makeImpulse(sec){
   const len=AC.sampleRate*sec, b=AC.createBuffer(2,len,AC.sampleRate);
@@ -433,7 +458,6 @@ function pickInst(i){
 /* ========== 畫線 ========== */
 function startStroke(x,y){
   if(tool==='eraser'){ current={eraser:true,pts:[{x:x/W,y:y/H,t:performance.now()}]}; eraseAt(x,y); return; }
-  if(strokes.length>=MAX_STROKES) strokes.shift();
   current={pts:[{x:x/W,y:y/H,t:performance.now()}],inst:instIdx,glow:0};
   rawOffAt=0;
 }
@@ -447,7 +471,13 @@ function endStroke(trimFrom){
   if(current.eraser){ current=null; rawOffAt=0; return; }
   if(trimFrom){ const keep=current.pts.filter(p=>p.t<trimFrom-40); if(keep.length>=2) current.pts=keep; }  // 剪掉換手勢時多畫的尾巴
   let len=0; for(let i=1;i<current.pts.length;i++) len+=Math.hypot((current.pts[i].x-current.pts[i-1].x)*W,(current.pts[i].y-current.pts[i-1].y)*H);
-  if(current.pts.length>2 && len>=24){ current.snap=snapOf(current.pts); strokes.push(current); history.push({type:'add',s:current}); }   // 太短的線（不小心捏一下）自動丟掉
+  if(current.pts.length>2 && len>=24){   // 太短的線（不小心捏一下）自動丟掉
+    current.snap=snapOf(current.pts);
+    // 線真的要留下來時才擠掉最舊的線（不小心捏一下不會害舊線消失）
+    if(strokes.length>=MAX_STROKES){ strokes.shift(); toast('最早畫的一條線消失了，畫紙最多放 24 條'); }
+    strokes.push(current); history.push({type:'add',s:current});
+    if(strokes.length===WARN_AT) toast(`📄 畫紙快滿囉！再畫 ${MAX_STROKES-WARN_AT} 條，最早的線就會不見`);
+  }
   current=null; rawOffAt=0;
 }
 // 線沒有穿過任何一格的正中間 → 歸到最近的一格，保證至少響一次
@@ -487,7 +517,7 @@ function undo(){
   toast('↩ 復原了！');
 }
 const toastEl=document.getElementById('toast');
-function toast(t){ toastEl.textContent=t; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),1500); }
+function toast(t){ toastEl.textContent=t; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),Math.max(1500,t.length*110)); }   // 字越多顯示越久
 
 /* ========== 滑鼠／觸控 ========== */
 let ptrDown=false;
@@ -719,7 +749,7 @@ camBtn.onclick=()=>{
 updateInstBtn(); updateMode(); updateCam();
 
 /* ========== 版權與報錯 ========== */
-const VERSION='v2.3.1', MAIL='sunny990698@gmail.com';
+const VERSION='v2.5.0', MAIL='sunny990698@gmail.com';
 const mailHref=()=>{
   const sub=`【空中畫音樂 ${VERSION}】問題回報`;
   const body=`老師您好，我發現了一個問題：\n\n（請描述發生什麼事、在哪個步驟）\n\n——\n版本：${VERSION}\n裝置：${navigator.userAgent}\n畫線模式：${drawMode==='point'?'比1':'捏住'}／鏡頭：${camMode==='pip'?'小視窗':'背景'}／工具：${tool==='eraser'?'橡皮擦':'畫筆'}\n最近錯誤：${lastErr||'無'}`;
@@ -738,17 +768,157 @@ document.querySelectorAll('.foot').forEach(f=>{
   });
 });
 
+/* ========== 分享：作品連結＋QR Code＋下載影片 ========== */
+// 把線條簡化（拿掉幾乎在同一直線上的點），座標存成 0～1023 的整數，再壓縮成一串文字放進網址
+function rdp(pts,eps){
+  if(pts.length<3) return pts.slice();
+  const a=pts[0], b=pts[pts.length-1]; let md=0, mi=0;
+  for(let i=1;i<pts.length-1;i++){
+    const p=pts[i], dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy)||1e-9;
+    const d=Math.abs(dy*p.x-dx*p.y+b.x*a.y-b.y*a.x)/L;
+    if(d>md){ md=d; mi=i; }
+  }
+  if(md<=eps) return [a,b];
+  return rdp(pts.slice(0,mi+1),eps).slice(0,-1).concat(rdp(pts.slice(mi),eps));
+}
+const zz=n=>n<0?(-n*2-1):n*2, unzz=n=>n&1?-(n+1)/2:n/2;
+function pushV(arr,n){ while(n>127){ arr.push((n&127)|128); n>>>=7; } arr.push(n); }
+const b64u=u8=>{ let s=''; for(const c of u8) s+=String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u=t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(s,c=>c.charCodeAt(0)); };
+async function pipeThrough(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function encodeWork(){
+  const out=[1,bpm,strokes.length];
+  for(const s of strokes){
+    const pts=rdp(s.pts,0.0025).map(p=>({x:Math.round(Math.max(0,Math.min(1,p.x))*1023),y:Math.round(Math.max(0,Math.min(1,p.y))*1023)}));
+    out.push(s.inst); pushV(out,pts.length);
+    let px=0,py=0; for(const p of pts){ pushV(out,zz(p.x-px)); pushV(out,zz(p.y-py)); px=p.x; py=p.y; }
+  }
+  const raw=Uint8Array.from(out);
+  if(window.CompressionStream){ try{ return 'z'+b64u(await pipeThrough(raw,new CompressionStream('deflate-raw'))); }catch(e){} }
+  return 'r'+b64u(raw);
+}
+async function decodeWork(t){
+  let u=unb64u(t.slice(1));
+  if(t[0]==='z') u=await pipeThrough(u,new DecompressionStream('deflate-raw'));
+  let i=0; const rd=()=>{ let n=0,sh=0,b; do{ b=u[i++]; n|=(b&127)<<sh; sh+=7; }while(b&128); return n; };
+  if(u[i++]!==1) throw new Error('版本不符');
+  const bp=u[i++], n=u[i++], list=[];
+  for(let k=0;k<n;k++){
+    const inst=u[i++]%6, m=rd(); let px=0,py=0; const pts=[];
+    for(let j=0;j<m;j++){ px+=unzz(rd()); py+=unzz(rd()); pts.push({x:px/1023,y:py/1023,t:0}); }
+    if(pts.length>=2){ const s={pts,inst,glow:0}; s.snap=snapOf(pts); list.push(s); }
+  }
+  return {bpm:bp,list};
+}
+const shareBox=document.getElementById('share');
+async function openShare(){
+  if(!strokes.length){ toast('先畫幾條線再分享吧！'); return; }
+  const code=await encodeWork();
+  const url=location.origin+location.pathname+'#w='+code;
+  document.getElementById('shareLink').value=url;
+  const cvq=document.getElementById('qr'), q=cvq.getContext('2d'), note=document.getElementById('qrNote');
+  q.fillStyle='#fff'; q.fillRect(0,0,260,260);
+  if(typeof qrcode==='undefined'){ note.textContent='QR Code 模組沒有載入，請用下面的連結分享'; }
+  else if(url.length>2300){ note.textContent='作品太豐富了，QR Code 會太密掃不到 😅 請用連結分享，或擦掉幾條線再試'; }
+  else{
+    try{
+      const qr=qrcode(0,url.length>1200?'L':'M'); qr.addData(url); qr.make();
+      const n=qr.getModuleCount(), cell=Math.floor(260/(n+4)), off=Math.floor((260-cell*n)/2);
+      q.fillStyle='#2e2b26';
+      for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) q.fillRect(off+c*cell,off+r*cell,cell,cell);
+      note.textContent=location.protocol==='file:'?'⚠️ 要放到網站（GitHub Pages）上，連結和 QR Code 才能給別人用':'用平板或手機相機掃描';
+    }catch(e){ note.textContent='QR Code 產生失敗，請用連結分享'; }
+  }
+  shareBox.classList.remove('hide');
+}
+document.getElementById('shareBtn').onclick=openShare;
+document.getElementById('shareClose').onclick=()=>shareBox.classList.add('hide');
+document.getElementById('copyLink').onclick=async e=>{
+  const b=e.currentTarget, inp=document.getElementById('shareLink');
+  try{ await navigator.clipboard.writeText(inp.value); b.textContent='已複製 ✓'; }
+  catch(err){ inp.select(); b.textContent='請按住選取複製'; }
+  setTimeout(()=>b.textContent='複製連結',1600);
+};
+
+// 下載影片：另外畫一張「乾淨」的畫面（只有畫紙、線條、螢光筆，沒有罐子、游標和鏡頭），錄一整輪
+let recording=false;
+document.getElementById('recBtn').onclick=async()=>{
+  if(recording) return;
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){ toast('這台裝置的瀏覽器不支援錄影 😢'); return; }
+  if(!AC){ initAudio(); } await AC.resume();
+  const sc=Math.min(1,1280/W), rc=document.createElement('canvas'); rc.width=Math.round(W*sc); rc.height=Math.round(H*sc);
+  const rg=rc.getContext('2d');
+  const vs=rc.captureStream(30), tracks=[...vs.getVideoTracks()];
+  if(recDest) tracks.push(...recDest.stream.getAudioTracks());
+  const types=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  let rec; try{ rec=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:4e6}:{}); }catch(e){ toast('錄影啟動失敗 😢'); return; }
+  const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  shareBox.classList.add('hide'); recording=true; document.body.classList.add('rec');
+  if(!playing) document.getElementById('playBtn').click();
+  loopStart=AC.currentTime+0.15; nextStep=0; hits=[];          // 從頭掃一輪
+  const total=(stepDur()*STEPS+0.8)*1000, t0=performance.now();
+  const main=g;
+  const draw=()=>{
+    if(!recording) return;
+    g=rg; rg.setTransform(sc,0,0,sc,0,0);
+    try{
+      rg.drawImage(paper,0,0,W,H);
+      drawPlayhead(); for(const s of strokes) crayonStroke(s); drawHits();
+      rg.font='700 14px system-ui,sans-serif'; rg.fillStyle='rgba(46,43,38,.55)'; rg.textAlign='right'; rg.fillText('空中畫音樂 · 彭彭老師',W-14,H-14);
+    }finally{ g=main; }
+    setStatus(`🔴 錄影中… ${Math.max(0,Math.ceil((total-(performance.now()-t0))/1000))} 秒`);
+    requestAnimationFrame(draw);
+  };
+  rec.start(250); draw();
+  setTimeout(()=>{
+    rec.onstop=()=>{
+      recording=false; document.body.classList.remove('rec'); setStatus('影片好了！');
+      const type=rec.mimeType||mime||'video/webm', ext=type.includes('mp4')?'mp4':'webm';
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(chunks,{type})); a.download=`空中畫音樂作品.${ext}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(`🎬 影片已下載（${ext.toUpperCase()}）`);
+    };
+    rec.stop();
+  },total);
+};
+
+// 打開別人分享的連結：載入作品
+let sharedWork=null;
+(async()=>{
+  const m=location.hash.match(/#w=([A-Za-z0-9_-]+)/);
+  if(!m) return;
+  try{
+    sharedWork=await decodeWork(m[1]);
+    document.getElementById('startTitle').textContent='有人分享了一首作品給你！🎵';
+    document.getElementById('startSub').textContent='按「只聽作品」直接播放；按「開始玩」可以接著用手畫';
+    document.getElementById('listenBtn').hidden=false;
+  }catch(e){ document.getElementById('msg').textContent='這個作品連結好像壞掉了，可以直接開始玩'; }
+})();
+function loadShared(){
+  if(!sharedWork) return;
+  strokes=sharedWork.list; history=[];
+  setBpm(sharedWork.bpm); document.getElementById('bpm').value=sharedWork.bpm;
+  sharedWork=null;
+}
+document.getElementById('listenBtn').onclick=async()=>{
+  initAudio(); await AC.resume(); loopStart=AC.currentTime; nextStep=0;
+  loadShared(); document.body.classList.add('nocam');
+  begin('作品播放中 🎧');
+};
+
 /* ========== 啟動：音效＋鏡頭＋手勢模型 ========== */
 function setStatus(t,ok){ statusEl.textContent=t; statusEl.className='pill'+(ok?' ok':''); }
 function begin(text){ document.getElementById('start').remove(); setStatus(text); requestAnimationFrame(frame); }
 document.getElementById('goBtn').onclick=async()=>{
   const msg=document.getElementById('msg');
   initAudio(); await AC.resume(); loopStart=AC.currentTime; nextStep=0;
+  loadShared();
   msg.textContent='正在開啟鏡頭…';
   try{
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720},aspectRatio:{ideal:16/9}},audio:false});
     video.srcObject=stream; await video.play();
-  }catch(err){ begin('沒有鏡頭：用滑鼠或手指畫'); return; }
+  }catch(err){ document.body.classList.add('nocam'); begin('沒有鏡頭：用滑鼠或手指畫'); return; }
   msg.textContent='正在載入手勢辨識（第一次約 5～10 秒）…';
   if(typeof Hands==='undefined'){ begin('手勢模組載入失敗：可用滑鼠／觸控'); return; }
   const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
