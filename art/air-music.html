@@ -8,8 +8,8 @@
 :root{--bg:#07080c;--ink:#f3f5fa;--dim:#9aa3b5;--panel:rgba(14,16,24,.72);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#stage{position:fixed;inset:0}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:brightness(.62) saturate(.85)}
+#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;border-radius:0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000;filter:brightness(.62) saturate(.85)}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 .top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;pointer-events:none}
 .top h1{font-size:18px;font-weight:800;letter-spacing:.02em;text-shadow:0 0 12px rgba(111,216,255,.6)}
@@ -45,19 +45,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 </div>
 
 <div class="top">
-  <h1>空中畫音樂</h1><small>v1.0.0</small>
+  <h1>空中畫音樂</h1><small>v1.3.0</small>
   <span class="pill" id="status">尚未開始</span>
 </div>
 
-<div class="hint" id="hint">
-  🤏 <b>大拇指＋食指捏住</b>＝畫線<br>
-  ✋ <b>張開手掌停一下</b>＝打開樂器圓盤<br>
-  圓盤打開後：食指指到樂器，<b>捏一下</b>選擇<br>
-  線畫得越高，聲音越高
-</div>
+<div class="hint" id="hint"></div>
 
 <div class="bar">
   <button id="playBtn">⏸ 暫停</button>
+  <button id="modeBtn"></button>
+  <button id="fitBtn"></button>
   <button id="instBtn"><span id="instDot"></span><span id="instName">鋼琴</span></button>
   <label class="speed">速度<input id="bpm" type="range" min="60" max="160" value="100"></label>
   <button id="undoBtn">↩ 復原</button>
@@ -69,7 +66,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
     <h2>空中畫音樂</h2>
     <p>用手在空中畫線，掃描線經過時，線就會唱歌！</p>
     <ul>
-      <li>🤏 捏住手指：畫一條發光的線</li>
+      <li>☝️ 比 1：畫一條發光的線</li>
+      <li>✊ 握拳或張開手：停筆</li>
       <li>✋ 張開手掌停一下：選 6 種樂器</li>
       <li>⬆️ 畫得越高，音就越高</li>
       <li>🖱️ 沒有鏡頭也能用滑鼠或手指畫</li>
@@ -78,7 +76,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
     <div id="msg"></div>
   </div>
 </div>
-<div class="ver">v1.0.0</div>
+<div class="ver">v1.3.0</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 <script>
@@ -95,15 +93,29 @@ const INSTRUMENTS = [
 // C 大調五聲音階，三個八度（由低到高），怎麼畫都好聽
 const SCALE = [];
 { const steps=[0,2,4,7,9]; for(let o=0;o<3;o++) for(const s of steps) SCALE.push(130.81*Math.pow(2,(o*12+s)/12)); SCALE.push(130.81*8); }
-const STEPS = 16;            // 每一輪掃描切成 16 拍
+const STEPS = 24;            // 每一輪掃描切成 24 格（三連音拍，掃一輪的時間和原本 16 格一樣）
 const MAX_STROKES = 24;
 
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
 const video = document.getElementById('cam');
 const statusEl = document.getElementById('status');
 let W=0,H=0,DPR=1;
-function resize(){ DPR=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; g.setTransform(DPR,0,0,DPR,0,0); }
-addEventListener('resize',resize); resize();
+// 畫面模式：full＝完整顯示鏡頭拍到的全部畫面（臉不會被放大）；fill＝填滿螢幕（會裁切、看起來比較大）
+let fitMode='full';
+try{ fitMode=localStorage.getItem('airMusicFit')||'full'; }catch(e){}
+const stage=document.getElementById('stage');
+let SX=0,SY=0;   // 舞台在螢幕上的位置
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  const sw=innerWidth, sh=innerHeight, vw=video.videoWidth, vh=video.videoHeight;
+  if(fitMode==='full' && vw && vh){
+    const sc=Math.min(sw/vw,sh/vh); W=Math.round(vw*sc); H=Math.round(vh*sc);   // 舞台跟鏡頭同比例，整個畫面都看得到
+  } else { W=sw; H=sh; }
+  SX=Math.round((sw-W)/2); SY=Math.round((sh-H)/2);
+  Object.assign(stage.style,{left:SX+'px',top:SY+'px',width:W+'px',height:H+'px'});
+  cv.width=W*DPR; cv.height=H*DPR; g.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize',resize); video.addEventListener('loadedmetadata',resize); video.addEventListener('resize',resize); resize();
 
 /* ========== 狀態 ========== */
 let strokes = [];            // {pts:[{x,y}] (0~1 正規化座標), inst, glow}
@@ -178,7 +190,7 @@ function play(instId,y,t){ // y: 0(上)~1(下)
 
 /* ========== 掃描線節奏（用音訊時鐘排程，節拍準） ========== */
 let loopStart=0, nextStep=0;
-const stepDur=()=>60/bpm/2;
+const stepDur=()=>60/bpm/3;
 function scheduler(){
   if(!AC||!playing) return;
   const ahead=AC.currentTime+0.12;
@@ -187,6 +199,7 @@ function scheduler(){
     const x=(nextStep%STEPS)/STEPS+0.5/STEPS;
     for(const s of strokes){
       const ys=crossings(s.pts,x);
+      if(s.snap && s.snap.col===nextStep%STEPS) ys.push(s.snap.y);   // 沒穿過格子中間的短線，歸到最近的一格
       for(const y of ys){ play(INSTRUMENTS[s.inst].id,y,Math.max(t,AC.currentTime)); hits.push({x,y,s,t}); }
     }
     nextStep++;
@@ -231,8 +244,12 @@ class OneEuro{
 const fx=new OneEuro(), fy=new OneEuro();
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
-let hand={seen:false,x:0,y:0,pinch:false,pinchVal:1,palmHold:0,lastSeen:0};
+let hand={seen:false,x:0,y:0,pinch:false,pinchVal:1,palmHold:0,arm:0,lastSeen:0};
 let pinchFrames=0, releaseFrames=0, palmStart=0, palmCool=0, lastPalm=null;
+let drawMode='point';
+try{ drawMode=localStorage.getItem('airMusicMode')||'point'; }catch(e){}
+let rawPose='none', poseFrames=0, pose='none', poseSince=0;   // 手勢要連續幾格都一樣才算數
+let palmBlock=false, rawOffAt=0, armStart=0, menuCool=0, dwell={idx:-1,start:0,p:0};
 
 // 2) 把鏡頭座標換成螢幕座標（考慮 object-fit:cover 裁切＋鏡像）
 function toScreen(lm){
@@ -241,30 +258,49 @@ function toScreen(lm){
   return {x: W-(ox+lm.x*dw), y: oy+lm.y*dh};
 }
 
+// 3) 判斷每根手指是伸直還是彎起來：指尖離手腕的距離 ÷ 第二關節離手腕的距離
+//    中間留一段「不確定區」，避免半彎的手指一下算直、一下算彎
+function classify(l){
+  const r=[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>dist(l[0],l[t])/(dist(l[0],l[p])||1e-3));
+  const ext=r.map(v=>v>1.12), curl=r.map(v=>v<1.05);
+  if(ext.every(Boolean)) return 'palm';                       // 四指全伸直＝張開手掌
+  if(ext[0]&&curl[1]&&curl[2]&&curl[3]) return 'point';       // 只有食指伸直＝比 1
+  if(curl.every(Boolean)) return 'fist';                      // 四指都彎＝握拳
+  return 'other';
+}
+
 function onHands(res){
   const now=performance.now();
   const lms=res.multiHandLandmarks&&res.multiHandLandmarks[0];
   if(!lms){
-    if(hand.seen && now-hand.lastSeen>250){ hand.seen=false; endStroke(); fx.reset(); fy.reset(); palmStart=0; }
+    if(hand.seen && now-hand.lastSeen>250){ hand.seen=false; endStroke(rawOffAt||hand.lastSeen); fx.reset(); fy.reset(); palmStart=0; armStart=0; hand.arm=0; pose='none'; }
     return;
   }
   hand.seen=true; hand.lastSeen=now;
-  const size=dist(lms[0],lms[9])||0.1;                   // 手掌大小，用來把距離「正規化」，遠近都準
+  const size=dist(lms[0],lms[9])||0.1;                       // 手掌大小，讓手離鏡頭遠近都一樣準
   const tip=toScreen(lms[8]), thumb=toScreen(lms[4]);
-  const mid={x:(tip.x*0.7+thumb.x*0.3), y:(tip.y*0.7+thumb.y*0.3)};
-  hand.x=fx.f(mid.x,now); hand.y=fy.f(mid.y,now);
+  const cur= drawMode==='point' ? tip : {x:(tip.x*0.7+thumb.x*0.3), y:(tip.y*0.7+thumb.y*0.3)};
+  hand.x=fx.f(cur.x,now); hand.y=fy.f(cur.y,now);
 
-  // 3) 捏合判斷：遲滯門檻＋連續幀確認，不會忽開忽關
+  // 手勢穩定化：同一個手勢連續 3 格才切換
+  const raw=classify(lms);
+  if(raw===rawPose) poseFrames++; else { rawPose=raw; poseFrames=1; }
+  if(poseFrames>=3 && pose!==raw){ pose=raw; poseSince=now; }
+
   const pv=dist(lms[4],lms[8])/size; hand.pinchVal=pv;
-  if(!hand.pinch){ if(pv<0.30){ if(++pinchFrames>=2){hand.pinch=true;releaseFrames=0;onPinchStart();} } else pinchFrames=0; }
-  else { if(pv>0.45){ if(++releaseFrames>=3){hand.pinch=false;pinchFrames=0;onPinchEnd();} } else releaseFrames=0; }
+  // 記下「手勢剛開始離開畫線狀態」的時間，停筆時把這段多畫的尾巴剪掉
+  const rawDrawing = drawMode==='point' ? raw==='point' : pv<0.30;
+  if(rawDrawing) rawOffAt=0; else if(current && !rawOffAt) rawOffAt=now;
 
-  // 4) 張開手掌偵測（四指伸直、沒在捏、手停住）
-  const ext=[[8,6],[12,10],[16,14],[20,18]].every(([t,p])=>dist(lms[0],lms[t])>dist(lms[0],lms[p])*1.12);
+  if(drawMode==='point') pointLogic(now);
+  else pinchLogic(now,pv);
+
+  // 張開手掌停住 0.8 秒＝打開樂器圓盤
   const palmC=toScreen(lms[9]);
   const still=lastPalm? Math.hypot(palmC.x-lastPalm.x,palmC.y-lastPalm.y)<W*0.02 : false;
   lastPalm=palmC;
-  if(!menu.open && ext && pv>0.55 && !current && now>palmCool){
+  if(pose!=='palm') palmBlock=false;                        // 用張手停筆後，要先收手再張開才會叫出圓盤
+  if(!menu.open && pose==='palm' && !palmBlock && !current && now>palmCool){
     if(!palmStart) palmStart=now;
     if(!still && now-palmStart>200) palmStart=now;            // 手在移動就重新計時
     hand.palmHold=Math.min(1,(now-palmStart)/800);
@@ -272,35 +308,75 @@ function onHands(res){
   } else { palmStart=0; hand.palmHold=0; }
 
   if(current) addPoint(hand.x,hand.y);
-  if(menu.open) menu.hover=sectorAt(hand.x,hand.y);
+  if(menu.open){ menu.hover=sectorAt(hand.x,hand.y); menuLogic(now); }
+}
+
+// 比 1 模式：比 1 停 0.2 秒才下筆；張開手掌或握拳馬上停筆
+function pointLogic(now){
+  if(menu.open){ armStart=0; hand.arm=0; return; }
+  if(!current){
+    if(pose==='point' && now>menuCool){
+      if(!armStart) armStart=now;
+      hand.arm=Math.min(1,(now-armStart)/200);
+      if(hand.arm>=1){ startStroke(hand.x,hand.y); armStart=0; hand.arm=0; }
+    } else { armStart=0; hand.arm=0; }
+  } else {
+    if(pose==='palm'||pose==='fist') endStroke(rawOffAt||now);
+    else if(pose==='other' && now-poseSince>150) endStroke(rawOffAt||now);
+  }
+}
+
+// 捏住模式：遲滯門檻＋連續幀確認，不會忽開忽關
+function pinchLogic(now,pv){
+  if(!hand.pinch){ if(pv<0.30){ if(++pinchFrames>=2){hand.pinch=true;releaseFrames=0; if(menu.open) selectHover(); else if(now>menuCool) startStroke(hand.x,hand.y);} } else pinchFrames=0; }
+  else { if(pv>0.45){ if(++releaseFrames>=3){hand.pinch=false;pinchFrames=0; endStroke(rawOffAt||now);} } else releaseFrames=0; }
+}
+
+// 圓盤選擇：比 1 指著樂器停 0.5 秒就選好（捏住模式也可以捏一下）；握拳＝關閉
+function menuLogic(now){
+  if(pose==='fist' && now-menu.openedAt>400){ closeMenu(); return; }
+  if(drawMode==='point' && pose==='point' && menu.hover>=0){
+    if(dwell.idx!==menu.hover){ dwell={idx:menu.hover,start:now,p:0}; }
+    dwell.p=Math.min(1,(now-dwell.start)/500);
+    if(dwell.p>=1) selectHover();
+  } else dwell={idx:-1,start:0,p:0};
 }
 
 /* ========== 畫線 ========== */
 function startStroke(x,y){
   if(strokes.length>=MAX_STROKES) strokes.shift();
-  current={pts:[{x:x/W,y:y/H}],inst:instIdx,glow:0};
+  current={pts:[{x:x/W,y:y/H,t:performance.now()}],inst:instIdx,glow:0};
+  rawOffAt=0;
 }
 function addPoint(x,y){
-  const p={x:x/W,y:y/H}, l=current.pts[current.pts.length-1];
+  const p={x:x/W,y:y/H,t:performance.now()}, l=current.pts[current.pts.length-1];
   if(Math.hypot((p.x-l.x)*W,(p.y-l.y)*H)>4) current.pts.push(p);   // 太近的點不收，線更平滑
 }
-function endStroke(){
-  if(current && current.pts.length>2) strokes.push(current);
-  current=null;
+function endStroke(trimFrom){
+  if(!current) return;
+  if(trimFrom){ const keep=current.pts.filter(p=>p.t<trimFrom-40); if(keep.length>=2) current.pts=keep; }  // 剪掉換手勢時多畫的尾巴
+  if(current.pts.length>2){ current.snap=snapOf(current.pts); strokes.push(current); }
+  current=null; rawOffAt=0; palmBlock=true;
 }
-function onPinchStart(){
-  if(menu.open){ selectHover(); return; }
-  startStroke(hand.x,hand.y);
+
+// 新規則：線如果沒有穿過任何一格的正中間，就找最近的一格，保證每條線至少響一次
+function snapOf(pts){
+  let mn=1,mx=0; for(const p of pts){ if(p.x<mn) mn=p.x; if(p.x>mx) mx=p.x; }
+  for(let k=0;k<STEPS;k++){ const cx=(k+0.5)/STEPS; if(cx>=mn&&cx<mx) return null; }  // 有穿過就照原本規則
+  const mid=(mn+mx)/2, col=Math.max(0,Math.min(STEPS-1,Math.round(mid*STEPS-0.5)));
+  const cx=(col+0.5)/STEPS;
+  let best=pts[0]; for(const p of pts) if(Math.abs(p.x-cx)<Math.abs(best.x-cx)) best=p;   // 用最靠近那一格的點決定音高
+  return {col,y:best.y};
 }
-function onPinchEnd(){ endStroke(); }
 
 /* ========== 樂器圓盤 ========== */
 const R_OUT=()=>Math.min(W,H)*0.22, R_IN=()=>R_OUT()*0.38;
 function openMenu(x,y,byHand){
   const r=R_OUT()+10;
   menu={open:true,x:Math.max(r,Math.min(W-r,x)),y:Math.max(r+50,Math.min(H-r-80,y)),hover:-1,openedAt:performance.now(),byHand};
+  dwell={idx:-1,start:0,p:0};
 }
-function closeMenu(){ menu.open=false; palmCool=performance.now()+1200; }
+function closeMenu(){ menu.open=false; const n=performance.now(); palmCool=n+1200; menuCool=n+600; dwell={idx:-1,start:0,p:0}; }
 function sectorAt(x,y){
   const dx=x-menu.x, dy=y-menu.y, d=Math.hypot(dx,dy);
   if(d<R_IN()||d>R_OUT()*1.35) return -1;
@@ -315,10 +391,11 @@ function selectHover(){
 /* ========== 滑鼠／觸控備援 ========== */
 let ptrDown=false;
 cv.addEventListener('pointerdown',e=>{
-  if(menu.open){ menu.hover=sectorAt(e.clientX,e.clientY); selectHover(); return; }
-  ptrDown=true; cv.setPointerCapture(e.pointerId); startStroke(e.clientX,e.clientY);
+  const x=e.clientX-SX, y=e.clientY-SY;
+  if(menu.open){ menu.hover=sectorAt(x,y); selectHover(); return; }
+  ptrDown=true; cv.setPointerCapture(e.pointerId); startStroke(x,y);
 });
-cv.addEventListener('pointermove',e=>{ if(menu.open) menu.hover=sectorAt(e.clientX,e.clientY); if(ptrDown&&current) addPoint(e.clientX,e.clientY); });
+cv.addEventListener('pointermove',e=>{ const x=e.clientX-SX, y=e.clientY-SY; if(menu.open) menu.hover=sectorAt(x,y); if(ptrDown&&current) addPoint(x,y); });
 const up=()=>{ if(ptrDown){ptrDown=false;endStroke();} };
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
 
@@ -370,13 +447,14 @@ function drawCursor(){
   if(!hand.seen) return;
   const c=INSTRUMENTS[instIdx].color;
   g.strokeStyle=c; g.lineWidth=3; g.shadowColor=c; g.shadowBlur=12;
-  g.beginPath(); g.arc(hand.x,hand.y,hand.pinch?9:16,0,7); g.stroke();
-  if(hand.pinch){ g.fillStyle=c; g.fill(); }
+  const drawing=!!current;
+  g.beginPath(); g.arc(hand.x,hand.y,drawing?9:16,0,7); g.stroke();
+  if(drawing){ g.fillStyle=c; g.fill(); }
   g.shadowBlur=0;
-  if(hand.palmHold>0){ // 張手計時環
-    g.strokeStyle='#fff'; g.lineWidth=4;
-    g.beginPath(); g.arc(hand.x,hand.y,28,-Math.PI/2,-Math.PI/2+hand.palmHold*Math.PI*2); g.stroke();
-  }
+  const ring=(p,r,col,w)=>{ g.strokeStyle=col; g.lineWidth=w; g.beginPath(); g.arc(hand.x,hand.y,r,-Math.PI/2,-Math.PI/2+p*Math.PI*2); g.stroke(); };
+  if(hand.arm>0) ring(hand.arm,22,c,4);                 // 比 1 準備下筆
+  if(hand.palmHold>0) ring(hand.palmHold,30,'#fff',4);  // 張手開圓盤計時
+  if(menu.open && dwell.p>0) ring(dwell.p,26,INSTRUMENTS[dwell.idx].color,5); // 指著樂器選擇中
 }
 function drawMenu(){
   if(!menu.open) return;
@@ -401,7 +479,7 @@ function drawMenu(){
   });
   const show=INSTRUMENTS[menu.hover>=0?menu.hover:instIdx];
   g.fillStyle=show.color; g.font=`800 ${Math.max(14,ri*0.32)}px system-ui,sans-serif`; g.textAlign='center'; g.fillText(show.name,0,4);
-  g.fillStyle='#8a91a3'; g.font=`500 ${Math.max(10,ri*0.15)}px system-ui,sans-serif`; g.fillText(menu.byHand?'指到樂器後捏一下':'點選樂器',0,ri*0.42);
+  g.fillStyle='#8a91a3'; g.font=`500 ${Math.max(10,ri*0.15)}px system-ui,sans-serif`; g.fillText(!menu.byHand?'點選樂器':(drawMode==='point'?'比 1 指著樂器停一下':'指到樂器後捏一下'),0,ri*0.42);
   g.restore();
   if(menu.byHand && hand.seen===false && performance.now()-menu.openedAt>1500) closeMenu();
   if(performance.now()-menu.openedAt>7000) closeMenu();
@@ -435,6 +513,27 @@ document.getElementById('bpm').oninput=e=>setBpm(+e.target.value);
 document.getElementById('undoBtn').onclick=()=>{ strokes.pop(); };
 document.getElementById('clearBtn').onclick=()=>{ strokes=[]; hits=[]; };
 updateInstBtn();
+const HINTS={
+  point:'☝️ <b>比 1（只伸出食指）</b>＝畫線<br>✊ <b>握拳</b>或 ✋ <b>張開手</b>＝停筆<br>✋ <b>張開手掌停一下</b>＝打開樂器圓盤<br>圓盤打開後：<b>比 1 指著樂器停一下</b>就選好<br>線畫得越高，聲音越高',
+  pinch:'🤏 <b>大拇指＋食指捏住</b>＝畫線，放開＝停筆<br>✋ <b>張開手掌停一下</b>＝打開樂器圓盤<br>圓盤打開後：指到樂器，<b>捏一下</b>選擇<br>✊ 握拳＝關閉圓盤<br>線畫得越高，聲音越高'
+};
+const modeBtn=document.getElementById('modeBtn');
+function updateMode(){ modeBtn.textContent=drawMode==='point'?'☝️ 比1畫':'🤏 捏住畫'; document.getElementById('hint').innerHTML=HINTS[drawMode]; }
+modeBtn.onclick=()=>{
+  endStroke(); hand.pinch=false; pinchFrames=0; releaseFrames=0; armStart=0; hand.arm=0;
+  drawMode=drawMode==='point'?'pinch':'point';
+  try{ localStorage.setItem('airMusicMode',drawMode); }catch(e){}
+  updateMode();
+};
+updateMode();
+const fitBtn=document.getElementById('fitBtn');
+function updateFit(){ fitBtn.textContent=fitMode==='full'?'🔍 完整畫面':'🔍 填滿畫面'; }
+fitBtn.onclick=()=>{
+  fitMode=fitMode==='full'?'fill':'full';
+  try{ localStorage.setItem('airMusicFit',fitMode); }catch(e){}
+  updateFit(); resize();
+};
+updateFit();
 
 /* ========== 啟動：音效＋鏡頭＋手勢模型 ========== */
 function setStatus(t,ok){ statusEl.textContent=t; statusEl.className='pill'+(ok?' ok':''); }
@@ -443,7 +542,7 @@ document.getElementById('goBtn').onclick=async()=>{
   initAudio(); await AC.resume(); loopStart=AC.currentTime; nextStep=0;
   msg.textContent='正在開啟鏡頭…';
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720},aspectRatio:{ideal:16/9}},audio:false});
     video.srcObject=stream; await video.play();
   }catch(err){
     document.getElementById('start').remove(); setStatus('沒有鏡頭：用滑鼠或手指畫'); requestAnimationFrame(frame); return;
@@ -461,7 +560,7 @@ document.getElementById('goBtn').onclick=async()=>{
       try{ await hands.send({image:video}); if(!ready){ready=true; document.getElementById('start').remove(); requestAnimationFrame(frame);} }
       catch(e){ console.warn(e); }
       busy=false;
-      setStatus(hand.seen?'看到你的手了 ✋':'請把手舉到鏡頭前',hand.seen);
+      setStatus(!hand.seen?'請把手舉到鏡頭前':menu.open?'選樂器中':current?'畫線中 ✍️':(drawMode==='point'&&hand.arm>0)?'準備下筆…':'看到你的手了 ✋',hand.seen);
     }
     requestAnimationFrame(loop);
   };
