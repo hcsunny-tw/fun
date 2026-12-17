@@ -27,7 +27,8 @@ input,select{font:inherit;color:inherit}
 /* 按鈕：紙片 + 墨線 + 硬陰影，懸停下沉 2px，按下下沉 4px */
 button{font:20px/1.1 var(--b);color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:var(--wob);
  box-shadow:4px 4px 0 var(--sh);min-height:46px;padding:6px 16px;cursor:pointer;transform:translate(0,0);transition:transform .08s ease-out,box-shadow .08s ease-out,background .15s}
-button:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}
+@media(hover:hover){button:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}}
+button,#clk{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button:active,button[aria-pressed=true]{transform:translate(4px,4px);box-shadow:0 0 0 var(--sh)}
 button[aria-pressed=true]{background:var(--mus);color:#2b2118}
 button:focus-visible,input:focus-visible,#clk:focus-visible{outline:3px dashed var(--red);outline-offset:4px}
@@ -45,14 +46,16 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 .opts input:checked::after{content:"";width:12px;height:7px;border:solid var(--red);border-width:0 0 4px 4px;transform:rotate(-45deg) translate(1px,-1px)}
 
 .scene{line-height:0;border-block:3px solid var(--ink);background:var(--sky)}
-.scene svg{width:100%;height:clamp(160px,26vw,260px);display:block}
+.scene svg{width:100%;height:clamp(120px,min(25vw,22vh),260px);display:block}
+.stn,.sun{transform-box:view-box;transform-origin:740px 202px}.sun{transform-origin:925px 52px}
 #train{transition:transform 1.8s cubic-bezier(.2,.7,.25,1);transform:translateX(-430px)}
 @media(min-width:1000px){#train{transform:translateX(-860px)}}
 #train.in{transform:translateX(0)}#train.off{transition:none}
 
 .game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-block:28px 32px}
-@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
-.card{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:var(--wob2);padding:22px 20px 20px;box-shadow:6px 6px 0 var(--sh)}
+@media(max-width:699px){.game{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:700px) and (max-width:1100px){.game{gap:20px;padding-block:22px 28px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.card{padding:20px 16px 16px}}
+.card{container-type:inline-size;position:relative;background:var(--card);border:3px solid var(--ink);border-radius:var(--wob2);padding:22px 20px 20px;box-shadow:6px 6px 0 var(--sh)}
 .card::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:26px;margin-left:-55px;background:#f2b63288;border:1px solid #c9922066;transform:rotate(-3deg)}
 
 /* 進度：桌遊格子路線 */
@@ -79,12 +82,13 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 .cell{border:2px dashed #f4efe266;border-radius:8px 4px 10px 3px;padding:6px 10px}
 .cell small{display:block;font-size:15px;color:#d8d2c2}
 .cell span{display:block;font:400 clamp(22px,3vw,30px)/1.25 var(--d);letter-spacing:.04em;overflow-wrap:anywhere}
-@media(max-width:600px){.cells{grid-template-columns:minmax(0,1fr)}.cell{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cell span{text-align:right}}
+@container (max-width:470px){.cells{grid-template-columns:minmax(0,1fr)}.cell{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cell span{text-align:right}}
 .bwrap{position:relative}
 .stamp{position:absolute;right:-6px;top:-18px;font:400 30px/1 var(--b);color:var(--red);border:4px double var(--red);background:#fffaeecc;padding:6px 14px;border-radius:8px 4px 10px 3px;transform:rotate(-10deg);pointer-events:none}
 .stamp.g{color:var(--ok);border-color:var(--ok)}
 .stamp.pop{animation:stp .35s cubic-bezier(.3,1.6,.5,1)}@keyframes stp{0%{transform:rotate(-10deg) scale(2.4);opacity:0}100%{transform:rotate(-10deg) scale(1);opacity:1}}
-.tools{display:flex;gap:10px;margin-left:auto}
+.tools{display:flex;gap:10px;margin-left:auto;align-self:center}
+@media(max-width:1200px){header{padding-top:12px}h1{font-size:clamp(32px,4.6vw,44px)}h1 small{font-size:18px}.tabs button{font-size:20px;padding-inline:14px}.opts{padding-block:10px 12px}}
 .tools button{display:inline-flex;align-items:center;gap:8px;font-size:18px}
 .tools svg{width:22px;height:22px;flex:none}
 #snd .off{display:none}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=false] .off{display:inline}
@@ -96,8 +100,9 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 #go1{width:100%;background:var(--red);color:#fff;font-size:24px}
 .cell.ask span{color:var(--mus)}.cell.ask.got span{color:#a7eab9}
 .tt{width:100%;border-collapse:collapse}
-.tt th{font-size:15px;color:#d8d2c2;font-weight:400;text-align:left;padding:4px 6px}
-.tt td{padding:5px 6px;font:400 26px/1 var(--d);letter-spacing:.04em;border-top:2px dashed #f4efe244}
+.tt th{font-size:15px;color:#d8d2c2;font-weight:400;text-align:left;padding:4px 6px;white-space:nowrap}
+.tt th:first-child,.tt td:first-child{width:2.2em}
+.tt td{padding:4px 6px;font:400 26px/1 var(--d);letter-spacing:.04em;border-top:2px dashed #f4efe244}
 .tt input{width:100%;max-width:130px;height:46px;border:2px solid #f4efe2aa;border-radius:10px 4px 12px 5px;background:transparent;color:var(--mus);font:400 26px/1 var(--d);letter-spacing:.05em;padding:0 8px;text-align:center}
 .tt input::placeholder{color:#f4efe255}
 .tt input.ok{border-color:#a7eab9;color:#a7eab9}.tt input.bad{border-color:#ff8f73;border-style:dashed}
@@ -116,7 +121,7 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 .panel h2{margin:0 0 4px;font-weight:400;font-size:26px}
 .panel .sub{margin:0 0 14px;color:var(--mute);font-size:17px}
 .clockbox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-#clk{width:min(100%,320px);aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%}
+#clk{width:min(100%,320px,max(230px,100vh - 500px));aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%}
 #clk text{font:400 24px "Bangers",cursive;fill:#2b2118;text-anchor:middle;dominant-baseline:central}
 .readout{font:400 36px/1.1 var(--d);letter-spacing:.05em;min-height:40px}
 .turned{font-size:17px;color:var(--mute);min-height:24px}
@@ -141,6 +146,15 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 .over .big{font:400 52px/1.1 var(--d);color:var(--red);margin:4px 0;text-shadow:3px 3px 0 var(--sh)}
 .over #again{width:100%;background:var(--red);color:#fff;font-size:24px}
 .badge{width:130px;height:130px;margin:4px auto 0;transform:rotate(-8deg)}
+@media(max-height:880px) and (min-width:700px){.clockbox .sub{display:none}.clockbox{gap:8px}.readout{font-size:30px;min-height:34px}}
+@media(min-width:900px) and (max-height:900px){
+ .clockbox{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"c r" "c t" "c n";align-items:center;column-gap:16px;row-gap:6px}
+#clk{grid-area:c;width:clamp(200px,min(100vh - 470px,58cqi),300px)}.readout{grid-area:r}.turned{grid-area:t}
+ .nudge{grid-area:n;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:10px}
+ .btns{margin-top:14px}.clockbox h2,.clockbox .sub{display:none}}
+@media(min-width:700px) and (max-width:1200px){.clockbox h2,.clockbox .sub,.panel .sh2{display:none}}
+@media(max-width:1200px){.tools .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tools button{min-width:48px;padding-inline:10px}}
+@media(max-height:800px) and (min-width:700px){.scene svg{height:clamp(116px,16vh,140px)}.stn{transform:scale(.74)}.sun{transform:translate(-40px,46px) scale(.7)}.tt td{padding:2px 6px}.tt input{height:42px}.panel .sub{margin-bottom:8px}}
 @media(prefers-reduced-motion:reduce){#train,button{transition:none}.shake,.stamp.pop{animation:none}}
 </style>
 </head>
@@ -156,6 +170,10 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
       <button data-mode="calc">算一算</button>
       <button data-mode="sched">排班次</button>
     </nav>
+    <div class="tools">
+      <button id="snd" aria-pressed="true" aria-label="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span class="tl">音效</span></button>
+      <button id="rulesBtn" aria-label="玩法"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5q0-3 2.7-3t2.6 2.6q0 1.6-2 2.5q-.9.5-.9 2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg><span class="tl">玩法</span></button>
+    </div>
   </div>
   <div class="wrap opts">
     <div class="seg" id="lv" role="group" aria-label="難度">
@@ -164,11 +182,7 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
     <div class="seg" id="fmt" role="group" aria-label="時制">
       <button data-h24="0">上午／下午</button><button data-h24="1">24 時制</button>
     </div>
-    <label><input type="checkbox" id="showDigi"> 時鐘下顯示電子時間</label>
-    <div class="tools">
-      <button id="snd" aria-pressed="true" aria-label="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>音效</button>
-      <button id="rulesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5q0-3 2.7-3t2.6 2.6q0 1.6-2 2.5q-.9.5-.9 2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>玩法</button>
-    </div>
+    <label><input type="checkbox" id="showDigi"> 顯示電子時間</label>
   </div>
 </header>
 
@@ -176,7 +190,7 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 <svg viewBox="-300 0 1600 250" preserveAspectRatio="xMidYMax slice">
   <rect x="-300" width="1600" height="250" fill="var(--sky)"/>
   <g filter="url(#rough)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
-    <g stroke-linecap="round"><circle cx="925" cy="52" r="24" fill="var(--mus)"/>
+    <g class="sun" stroke-linecap="round"><circle cx="925" cy="52" r="24" fill="var(--mus)"/>
       <path d="M925 14v-8M925 98v-8M887 52h-8M971 52h-8M898 25l-6-6M958 85l-6-6M952 25l6-6M892 85l6-6" fill="none"/></g>
     <path d="M110 58q10-22 36-14q14-18 38-4q24-2 22 18z" fill="#fffaee"/>
     <path d="M400 40q8-16 28-10q12-12 28 0q18 0 14 14z" fill="#fffaee"/>
@@ -185,20 +199,20 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
     <path d="M-200 176l6-26 6 26zM60 180l6-26 6 26zM300 170l7-30 7 30zM520 178l6-24 6 24zM1010 172l6-26 6 26zM1180 178l7-30 7 30z" fill="#5a8a4e"/>
     <path d="M-170 64q10-20 34-12q14-16 36-2q22 0 20 18z" fill="#fffaee"/>
     <path d="M1060 30q8-16 28-10q12-12 28 0q18 0 14 14z" fill="#fffaee"/>
-    <rect x="590" y="94" width="300" height="108" fill="#fff3d6"/>
+    <g class="stn"><rect x="590" y="94" width="300" height="108" fill="#fff3d6"/>
     <polygon points="566,98 740,46 914,98" fill="var(--teal)"/>
-    <rect x="688" y="58" width="104" height="24" rx="4" fill="#fffaee"/>
+    <rect x="688" y="66" width="104" height="24" rx="4" fill="#fffaee"/>
     <rect x="618" y="122" width="40" height="80" fill="var(--teal)"/><rect x="822" y="122" width="40" height="80" fill="var(--teal)"/>
     <rect x="626" y="130" width="24" height="24" fill="var(--mus)"/><rect x="830" y="130" width="24" height="24" fill="var(--mus)"/>
-    <circle cx="740" cy="126" r="27" fill="#fffaee" stroke-width="5"/>
+    <circle cx="740" cy="126" r="27" fill="#fffaee" stroke-width="5"/></g>
     <rect x="-310" y="202" width="1620" height="12" fill="#cdbf9f"/>
     <rect x="-310" y="214" width="1620" height="40" fill="#8a6a50"/>
     <path d="M-310 228h1620" fill="none"/>
   </g>
   <path d="M-290 240h1600" stroke="#5c4536" stroke-width="7" stroke-dasharray="10 22"/>
-  <text x="740" y="76" text-anchor="middle" font-size="17" fill="#2b2118" font-family="Iansui,cursive">時光車站</text>
+  <g class="stn"><text x="740" y="84" text-anchor="middle" font-size="17" fill="#2b2118" font-family="Iansui,cursive">時光車站</text>
   <line id="sh" x1="740" y1="126" x2="740" y2="112" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/>
-  <line id="sm" x1="740" y1="126" x2="740" y2="106" stroke="#e04a2f" stroke-width="3" stroke-linecap="round"/>
+  <line id="sm" x1="740" y1="126" x2="740" y2="106" stroke="#e04a2f" stroke-width="3" stroke-linecap="round"/></g>
   <g id="train">
     <g transform="translate(60 0)" filter="url(#rough)" stroke="#2b2118" stroke-width="3" stroke-linejoin="round">
       <rect x="0" y="146" width="150" height="70" rx="10" fill="var(--red)"/>
@@ -407,7 +421,7 @@ function schedHTML(q){
     if(!q.blanks.includes(id))return fmt(v,true);
     const st=S.checked?.[id]||'';
     return`<input id="${id}" inputmode="numeric" autocomplete="off" aria-label="第 ${i+1} 班${id[0]==='d'?'出發':'抵達'}" class="${st}" value="${esc(S.inp[id]??'')}" ${S.done?'readonly':''}>`};
-  return`<h2>排班次</h2>${pm}<div class="board"><h3><span>${q.train} 班次表</span><span>每 ${dur(q.iv)}｜車程 ${dur(q.tv)}</span></h3>
+  return`<h2 class="sh2">${q.train} 班次表</h2>${pm}<div class="board">
   <table class="tt"><thead><tr><th>班次</th><th>${q.s1} 出發</th><th>${q.s2} 抵達</th></tr></thead><tbody>
   ${[0,1,2,3].map(i=>`<tr><td>${i+1}</td><td>${cell('d'+i)}</td><td>${cell('a'+i)}</td></tr>`).join('')}</tbody></table></div>`}
 
@@ -541,6 +555,12 @@ $('#goBtn').addEventListener('click',go);
 $('#hintBtn').addEventListener('click',()=>{S.hintOn=!S.hintOn;render()});
 $('#again').addEventListener('click',()=>{$('#over').hidden=true;newShift()});
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))sfx.tap()},true);
+/* 觸控保險：手指在按鈕上放開卻沒收到 click 時，補按一次 */
+let pend=null;
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const btn=e.target.closest('button');if(!btn)return;
+  if(document.elementFromPoint(e.clientX,e.clientY)?.closest('button')!==btn)return;
+  pend=btn;setTimeout(()=>{if(pend===btn){pend=null;btn.click()}},500)},true);
+document.addEventListener('click',e=>{if(pend&&e.target.closest('button')===pend)pend=null},true);
 $('#snd').addEventListener('click',()=>{cfg.snd=cfg.snd===false;$('#snd').setAttribute('aria-pressed',cfg.snd!==false);saveCfg()});
 const openRules=()=>{$('#rules').hidden=false;$('#go1').focus()};
 $('#rulesBtn').addEventListener('click',openRules);
