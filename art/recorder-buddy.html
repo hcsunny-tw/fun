@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="直笛小樂手">
+<meta name="theme-color" content="#7f88e6">
+<link rel="manifest" href="recorder-manifest.json">
+<link rel="apple-touch-icon" href="recorder-icon-192.png">
+<link rel="icon" href="recorder-icon-192.png">
 <title>直笛小樂手</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -42,43 +48,153 @@ header,main,.ticker{position:relative;z-index:1}
   <i style="left:50%;top:95%;font-size:12px;animation-delay:.2s">✦</i>
 </div>
 <style>
-header{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px max(16px,env(safe-area-inset-left)) 4px max(16px,env(safe-area-inset-right));text-align:center}
-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:5px;border-radius:999px;background:rgba(255,255,255,.4);border:2px solid rgba(255,255,255,.8)}
-nav button{min-height:40px;padding:6px 16px;font-size:15px;box-shadow:none;background:transparent;border-color:transparent}
+/* ===== 一頁剛好：整個畫面固定在平板螢幕內，不用滑動 ===== */
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:8px 14px;padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));flex:none}
+.logo{margin:0;font:900 30px/1.05 "Noto Sans TC",sans-serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff 8%,#dfe3f3 36%,#a9b2e8 62%,#8fd0dc 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 0 #8a93d6) drop-shadow(0 0 10px rgba(140,170,230,.6));white-space:nowrap}
+.sub{font-size:11px;color:var(--muted);white-space:nowrap}
+.tot{margin:0;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.7);border:2px solid #fff;font-size:14px;white-space:nowrap;box-shadow:0 3px 10px var(--line)}
+.tot b{color:var(--acc)}.tot span{color:var(--muted);font-size:12px}
+nav{display:flex;gap:4px;margin-left:auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.4);border:2px solid rgba(255,255,255,.8);flex:none}
+nav button{min-height:40px;padding:4px 14px;font-size:15px;box-shadow:none;background:transparent;border-color:transparent;white-space:nowrap}
 nav button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--acc);box-shadow:0 2px 8px var(--line)}
-.logo{margin:4px 0 0;font:900 clamp(40px,7vw,64px)/1.05 "Noto Sans TC",sans-serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff 8%,#dfe3f3 36%,#a9b2e8 62%,#8fd0dc 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 0 #8a93d6) drop-shadow(0 0 14px rgba(140,170,230,.6))}
-.sub{margin:0;font:400 15px/1.3 "Noto Sans TC",sans-serif;color:var(--muted);letter-spacing:.06em}
-.tot{margin:4px 0 0;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.7);border:2px solid #fff;font-size:15px;box-shadow:0 3px 10px var(--line)}
-.tot b{color:var(--acc)}.tot span{color:var(--muted);font-size:13px}
-h3.grp{margin:16px 0 8px;font-size:16px;color:var(--muted)}
-.n.rest{color:#b9bed3}
+.tot .x{color:var(--muted);font-size:12px;margin-left:2px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.5);border:2px solid #fff;gap:2px}
+.seg button{min-height:38px;padding:3px 12px;font-size:14px;box-shadow:none;border-color:transparent;background:transparent}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#c9cdfa,#7f88e6 55%,#5a62d8);color:#fff;border-color:#fff}
+button.chip{min-height:36px;padding:2px 12px;font-size:14px}
+.gold{color:#e3a72f}.teal,.stars.teal{color:#2a9fbf}
+.st2{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;flex:none}
+.st2 .stars{font-size:12px!important}
+.n.hit{color:var(--ok)}.n.miss{color:#d0632e}
+.dv{margin:10px 0 4px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.lbar{flex:1;min-width:200px;height:26px;border-radius:13px;background:rgba(255,255,255,.8);border:2px solid #fff;overflow:hidden}
+#dBar{height:100%;width:0;background:linear-gradient(90deg,#7fd8bd,#3aa7c9,#5a62d8)}
+.dots{display:flex;gap:10px;flex-wrap:wrap}
+.dots i{width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid #c3c8e3;transition:transform .1s}
+.dots i.now{border-color:var(--acc);transform:scale(1.15)}
+.dots i.hit{background:var(--ok);border-color:#fff}
+.dots i.miss{background:#f3d3c4;border-color:#fff}
+.qtype{display:flex;gap:10px;align-items:baseline;margin:4px 0;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.6)}
+.qtype b{flex:none;color:var(--acc)}
+.qq{font-size:22px;font-weight:700;line-height:1.4;margin:14px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:64px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:20px}
+.opts button b{font-size:28px}
+.opts button.right{background:var(--ok);color:#fff}
+.opts button.wrongb{background:#f3d3c4;opacity:.7}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.kpis div{background:rgba(255,255,255,.7);border:2px solid #fff;border-radius:14px;padding:6px 8px;text-align:center;line-height:1.2}
+.kpis b{display:block;font-size:24px;color:var(--acc)}
+.kpis span{font-size:12px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:84px}
+.days div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-height:0}
+.days i{width:70%;border-radius:5px 5px 2px 2px;background:#b9c0d6}
+.days i.ok{background:linear-gradient(180deg,#7fd8bd,#1f9c78)}
+.days span{font-size:10px;color:var(--muted)}
+.nst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px}
+.nst div{display:flex;align-items:center;gap:8px;font-size:14px}
+.nst b{width:50px;flex:none}
+.nb{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.8);display:flex;overflow:hidden}
+.nb i.g{background:var(--ok)}.nb i.o{background:#e0894a}
+.nst small{width:52px;flex:none;color:var(--muted);text-align:right}
 #micDot{width:10px;height:10px;border-radius:50%;background:#bbb;display:inline-block;margin-right:6px;vertical-align:middle;box-shadow:0 0 6px currentColor}
+@media(max-width:1180px){.sub{display:none}}
+@media(max-width:1100px){.tot .x{display:none}}
+@media(max-width:940px){header{flex-wrap:wrap}.logo{font-size:24px}nav{margin-left:0;width:100%;justify-content:space-between}nav button{padding:4px 8px;font-size:14px}}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);gap:12px;padding:0 max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));width:100%;max-width:1400px;margin:0 auto}
+.card{padding:12px 14px;border-radius:22px}
+#left{display:flex;flex-direction:column;gap:8px;min-height:0}
+.target{display:flex;align-items:center;gap:10px;flex:none}
+#tName{font:700 40px/1.05 "Noto Sans TC",sans-serif;color:var(--lav);white-space:nowrap}
+#tNum{font:700 34px/1.1 "Noto Sans TC",sans-serif;color:var(--acc);background:#fff;border-radius:16px;padding:0 12px;box-shadow:0 3px 10px var(--line)}
+.target button{margin-left:auto}
+#figWrap{position:relative;flex:1;min-height:0;display:flex;justify-content:center}
+#fig{display:block;width:100%;height:100%}
+#cover{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:18px;font-weight:700;text-align:center}
+#tip{flex:none;background:linear-gradient(90deg,#eef1fb,#eaf6f5);border:2px solid #fff;border-radius:16px;padding:6px 12px;font-size:15px;line-height:1.4}
+
+#right{display:flex;flex-direction:column;gap:10px;min-height:0}
+#panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+h2{margin:0 0 8px;font-size:19px;color:var(--ink)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.notes button{display:flex;flex-direction:column;align-items:center;padding:4px 2px;line-height:1.15;border-radius:16px;font-size:14px}
+.notes button b{font:700 22px/1.15 "Noto Sans TC",sans-serif}
+.notes button[aria-pressed=true]{background:linear-gradient(180deg,#c9cdfa,#7f88e6 55%,#5a62d8);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:20px;font-weight:700}
+.bar{display:flex;gap:2px;padding-right:8px;border-right:2px dashed #c3c8e3}
+.n{display:flex;flex-direction:column;align-items:center;min-width:32px;padding:3px 4px;border-radius:10px;line-height:1.1}
+.n small{font-size:11px;font-weight:400;color:var(--muted)}
+.n.done{color:#b9bed3}
+.n.rest{color:#b9bed3}
+.n.now{background:linear-gradient(180deg,#8f97ec,#5a62d8);color:#fff;transform:scale(1.1);box-shadow:0 0 12px rgba(110,130,230,.55)}
+.n.now small{color:#fff}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+#panel .levels:has(.sb){grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}
+.levels button{min-height:44px;text-align:left;padding:5px 12px;border-radius:16px;display:flex;flex-direction:column;gap:0;line-height:1.25;font-size:15px}
+.levels .muted{font-size:12px;font-weight:400}
+.levels .stars{color:#e3a72f;font-size:15px;letter-spacing:1px;text-shadow:0 0 6px #fff}
+h3.grp{margin:6px 0 4px;font-size:13px;color:var(--muted)}
+.levels button.sb{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;min-height:42px;padding:4px 12px}
+.levels button.sb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.levels button.sb .stars{flex:none;font-size:13px;letter-spacing:0}
+.big{font-size:32px;font-weight:900;line-height:1.1;text-shadow:0 0 10px #fff}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font-weight:700}
+.stat b{font-size:24px;color:var(--acc)}
+
+#fb{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+#heard{font:700 30px/1.1 "Noto Sans TC",sans-serif;min-width:96px;text-align:center;color:var(--lav)}
+#heardLbl{font-size:12px;color:var(--muted);text-align:center}
+.meter{position:relative;height:22px;border-radius:11px;border:2px solid #fff;background:linear-gradient(90deg,#f3d3c4,#d4f0e6 35%,#d4f0e6 65%,#f3d3c4)}
+.meter::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ok)}
+#needle{position:absolute;top:-5px;width:10px;height:32px;margin-left:-5px;border-radius:5px;background:linear-gradient(180deg,#7f88e6,#2c3350);border:2px solid #fff;left:50%;transition:left .08s;opacity:.25}
+.mlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);line-height:1.4}
+#hold{height:10px;border-radius:5px;background:rgba(255,255,255,.8);overflow:hidden;margin-top:4px}
+#holdIn{height:100%;width:0;background:linear-gradient(90deg,#7fd8bd,#3aa7c9,#5a62d8)}
+#msg{grid-column:1/-1;font-size:19px;font-weight:700;min-height:28px;line-height:1.35}
+#msg.good{color:var(--ok)}#msg.warn{color:var(--acc)}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+#cam{flex:none;display:flex;gap:12px;align-items:center;padding:8px 12px}
+#vbox{position:relative;flex:none;width:150px;aspect-ratio:4/3;background:linear-gradient(160deg,#8f97ec,#7fcbd9);border:3px solid #fff;border-radius:14px;overflow:hidden;display:none}
+#cam.on #vbox{display:block}
+#vbox video,#vbox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#vmsg{display:none}
+#camTxt{flex:1;min-width:0}
+#camTxt b.t{font-size:15px}
+#posture{font-size:17px;font-weight:700;line-height:1.3}
+#camHint{font-size:12px;color:var(--muted);margin-top:2px}
+#btnCam,#btnCal{flex:none}
+#btnCal{display:none}
+#cam.on #btnCal{display:inline-flex;align-items:center}
+
+@media(max-height:790px){#right{gap:8px}.levels{gap:5px}.levels button.sb{min-height:38px}h3.grp{margin:4px 0 3px}h2{margin-bottom:4px}#cam{padding:6px 12px}#fb{padding:8px 14px}}
+@media(max-height:700px){#tName{font-size:32px}#tNum{font-size:28px}#heard{font-size:26px}#msg{font-size:17px}.logo{font-size:26px}#vbox{width:120px}}
+@media(max-width:600px){body{height:auto;overflow:auto}main{grid-template-columns:minmax(0,1fr)}#figWrap{height:360px;flex:none}#panel{max-height:none}}
+.ticker{flex:none;background:var(--band);color:#dfe4f5;overflow:hidden;white-space:nowrap;font:700 12px/1 "Noto Sans TC",sans-serif;letter-spacing:.12em;padding:7px 0 calc(7px + env(safe-area-inset-bottom))}
+.ticker div{display:inline-block;padding-left:100%;animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
 </style>
 <header>
+  <h1 class="logo">直笛小樂手</h1>
+  <span class="sub">英式指法 · v2.1.0</span>
+  <p id="total" class="tot"></p>
   <nav>
-    <button data-mode="practice" aria-pressed="true">單音練習</button>
-    <button data-mode="song" aria-pressed="false">跟譜吹奏</button>
-    <button data-mode="game" aria-pressed="false">闖關挑戰</button>
+    <button data-mode="practice" aria-pressed="true">單音</button>
+    <button data-mode="song" aria-pressed="false">歌曲</button>
+    <button data-mode="basic" aria-pressed="false">基本功</button>
+    <button data-mode="game" aria-pressed="false">闖關</button>
+    <button data-mode="quiz" aria-pressed="false">測驗</button>
+    <button data-mode="stats" aria-pressed="false">紀錄</button>
+    <button id="btnGuide" aria-pressed="false">教學</button>
     <button id="btnSet" aria-pressed="false"><span id="micDot"></span>設定</button>
   </nav>
-  <h1 class="logo">直笛小樂手</h1>
-  <p class="sub">Recorder Buddy · 英式指法 · v1.2.0</p>
-  <p id="total" class="tot"></p>
 </header>
 
-<style>
-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;padding:16px;max-width:1240px;margin:0 auto}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
-#left{display:flex;flex-direction:column;gap:12px}
-.target{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-#tName{font:700 52px/1.05 "Noto Sans TC",sans-serif;color:var(--lav)}
-#tNum{font:700 44px/1.05 "Noto Sans TC",sans-serif;color:var(--acc);background:#fff;border-radius:18px;padding:2px 16px;box-shadow:0 3px 10px var(--line)}
-.target button{margin-left:auto}
-#figWrap{position:relative;display:flex;justify-content:center}
-#fig{width:100%;max-width:330px;height:auto}
-#cover{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:22px;font-weight:700}
-#tip{background:linear-gradient(90deg,#eef1fb,#eaf6f5);border:2px solid #fff;border-radius:18px;padding:10px 14px;font-size:16px}
-</style>
 <main>
 <section id="left" class="card" aria-label="指法">
   <div class="target">
@@ -93,85 +209,34 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;pad
   <div id="tip"></div>
 </section>
 
-<style>
-#right{display:flex;flex-direction:column;gap:16px}
-#panel{min-height:200px}
-.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
-.notes button{display:flex;flex-direction:column;align-items:center;padding:8px 4px;line-height:1.2;border-radius:20px}
-.notes button b{font:700 26px/1.1 "Noto Sans TC",sans-serif}
-.notes button[aria-pressed=true]{background:linear-gradient(180deg,#c9cdfa,#7f88e6 55%,#5a62d8);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sheet{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:22px;font-weight:700}
-.bar{display:flex;gap:4px;padding-right:12px;border-right:2px dashed #c3c8e3}
-.n{display:flex;flex-direction:column;align-items:center;min-width:38px;padding:4px 6px;border-radius:10px;line-height:1.15}
-.n small{font-size:12px;font-weight:400;color:var(--muted)}
-.n.done{color:#b9bed3}
-.n.now{background:linear-gradient(180deg,#8f97ec,#5a62d8);color:#fff;transform:scale(1.12);box-shadow:0 0 14px rgba(110,130,230,.55)}
-.n.now small{color:#fff}
-.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.levels button{text-align:left;padding:12px 16px;border-radius:22px;display:flex;flex-direction:column;gap:2px}
-.levels .stars{color:#e3a72f;font-size:20px;letter-spacing:2px;text-shadow:0 0 6px #fff}
-.big{font-size:36px;font-weight:900;line-height:1.1;text-shadow:0 0 10px #fff}
-.stat{display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
-.stat b{font-size:28px;color:var(--acc)}
-h2{margin:0 0 10px;font-size:22px;color:var(--ink)}
-</style>
 <section id="right">
   <div id="panel" class="card"></div>
-
-<style>
-#fb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center}
-#heard{font:700 40px/1.1 "Noto Sans TC",sans-serif;min-width:110px;text-align:center;color:var(--lav)}
-#heardLbl{font-size:13px;color:var(--muted);text-align:center}
-.meter{position:relative;height:26px;border-radius:13px;border:2px solid #fff;background:linear-gradient(90deg,#f3d3c4,#d4f0e6 35%,#d4f0e6 65%,#f3d3c4)}
-.meter::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ok)}
-#needle{position:absolute;top:-6px;width:10px;height:38px;margin-left:-5px;border-radius:5px;background:linear-gradient(180deg,#7f88e6,#2c3350);border:2px solid #fff;left:50%;transition:left .08s;opacity:.25}
-.mlbl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-#hold{height:12px;border-radius:6px;background:rgba(255,255,255,.8);overflow:hidden}
-#holdIn{height:100%;width:0;background:linear-gradient(90deg,#7fd8bd,#3aa7c9,#5a62d8)}
-#msg{grid-column:1/-1;font-size:22px;font-weight:700;min-height:34px}
-#msg.good{color:var(--ok)}#msg.warn{color:var(--acc)}
-.pop{animation:pop .5s}
-@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-</style>
   <div id="fb" class="card" aria-live="polite">
     <div><div id="heardLbl">我聽到</div><div id="heard">－</div></div>
     <div>
       <div class="meter"><div id="needle"></div></div>
       <div class="mlbl"><span>太低</span><span>剛好</span><span>太高</span></div>
-      <div id="hold" style="margin-top:8px"><div id="holdIn"></div></div>
+      <div id="hold"><div id="holdIn"></div></div>
     </div>
     <div id="msg">按「開始練習」後，對著平板吹吹看！</div>
   </div>
-
-<style>
-#cam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
-@media(max-width:600px){#cam{grid-template-columns:minmax(0,1fr)}}
-#vbox{position:relative;aspect-ratio:4/3;background:linear-gradient(160deg,#8f97ec,#7fcbd9);border:3px solid #fff;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;text-align:center;padding:8px}
-#vbox video,#vbox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#posture{font-size:22px;font-weight:700;line-height:1.3}
-</style>
   <div id="cam" class="card">
-    <div id="vbox"><span id="vmsg">鏡頭沒有開</span><video id="video" playsinline muted></video><canvas id="cv"></canvas></div>
-    <div>
-      <h2>姿勢小幫手</h2>
-      <div id="posture" class="muted">打開鏡頭，看看是不是<b>左手在上、右手在下</b>。</div>
-      <p class="muted">把平板立起來，坐遠一點，讓直笛和兩隻手都在畫面裡。畫面只在平板上分析，不會上傳。</p>
-      <button id="btnCam" class="sec">開啟鏡頭</button>
+    <div id="vbox"><span id="vmsg"></span><video id="video" playsinline muted></video><canvas id="cv"></canvas></div>
+    <div id="camTxt">
+      <b class="t">姿勢小幫手</b>
+      <div id="posture" class="muted">打開鏡頭，看看是不是左手在上、右手在下。</div>
+      <div id="camHint">坐遠一點，讓直笛和兩隻手都在畫面裡；畫面不會上傳。</div>
     </div>
+    <button id="btnCal">左右校正</button>
+    <button id="btnCam" class="sec">開啟鏡頭</button>
   </div>
 </section>
 </main>
-<style>
-.ticker{margin-top:8px;background:var(--band);color:#dfe4f5;overflow:hidden;white-space:nowrap;font:700 13px/1 "Noto Sans TC",sans-serif;letter-spacing:.12em;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
-.ticker div{display:inline-block;padding-left:100%;animation:mq 26s linear infinite}
-@keyframes mq{to{transform:translateX(-100%)}}
-</style>
-<div class="ticker" aria-hidden="true"><div>✦ 輕輕吹，不要太用力 ✦ 左手在上、右手在下 ✦ 每個孔都要蓋緊 ✦ 換音時用舌頭「嘟」一下 ✦ 每天練習五分鐘 ✦ RECORDER BUDDY v1.2.0 ✦</div></div>
+<div class="ticker" aria-hidden="true"><div>✦ 輕輕吹，不要太用力 ✦ 左手在上、右手在下 ✦ 每個孔都要蓋緊 ✦ 換音時用舌頭「嘟」一下 ✦ 每天練習五分鐘 ✦ RECORDER BUDDY v2.1.0 ✦</div></div>
 
 <style>
 .ov{position:fixed;inset:0;background:rgba(44,51,80,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-.ov .card{max-width:520px;width:100%;background:rgba(255,255,255,.88)}
+.ov .card{max-width:520px;width:100%;max-height:100%;overflow-y:auto;background:rgba(255,255,255,.88)}
 .ov h2{font-size:28px}
 label.set{display:block;margin:14px 0 4px;font-weight:700}
 input[type=range]{width:100%;height:32px}
@@ -184,7 +249,33 @@ input[type=range]{width:100%;height:32px}
     <h2 class="logo" style="font-size:48px">直笛小樂手</h2>
     <p>拿出直笛，用平板練習吹奏！<br>需要使用<b>麥克風</b>來聽你吹的音。</p>
     <button id="btnStart" class="pri" style="font-size:24px;padding:14px 36px">開始練習</button>
+    <p class="row" style="margin:12px 0 0;justify-content:center"><button id="btnQuizOnly">先玩指法小測驗（不用麥克風）</button><button id="btnGuide2">看使用教學</button></p>
     <p id="startErr" class="muted" style="color:var(--acc)"></p>
+  </div>
+</div>
+
+<style>
+#guide{z-index:11}
+#guide .card{max-width:640px;display:flex;flex-direction:column;gap:10px}
+.gtop{display:flex;align-items:center;gap:8px}
+.gtop .muted{margin-left:auto}
+.gbody{min-height:250px}
+.gbody h2{font-size:26px;margin:0 0 8px;color:var(--acc)}
+.gbody ul{margin:0;padding-left:1.2em;font-size:18px;line-height:1.6}
+.gbody li{margin:4px 0}
+.gbody li b{color:var(--ink)}
+.gdots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.gdots button{min-height:24px;width:24px;padding:0;border-radius:50%;background:#dfe3f3;box-shadow:none}
+.gdots button[aria-current=true]{background:var(--acc)}
+.gnav{display:flex;gap:8px;flex-wrap:wrap}
+.gnav .sp{flex:1}
+</style>
+<div id="guide" class="ov" style="display:none" role="dialog" aria-label="使用教學">
+  <div class="card">
+    <div class="gtop"><b>使用教學</b><span id="gNo" class="muted"></span><button id="gClose" aria-label="關閉">✕</button></div>
+    <div id="gBody" class="gbody"></div>
+    <div id="gDots" class="gdots"></div>
+    <div class="gnav"><button id="gPrev">上一步</button><button id="gTry" class="sec">去試試看</button><span class="sp"></span><button id="gNext" class="pri">下一步</button></div>
   </div>
 </div>
 
@@ -199,10 +290,10 @@ input[type=range]{width:100%;height:32px}
     <input id="sTol" type="range" min="20" max="50" step="5">
     <label class="set" for="sHold">要吹穩多久才算對：<span id="vHold"></span></label>
     <input id="sHold" type="range" min="150" max="800" step="50">
-    <label class="set"><input id="sSwap" type="checkbox"> 鏡頭判斷的左右手相反時，勾這裡</label>
-    <label class="set"><input id="sUnlock" type="checkbox"> 老師用：全部歌曲和關卡直接解鎖</label>
-    <div class="row" style="margin-top:6px"><button id="sReset">清除這台平板的星星紀錄</button><span id="vReset" class="muted"></span></div>
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button id="btnClose" class="pri">好了</button></div>
+    <label class="set"><input id="sSwap" type="checkbox"> 鏡頭判斷的左右手相反時，勾這裡（也可以開鏡頭後按「左右校正」自動設定）</label>
+    <div class="row" style="margin-top:6px"><button id="sReset">清除這台平板的所有紀錄</button><span id="vReset" class="muted"></span></div>
+    <p class="muted" style="margin:12px 0 0"><b>像 App 一樣使用：</b>iPad 用 Safari 按「分享 → 加入主畫面」；Android 用 Chrome 按右上角選單「安裝應用程式」。裝好後沒有網路也能打開（鏡頭姿勢偵測除外，第一次要有網路）。</p>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button id="btnClose" class="pri">好了</button></div>
   </div>
 </div>
 
@@ -231,24 +322,24 @@ const shortName = k => NOTES[k].name.replace("高音 ","高").replace("升 ","�
 
 /* ---------- 曲目（數字簡譜；- 延長一拍、_ 半拍、_. 附點八分、= 十六分、. 附點四分、0 休止） ---------- */
 const SONGS = [
-  {id:"lt1", g:"基礎練習", t:"ㄌㄚ、ㄒㄧ 練習 1", s:"7 7 6 0 | 7 7 6 0 | 6 6 7 7 | 6 0 6 0"},
-  {id:"lt2", g:"基礎練習", t:"ㄌㄚ、ㄒㄧ 練習 2", s:"6 6_ 6_ 7 0 | 6 7 6 0 | 6 7 6_ 6_ 7 | 6 6 6 0"},
-  {id:"lt3", g:"基礎練習", t:"ㄌㄚ、ㄒㄧ 練習 3", s:"7 6 7 6 | 7_ 7_ 6 7 0 | 7 6 7_ 7_ 6 | 7 7_ 7_ 6 0"},
-  {id:"slt1",g:"基礎練習", t:"ㄙㄛ、ㄌㄚ、ㄒㄧ 練習 1", s:"5 5 5 0 | 6 6 6 0 | 7 7 6 6 | 5 5 5 0"},
-  {id:"slt2",g:"基礎練習", t:"ㄙㄛ、ㄌㄚ、ㄒㄧ 練習 2", s:"7 6 5 0 | 5 6 7 0 | 6 6 7 6 | 5 6 5 0"},
-  {id:"slt3",g:"基礎練習", t:"ㄙㄛ、ㄌㄚ、ㄒㄧ 練習 3", s:"5 5 7 0 | 6 6 7 0 | 5 5 7 5 | 6 6 5 0"},
+  {id:"lt1", g:"基礎練習", t:"ㄌㄚㄒㄧ 練習1", s:"7 7 6 0 | 7 7 6 0 | 6 6 7 7 | 6 0 6 0"},
+  {id:"lt2", g:"基礎練習", t:"ㄌㄚㄒㄧ 練習2", s:"6 6_ 6_ 7 0 | 6 7 6 0 | 6 7 6_ 6_ 7 | 6 6 6 0"},
+  {id:"lt3", g:"基礎練習", t:"ㄌㄚㄒㄧ 練習3", s:"7 6 7 6 | 7_ 7_ 6 7 0 | 7 6 7_ 7_ 6 | 7 7_ 7_ 6 0"},
+  {id:"slt1",g:"基礎練習", t:"ㄙㄛㄌㄚㄒㄧ 1", s:"5 5 5 0 | 6 6 6 0 | 7 7 6 6 | 5 5 5 0"},
+  {id:"slt2",g:"基礎練習", t:"ㄙㄛㄌㄚㄒㄧ 2", s:"7 6 5 0 | 5 6 7 0 | 6 6 7 6 | 5 6 5 0"},
+  {id:"slt3",g:"基礎練習", t:"ㄙㄛㄌㄚㄒㄧ 3", s:"5 5 7 0 | 6 6 7 0 | 5 5 7 5 | 6 6 5 0"},
   {id:"hcb", g:"兒歌", t:"熱十字包", s:"7 6 5- | 7 6 5- | 5_ 5_ 5_ 5_ 6_ 6_ 6_ 6_ | 7 6 5-"},
-  {id:"cradle",g:"兒歌", t:"搖籃曲", s:"7- 6 6 | 5- 0 0 | 7 7 6 6 | 5- 0 0 | 5 5 6 6 | 7 7 6- | 5 5 6 6 | 7 7 6- | 7- 6 6 | 5- 0 0"},
+  {id:"cradle",g:"兒歌", t:"搖籃曲", bpm:84, s:"7- 6 6 | 5- 0 0 | 7 7 6 6 | 5- 0 0 | 5 5 6 6 | 7 7 6- | 5 5 6 6 | 7 7 6- | 7- 6 6 | 5- 0 0"},
   {id:"mary",g:"兒歌", t:"瑪莉有隻小綿羊", s:"7 6 5 6 | 7 7 7- | 6 6 6- | 7 7 7- | 7 6 5 6 | 7 7 7- | 6 6 7 6 | 5- 0 0"},
-  {id:"bugu",g:"兒歌", t:"布穀", beat:3, s:"5 3 0 | 5 3 0 | 2 1 2 | 1-- | 2 2 3 | 4- 2 | 3 3 4 | 5- 3 | 5 3 0 | 5 3 0 | 4 3 2 | 1--"},
+  {id:"bugu",g:"兒歌", t:"布穀", beat:3, bpm:108, s:"5 3 0 | 5 3 0 | 2 1 2 | 1-- | 2 2 3 | 4- 2 | 3 3 4 | 5- 3 | 5 3 0 | 5 3 0 | 4 3 2 | 1--"},
   {id:"star",g:"兒歌", t:"小星星", s:"1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1- | 5 5 4 4 | 3 3 2- | 5 5 4 4 | 3 3 2- | 1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1-"},
   {id:"bee", g:"兒歌", t:"小蜜蜂", s:"5 3 3- | 4 2 2- | 1 2 3 4 | 5 5 5- | 5 3 3- | 4 2 2- | 1 3 5 5 | 3--- | 2 2 2 2 | 2 3 4- | 3 3 3 3 | 3 4 5- | 5 3 3- | 4 2 2- | 1 3 5 5 | 1---"},
   {id:"london",g:"兒歌", t:"倫敦鐵橋", s:"5. 6_ 5 4 | 3 4 5- | 2 3 4- | 3 4 5- | 5. 6_ 5 4 | 3 4 5- | 2- 5- | 3 1--"},
   {id:"ode", g:"兒歌", t:"歡樂頌", s:"3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3. 2_ 2- | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1_ 1-"},
   {id:"jingle",g:"兒歌", t:"聖誕鈴聲", s:"3 3 3- | 3 3 3- | 3 5 1. 2_ | 3--- | 4 4 4. 4_ | 4 3 3 3_ 3_ | 3 2 2 3 | 2- 5- | 3 3 3- | 3 3 3- | 3 5 1. 2_ | 3--- | 4 4 4 4 | 4 3 3 3_ 3_ | 5 5 4 2 | 1---"},
   {id:"scale",g:"兒歌", t:"音階上下樓梯", s:"1 2 3 4 | 5 6 7 1' | 2'--- | 2' 1' 7 6 | 5 4 3 2 | 1---"},
-  {id:"flag",g:"典禮歌曲", t:"國旗歌", s:"3 1_. 3= 5 5 | 1' 7_. 6= 6 5 | 6 5 5 3_. 1= | 4_. 4= 3 2- | 3 1_. 2= 3 5 | 1' 7_. 6= 6 5 | 6 5 5 4_ 3_ | 2_. 3= 2 1- | 2. 3_ 4 4 | 6 6_. 6= 5_. 4= 3 | 3. 5_ 1' 1' | 2'_. 1'= 7_ 6_ 5- | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 2 3_. 4= 3 0 | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 3 4_. 2= 1-"},
-  {id:"anthem",g:"典禮歌曲", t:"國歌", s:"1 | 1-- 3 | 3-- 5 | 5-- 3 | 2-- 3 | 1'-- 6_ 5_ | 6-- 3 | 6-- 5_ #4_ | 5-- 5 | 3 6 5 1' | 7 2' 1' 6 | 6 1' 6 5 | 3 2 1 5 | 5-- 6_ 5_ | 5-- 1' | 1'-- 6_ 5_ | 5-- 5 | 3'-- 2'_. 3'= | 2'-- 5 | 2'-- 2'_. 3'= | 1'---"}
+  {id:"flag",g:"典禮歌曲", t:"國旗歌", bpm:84, s:"3 1_. 3= 5 5 | 1' 7_. 6= 6 5 | 6 5 5 3_. 1= | 4_. 4= 3 2- | 3 1_. 2= 3 5 | 1' 7_. 6= 6 5 | 6 5 5 4_ 3_ | 2_. 3= 2 1- | 2. 3_ 4 4 | 6 6_. 6= 5_. 4= 3 | 3. 5_ 1' 1' | 2'_. 1'= 7_ 6_ 5- | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 2 3_. 4= 3 0 | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 3 4_. 2= 1-"},
+  {id:"anthem",g:"典禮歌曲", t:"國歌", bpm:76, s:"1 | 1-- 3 | 3-- 5 | 5-- 3 | 2-- 3 | 1'-- 6_ 5_ | 6-- 3 | 6-- 5_ #4_ | 5-- 5 | 3 6 5 1' | 7 2' 1' 6 | 6 1' 6 5 | 3 2 1 5 | 5-- 6_ 5_ | 5-- 1' | 1'-- 6_ 5_ | 5-- 5 | 3'-- 2'_. 3'= | 2'-- 5 | 2'-- 2'_. 3'= | 1'---"}
 ];
 function parseSong(s){
   return s.split("|").map(bar=>bar.trim().split(/\s+/).map(tok=>{
@@ -275,43 +366,71 @@ const LEVELS = [
 
 /* ---------- 儲存 ---------- */
 const KEY = "recorder-buddy-v1";
-let store = {sens:5, tol:40, hold:300, swap:false, unlockAll:false, count:{}, stars:{}};
+let store = {sens:5, tol:40, hold:300, swap:false, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} renderTotal(); };
-/* ---------- 星星總數與稱號 ---------- */
-const MAXSTAR = (SONGS.length + LEVELS.length) * 3;
-const RANKS = [[0,"直笛小新手"],[6,"直笛小樂手"],[18,"直笛高手"],[36,"直笛達人"],[54,"直笛大師"],[MAXSTAR,"直笛傳說"]];
-function totalStars(){ return Object.values(store.stars).reduce((a,b)=>a+(+b||0),0); }
-function renderTotal(){
-  const t = totalStars(), r = RANKS.filter(x=>t>=x[0]).pop()[1];
-  const nx = RANKS.find(x=>x[0]>t);
-  const el = document.getElementById("total");
-  if(el) el.innerHTML = `<b>★ ${t}</b> / ${MAXSTAR}　<b>${r}</b>${nx?`<span>　再 ${nx[0]-t} 顆升級「${nx[1]}」</span>`:""}`;
+
+/* ---------- 每日目標與連續天數 ---------- */
+const GOAL = 20;   // 每天吹對 20 個音（或完成一次指法小測驗＝10 點）就算有練習
+function today(d=new Date()){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dayRec(){ const k = today(); return store.days[k] || (store.days[k] = {ok:0, sec:0}); }
+function streak(){
+  const d = new Date();
+  if(!((store.days[today(d)]||{}).ok >= GOAL)) d.setDate(d.getDate()-1);
+  let n = 0;
+  while((store.days[today(d)]||{}).ok >= GOAL){ n++; d.setDate(d.getDate()-1); }
+  return n;
 }
+function addPoints(n){
+  const r = dayRec(), before = r.ok;
+  r.ok += n;
+  if(before < GOAL && r.ok >= GOAL){
+    const s = streak(); store.best = Math.max(store.best||0, s);
+    setTimeout(()=>celebrate(`今天的練習目標完成！已經連續 ${s} 天`), 1200);
+  }
+  save();
+}
+function addOK(k, n=1){ store.count[k] = (store.count[k]||0) + n; addPoints(n); }
+function addMiss(k){ store.miss[k] = (store.miss[k]||0) + 1; save(); }
+function weakNotes(){
+  return ORDER.map(k=>{ const ok=store.count[k]||0, miss=store.miss[k]||0; return {k, ok, miss, rate: miss/Math.max(1,ok+miss)}; })
+    .filter(x=>x.ok+x.miss>=3 && x.miss>0).sort((a,b)=>b.rate-a.rate).slice(0,3);
+}
+
+/* ---------- 星星總數與稱號 ---------- */
+const MAXSTAR = SONGS.length*6 + LEVELS.length*3 + 9 + 3 + 3;
+const RANKS = [[0,"直笛小新手"],[10,"直笛小樂手"],[30,"直笛高手"],[60,"直笛達人"],[100,"直笛大師"],[MAXSTAR,"直笛傳說"]];
+const starStr = n => "★".repeat(n) + "☆".repeat(3-n);
+function totalStars(){ return Object.values(store.stars).reduce((a,b)=>a+(+b||0),0); }
+function rankOf(t){ return RANKS.filter(x=>t>=x[0]).pop()[1]; }
+function renderTotal(){
+  const t = totalStars(), el = document.getElementById("total");
+  if(el) el.innerHTML = `<b>★ ${t}</b><span class="x">/${MAXSTAR} ${rankOf(t)}</span> · 連續 <b>${streak()}</b> 天 · 今日 ${Math.min(GOAL,dayRec().ok)}/${GOAL}`;
+}
+function setStar(key, st){ store.stars[key] = Math.max(store.stars[key]||0, st); save(); }
 
 /* ---------- DOM ---------- */
 const $ = id => document.getElementById(id);
 const panel = $("panel");
 
-/* ---------- 指法圖 ---------- */
+/* ---------- 指法圖（opt.edit：可以點孔；opt.wrong：標紅的孔） ---------- */
 const HOLE_Y = [0,110,152,194,262,304,350,396];
-function drawFig(f){
-  const C = "#3d4592", O = "#ffffff";
+function drawFig(f, opt={}){
+  const C = "#3d4592", O = "#ffffff", R = "#e0453a";
+  const sc = i => opt.wrong && opt.wrong.includes(i) ? R : C;
+  const sw = i => opt.wrong && opt.wrong.includes(i) ? 5 : 3;
   let s = `<defs><linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#d9dde8"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c0d6"/></linearGradient></defs>`;
   s += `<path d="M128 10 h44 q6 0 6 8 v28 q0 6 -4 10 l-4 4 v400 q0 6 -6 6 h-28 q-6 0 -6 -6 v-400 l-4 -4 q-4 -4 -4 -10 v-28 q0 -8 6 -8z" fill="url(#wood)" stroke="#9aa3c2" stroke-width="2.5"/>`;
   s += `<rect x="140" y="62" width="20" height="10" rx="2" fill="#6f7bd9"/>`;
-  // 拇指孔（畫在旁邊，代表背面）
-  s += `<circle cx="70" cy="110" r="15" fill="${f[0]===1?C:O}" stroke="${C}" stroke-width="3"/>`;
+  s += `<circle cx="70" cy="110" r="15" fill="${f[0]===1?C:O}" stroke="${sc(0)}" stroke-width="${sw(0)}"/>`;
   if(f[0]===2) s += `<path d="M70 95 a15 15 0 0 0 0 30z" fill="${C}"/><text x="70" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#e0894a">半開</text>`;
   s += `<text x="70" y="146" text-anchor="middle" font-size="14" fill="#6c7391">拇指</text><text x="70" y="163" text-anchor="middle" font-size="13" fill="#6c7391">(背面)</text>`;
   s += `<line x1="86" y1="110" x2="128" y2="110" stroke="#b9c0d6" stroke-dasharray="4 4"/>`;
   for(let i=1;i<=7;i++){
     const y = HOLE_Y[i], fill = f[i]?C:O;
-    if(i>=6){
-      s += `<circle cx="143" cy="${y}" r="7" fill="${fill}" stroke="${C}" stroke-width="2.5"/><circle cx="159" cy="${y}" r="9" fill="${fill}" stroke="${C}" stroke-width="2.5"/>`;
-    } else {
-      s += `<circle cx="150" cy="${y}" r="13" fill="${fill}" stroke="${C}" stroke-width="3"/>`;
-    }
+    if(i>=6) s += `<circle cx="143" cy="${y}" r="7" fill="${fill}" stroke="${sc(i)}" stroke-width="${sw(i)-.5}"/><circle cx="159" cy="${y}" r="9" fill="${fill}" stroke="${sc(i)}" stroke-width="${sw(i)-.5}"/>`;
+    else s += `<circle cx="150" cy="${y}" r="13" fill="${fill}" stroke="${sc(i)}" stroke-width="${sw(i)}"/>`;
     s += `<text x="${i>=6?182:180}" y="${y+5}" font-size="14" fill="#6c7391">${["","食指","中指","無名指","食指","中指","無名指","小指"][i]}</text>`;
   }
   s += `<path d="M250 96 v112" stroke="#3aa7c9" stroke-width="6" stroke-linecap="round"/><text x="262" y="158" font-size="18" font-weight="700" fill="#3aa7c9" writing-mode="tb">左手</text>`;
@@ -322,6 +441,10 @@ function drawFig(f){
     if(v===2) s += `<path d="M34 ${y-8} a8 8 0 0 0 0 16z" fill="${C}"/>`;
     s += `<text x="48" y="${y+5}" font-size="14" fill="#6c7391">${t}</text>`;
   });
+  if(opt.edit){
+    s += `<circle data-h="0" cx="70" cy="110" r="26" fill="transparent" style="cursor:pointer"/>`;
+    for(let i=1;i<=7;i++) s += `<rect data-h="${i}" x="118" y="${HOLE_Y[i]-20}" width="64" height="40" fill="transparent" style="cursor:pointer"/>`;
+  }
   $("fig").innerHTML = s;
 }
 
@@ -336,13 +459,18 @@ function setTarget(k, hide=false){
   $("tip").textContent = n.tip;
   $("cover").style.display = hide ? "flex" : "none";
   $("tip").style.visibility = hide ? "hidden" : "visible";
-  judge.hold = null; judge.wrong = null;
+  judge.hold = null; judge.wrong = null; judge.missed = false;
   $("holdIn").style.width = "0";
 }
 $("btnHint").onclick = () => { $("cover").style.display="none"; $("tip").style.visibility="visible"; if(mode==="game") game.hint=true; };
 
 /* ---------- 音訊 ---------- */
 let ac, an, buf, micOK=false, muteUntil=0;
+function ensureAC(){
+  if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state !== "running") ac.resume();
+  return ac;
+}
 const YD = new Float32Array(400), YC = new Float32Array(400);
 function yin(x, sr){
   const minLag = Math.floor(sr/1800), maxLag = Math.min(399, Math.ceil(sr/380));
@@ -366,10 +494,8 @@ function yin(x, sr){
   }
   return sr/tt;
 }
-
 async function startAudio(){
-  ac = new (window.AudioContext||window.webkitAudioContext)();
-  await ac.resume();
+  ensureAC(); await ac.resume();
   const st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const src = ac.createMediaStreamSource(st);
   an = ac.createAnalyser(); an.fftSize = 2048;
@@ -379,8 +505,8 @@ async function startAudio(){
   $("micDot").style.background = "#38e0a0"; $("micDot").style.color = "#38e0a0";
   requestAnimationFrame(tick);
 }
-
 function tone(midi, dur, when=0){
+  ensureAC();
   const t0 = ac.currentTime + when;
   const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
   o.type = "triangle"; o.frequency.value = 440*2**((midi-69)/12);
@@ -392,11 +518,31 @@ function tone(midi, dur, when=0){
   muteUntil = Math.max(muteUntil, performance.now() + (when+dur)*1000 + 200);
 }
 function chime(){ if(!ac) return; tone(96,.09); tone(100,.09,.08); tone(103,.16,.16); }
-$("btnDemo").onclick = () => { if(ac && target) tone(NOTES[target].midi, .9); };
+$("btnDemo").onclick = () => { if(target) tone(NOTES[target].midi, .9); };
+
+/* ---------- 節拍器（短促的「嗒」，不會被當成直笛的音） ---------- */
+let noiseBuf = null; const clicks = [];
+function click(when, accent){
+  ensureAC();
+  if(!noiseBuf){
+    noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate*0.03), ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1-i/d.length)**3;
+  }
+  const s = ac.createBufferSource(), g = ac.createGain(), hp = ac.createBiquadFilter();
+  s.buffer = noiseBuf; hp.type = "highpass"; hp.frequency.value = accent ? 2000 : 3500;
+  g.gain.value = accent ? 1 : .55;
+  s.connect(hp).connect(g).connect(ac.destination);
+  s.start(when); clicks.push(s);
+}
+function stopClicks(){ clicks.forEach(s=>{ try{ s.stop(); }catch(e){} }); clicks.length = 0; }
+const LAT = 0.08;   // 麥克風分析的延遲（秒）
 
 /* ---------- 判斷 ---------- */
-const judge = {hold:null, released:true, peak:0, silent:0, hist:[], wrong:null, wrongSince:0, onOK:null};
+const judge = {hold:null, released:true, peak:0, silent:0, hist:[], wrong:null, wrongSince:0, onOK:null, passive:false, missed:false};
 const threshold = () => 0.04 * 0.7 ** (store.sens-1);
+let cur = null, onOnset = null, lastTick = 0, secAcc = 0;
+const art = {armed:true, peak:0};
 function tick(){
   requestAnimationFrame(tick);
   an.getFloatTimeDomainData(buf);
@@ -404,13 +550,16 @@ function tick(){
   rms = Math.sqrt(rms/buf.length);
   $("lvlIn").style.width = Math.min(100, rms/threshold()*50) + "%";
   const now = performance.now();
+  const dt = lastTick ? Math.min(.1, (now-lastTick)/1000) : 0; lastTick = now;
   let f = 0;
   if(now > muteUntil && rms > threshold()) f = yin(buf, ac.sampleRate);
   if(!f){
+    cur = null;
     judge.hist.length = 0; judge.silent++;
-    if(judge.silent>=2){ judge.released = true; judge.peak = 0; }
+    if(judge.silent>=2){ judge.released = true; judge.peak = 0; art.armed = true; }
     judge.hold = null; judge.wrong = null;
-    $("heard").textContent = "－"; $("needle").style.opacity = .25; $("holdIn").style.width = "0";
+    $("heard").textContent = "－"; $("needle").style.opacity = .25;
+    if(!judge.passive) $("holdIn").style.width = "0";
     return;
   }
   judge.silent = 0;
@@ -418,7 +567,14 @@ function tick(){
   judge.hist.push(m); if(judge.hist.length>3) judge.hist.shift();
   const med = [...judge.hist].sort((a,b)=>a-b)[Math.floor(judge.hist.length/2)];
   const near = Math.round(med), cents = (med-near)*100;
-  // 斷音（吐舌「嘟」）偵測：音量突然掉下去就算換下一個音
+  cur = {midi:near, cents, med, rms};
+  // 練習時間
+  secAcc += dt;
+  if(secAcc >= 5){ dayRec().sec += secAcc; secAcc = 0; save(); }
+  // 吐音的「起音」偵測
+  if(art.armed){ art.armed = false; art.peak = rms; if(onOnset) onOnset(ac.currentTime, near); }
+  else { if(rms < art.peak*0.45) art.armed = true; art.peak = Math.max(art.peak, rms); }
+  // 斷音（吐舌「嘟」）偵測
   if(!judge.released && rms < judge.peak*0.45) judge.released = true;
   judge.peak = Math.max(judge.peak, rms);
 
@@ -429,6 +585,7 @@ function tick(){
   const nd = $("needle");
   nd.style.opacity = 1;
   nd.style.left = (50 + Math.max(-50, Math.min(50, off/2))) + "%";
+  if(judge.passive) return;
 
   if(near === tm && Math.abs(cents) <= store.tol){
     judge.wrong = null;
@@ -442,12 +599,13 @@ function tick(){
     if(p>=1){
       judge.hold = null; judge.released = false; judge.peak = rms;
       $("holdIn").style.width = "0";
-      if(judge.onOK) judge.onOK();
+      if(judge.onOK){ addOK(target); judge.onOK(); }
     }
   } else {
     judge.hold = null; $("holdIn").style.width = "0";
     if(judge.wrong !== near){ judge.wrong = near; judge.wrongSince = now; }
     else if(now - judge.wrongSince > 450){
+      if(judge.onOK && !judge.missed && Math.abs(near-tm) <= 7){ judge.missed = true; addMiss(target); }
       const want = shortName(target);
       if(near - tm === 12) say(`太用力了！輕輕吹，要吹 ${want}`, "warn");
       else if(near === tm) say(off>0 ? "有點高，氣輕一點" : "有點低，氣稍微用力", "warn");
@@ -466,68 +624,80 @@ function celebrate(t){
   const el = $("msg"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
   chime();
 }
+const seg = (name, items, val) => `<div class="seg">${items.map(([v,l])=>`<button data-${name}="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join("")}</div>`;
 
 /* ---------- 模式：單音練習 ---------- */
 let mode = "practice";
 const practice = {k:"5", auto:false};
 function renderPractice(){
   judge.onOK = () => {
-    store.count[practice.k] = (store.count[practice.k]||0)+1; save();
     celebrate(`答對了！${shortName(practice.k)} 已經吹對 ${store.count[practice.k]} 次`);
     if(practice.auto){
       const i = ORDER.indexOf(practice.k);
       setTimeout(()=>{ if(mode==="practice"){ practice.k = ORDER[(i+1)%ORDER.length]; renderPractice(); } }, 900);
     } else renderPracticeCount();
   };
+  const weak = weakNotes();
   panel.innerHTML = `<h2>選一個音來練習</h2>
     <div class="notes">${ORDER.map(k=>`<button data-k="${k}" aria-pressed="${k===practice.k}"><b>${numHTML(k)}</b>${shortName(k)}</button>`).join("")}</div>
-    <div class="row" style="margin-top:14px">
+    ${weak.length?`<div class="row" style="margin-top:10px"><span class="muted">最需要加強：</span>${weak.map(w=>`<button class="chip" data-k="${w.k}">${shortName(w.k)}</button>`).join("")}</div>`:""}
+    <div class="row" style="margin-top:10px">
       <label class="row" style="gap:6px"><input type="checkbox" id="auto" ${practice.auto?"checked":""} style="width:24px;height:24px"> 吹對後自動換下一個音</label>
       <span id="pc" class="muted" style="margin-left:auto"></span>
     </div>`;
-  panel.querySelectorAll(".notes button").forEach(b=>b.onclick=()=>{ practice.k=b.dataset.k; renderPractice(); });
+  panel.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{ practice.k=b.dataset.k; renderPractice(); });
   $("auto").onchange = e => practice.auto = e.target.checked;
   setTarget(practice.k);
   renderPracticeCount();
 }
-function renderPracticeCount(){ const el=$("pc"); if(el) el.textContent = `這個音已經吹對 ${store.count[practice.k]||0} 次`; }
+function renderPracticeCount(){ const el=$("pc"); if(el) el.textContent = `這個音吹對 ${store.count[practice.k]||0} 次、吹錯 ${store.miss[practice.k]||0} 次`; }
 
-/* ---------- 模式：跟譜吹奏 ---------- */
-const song = {i:0, bars:null, flat:null, pos:0, t0:0};
-const songLocked = i => i>0 && !store.unlockAll && !store.stars["song:"+SONGS[i-1].id];
+/* ---------- 模式：跟譜吹奏（等我模式／跟節奏模式） ---------- */
+const song = {i:0, bars:null, flat:null, pos:0, t0:0, rh:false, speed:1, res:null};
 function renderSongList(){
   judge.onOK = null; target = null;
-  let html = `<h2>歌曲闖關地圖</h2><p class="muted" style="margin-top:-6px">吹完一首拿到星星，才會解鎖下一首。一個音一個音慢慢吹，吹對了才會往下走。</p>`, g = "";
+  let html = `<h2>歌曲地圖 <span class="muted"><span class="gold">★ 等我模式</span>　<span class="teal">★ 跟節奏</span></span></h2>`, g = "";
   SONGS.forEach((x,i)=>{
     if(x.g!==g){ if(g) html += `</div>`; g = x.g; html += `<h3 class="grp">${g}</h3><div class="levels">`; }
-    const st = store.stars["song:"+x.id]||0, lock = songLocked(i);
-    html += `<button data-i="${i}" ${lock?"disabled":""}><b>${lock?"🔒 ":""}${i+1}. ${x.t}</b><span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span></button>`;
+    html += `<button class="sb" data-i="${i}"><b>${x.t}</b><span class="st2"><span class="stars">${starStr(store.stars["song:"+x.id]||0)}</span><span class="stars teal">${starStr(store.stars["rhy:"+x.id]||0)}</span></span></button>`;
   });
   panel.innerHTML = html + `</div>`;
   panel.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>startSong(+b.dataset.i));
   setTarget("5"); say("選一首歌開始吧！","");
 }
+const bpmOf = S => S.bpm || 96;
 function startSong(i){
-  song.i=i; song.bars=parseSong(SONGS[i].s); song.flat=song.bars.flat().filter(n=>!n.rest); song.pos=0; song.t0=0;
+  stopRhythm();
+  song.i=i; song.bars=parseSong(SONGS[i].s); song.flat=song.bars.flat().filter(n=>!n.rest); song.pos=0; song.t0=0; song.res=null;
+  panel.innerHTML = `<div class="row"><h2 style="margin:0">${SONGS[i].t}</h2>
+    <div class="row" style="margin-left:auto"><button id="sDemo" class="sec">示範</button><button id="sRe">重來</button><button id="sBack">地圖</button></div></div>
+    <div class="row" style="margin-top:6px">${seg("rm",[[0,"等我模式"],[1,"跟節奏"]],song.rh?1:0)}
+      ${song.rh?seg("sp",[[0.5,"0.5 倍速"],[0.75,"0.75 倍"],[1,"1 倍"]],song.speed)+`<button id="rStart" class="pri">開始</button>`:""}</div>
+    <div id="sheet" class="sheet"></div>`;
+  panel.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ song.rh = b.dataset.rm==="1"; startSong(i); });
+  panel.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ song.speed = +b.dataset.sp; startSong(i); });
+  $("sDemo").onclick = demoSong; $("sRe").onclick = ()=>startSong(i); $("sBack").onclick = renderSongList;
+  if(song.rh){
+    judge.onOK = null;
+    $("rStart").onclick = () => rhy.on ? startSong(i) : startRhythm();
+    drawSheet(); setTarget(song.flat[0].k);
+    say(`按「開始」，先聽 ${SONGS[i].beat||4} 下「嗒」，再跟著拍子吹`,"");
+    return;
+  }
   judge.onOK = () => {
     if(!song.t0) song.t0 = performance.now();
     song.pos++;
     if(song.pos >= song.flat.length){
       const sec = (performance.now()-song.t0)/1000, per = sec/Math.max(1,song.flat.length-1);
-      const st = per<2.2?3:per<4?2:1, key = "song:"+SONGS[i].id;
-      const before = store.stars[key]||0;
-      store.stars[key] = Math.max(before, st); save();
+      const st = per<2.2?3:per<4?2:1;
+      setStar("song:"+SONGS[i].id, st);
       celebrate(`整首完成！${"★".repeat(st)}`);
-      renderSongDone(sec, st, before===0 && i+1<SONGS.length);
+      renderSongDone(`用了 <b>${Math.round(sec)}</b> 秒`, st);
       return;
     }
     chimeSmall(); drawSheet(); setTarget(song.flat[song.pos].k);
     lastMsg=""; say("很好，下一個！","good");
   };
-  panel.innerHTML = `<div class="row"><h2 style="margin:0">${SONGS[i].t}</h2>
-    <div class="row" style="margin-left:auto"><button id="sDemo" class="sec">示範整首</button><button id="sRe">重來</button><button id="sBack">地圖</button></div></div>
-    <div id="sheet" class="sheet"></div>`;
-  $("sDemo").onclick = demoSong; $("sRe").onclick = ()=>startSong(i); $("sBack").onclick = renderSongList;
   drawSheet(); setTarget(song.flat[0].k); say("看左邊的指法，吹第一個音","");
 }
 function chimeSmall(){ if(ac){ tone(100,.06); } }
@@ -535,27 +705,189 @@ function drawSheet(){
   let idx = 0;
   $("sheet").innerHTML = song.bars.map(bar=>`<div class="bar">${bar.map(n=>{
     if(n.rest) return `<span class="n rest">0<small>休息</small></span>`;
-    const c = idx<song.pos?"done":idx===song.pos?"now":""; idx++;
+    let c = idx<song.pos ? "done" : idx===song.pos ? "now" : "";
+    if(song.res && song.res[idx]!==undefined) c = song.res[idx] ? "hit" : "miss";
+    idx++;
     return `<span class="n ${c}">${numHTML(n.k)}<small>${shortName(n.k)}</small></span>`;
   }).join("")}</div>`).join("");
   const now = $("sheet").querySelector(".now");
-  if(now) now.scrollIntoView({block:"nearest", behavior:"smooth"});
+  if(now){
+    const P = $("panel"), r = now.getBoundingClientRect(), pr = P.getBoundingClientRect();
+    if(r.top < pr.top + 50 || r.bottom > pr.bottom - 10) P.scrollTo({top: P.scrollTop + r.top - pr.top - 60, behavior:"smooth"});
+  }
 }
 function demoSong(){
-  if(!ac) return;
-  const spb = 60/100; let t = 0;
+  stopRhythm();
+  const spb = 60/(bpmOf(SONGS[song.i]) * (song.rh?song.speed:1)); let t = .1;
   for(const n of song.bars.flat()){ if(!n.rest) tone(NOTES[n.k].midi, n.beats*spb*0.9, t); t += n.beats*spb; }
   say("仔細聽……","");
 }
-function renderSongDone(sec, st, unlocked){
-  panel.innerHTML = `<h2>${SONGS[song.i].t}　完成！</h2>
-    <div class="big" style="color:#e3a72f">${"★".repeat(st)}${"☆".repeat(3-st)}</div>
-    <div class="stat" style="margin:12px 0"><span>用了 <b>${Math.round(sec)}</b> 秒</span><span>共 <b>${song.flat.length}</b> 個音</span></div>
-    ${unlocked?`<p class="big" style="font-size:22px">🔓 解鎖新歌：${SONGS[song.i+1].t}</p>`:""}
-    <div class="row">${song.i+1<SONGS.length?`<button id="dNext" class="pri">下一首</button>`:""}<button id="dAgain" class="sec">再吹一次拿更多星星</button><button id="dBack">回地圖</button></div>`;
-  if($("dNext")) $("dNext").onclick = ()=>startSong(song.i+1);
+function renderSongDone(statHTML, st){
+  const S = SONGS[song.i];
+  panel.innerHTML = `<h2>${S.t}　完成！<span class="muted">${song.rh?`跟節奏 ${song.speed} 倍速`:"等我模式"}</span></h2>
+    <div class="big" style="color:${song.rh?"#2a9fbf":"#e3a72f"}">${starStr(st)}</div>
+    <div class="stat" style="margin:10px 0"><span>${statHTML}</span><span>共 <b>${song.flat.length}</b> 個音</span></div>
+    <div class="row"><button id="dAgain" class="pri">再吹一次</button>${song.rh?"":`<button id="dRh" class="sec">試試跟節奏</button>`}${song.i+1<SONGS.length?`<button id="dNext">下一首</button>`:""}<button id="dBack">回地圖</button></div>`;
   $("dAgain").onclick = ()=>startSong(song.i); $("dBack").onclick = renderSongList;
+  if($("dNext")) $("dNext").onclick = ()=>startSong(song.i+1);
+  if($("dRh")) $("dRh").onclick = ()=>{ song.rh = true; startSong(song.i); };
   judge.onOK = null; target = null;
+}
+
+/* ----- 跟節奏模式 ----- */
+const rhy = {on:false};
+function startRhythm(){
+  ensureAC(); stopRhythm();
+  const S = SONGS[song.i], bpb = S.beat||4, spb = 60/(bpmOf(S)*song.speed);
+  const evs = []; let b = 0, idx = 0;
+  for(const n of song.bars.flat()){ if(!n.rest) evs.push({k:n.k, start:b*spb, end:(b+n.beats)*spb, i:idx++, hit:0}); b += n.beats; }
+  const lead = ac.currentTime + 0.3, t0 = lead + bpb*spb;
+  for(let j=0;j<bpb;j++) click(lead + j*spb, j===0);
+  for(let j=0;j<Math.ceil(b);j++) click(t0 + j*spb, j%bpb===0);
+  Object.assign(rhy, {on:true, t0, evs, spb, ci:-1, last:null, end:b*spb});
+  song.res = []; song.pos = 0;
+  judge.passive = true; judge.onOK = null;
+  setTarget(evs[0].k); drawSheet();
+  $("rStart").textContent = "停止"; $("rStart").className = "";
+  rhy.raf = requestAnimationFrame(rhyLoop);
+}
+function rhyLoop(){
+  if(!rhy.on) return;
+  rhy.raf = requestAnimationFrame(rhyLoop);
+  const t = ac.currentTime - rhy.t0;
+  if(t < 0){ say(`預備…… ${Math.ceil(-t/rhy.spb)}`, ""); return; }
+  const dt = rhy.last===null ? 0 : Math.min(.1, t-rhy.last); rhy.last = t;
+  let ci = rhy.evs.findIndex(e=>t < e.end); if(ci<0) ci = rhy.evs.length;
+  if(ci !== rhy.ci){
+    rhy.ci = ci; song.pos = ci;
+    if(ci < rhy.evs.length){ setTarget(rhy.evs[ci].k); const nx = rhy.evs[ci+1]; say(nx ? `下一個：${shortName(nx.k)}` : "最後一個音！", ""); }
+    drawSheet();
+  }
+  if(cur) for(const e of rhy.evs){
+    if(t >= e.start+LAT && t < e.end+LAT && cur.midi === NOTES[e.k].midi && Math.abs(cur.cents) <= store.tol+10) e.hit += dt;
+  }
+  let changed = false;
+  for(const e of rhy.evs){
+    if(e.res === undefined && t >= e.end+LAT){
+      e.res = e.hit >= Math.max(0.05, Math.min(0.35, (e.end-e.start)*0.4));
+      song.res[e.i] = e.res; changed = true;
+      if(!e.res && Math.abs((cur?cur.midi:0) - NOTES[e.k].midi) <= 7) addMiss(e.k);
+    }
+  }
+  if(changed) drawSheet();
+  if(t >= rhy.end + LAT + 0.3) finishRhythm();
+}
+function stopRhythm(){
+  if(!rhy.on) return;
+  rhy.on = false; cancelAnimationFrame(rhy.raf); stopClicks();
+  judge.passive = false;
+}
+function finishRhythm(){
+  stopRhythm();
+  const hits = rhy.evs.filter(e=>e.res), n = rhy.evs.length, acc = hits.length/n;
+  const st = acc>=.9?3:acc>=.7?2:acc>=.4?1:0;
+  if(st) setStar("rhy:"+SONGS[song.i].id, st);
+  const byNote = {}; hits.forEach(e=>byNote[e.k]=(byNote[e.k]||0)+1);
+  for(const k in byNote) store.count[k] = (store.count[k]||0) + byNote[k];
+  addPoints(hits.length);
+  if(st) celebrate(`跟節奏完成！${"★".repeat(st)}`); else say("再試一次，可以先用 0.5 倍速慢慢來", "warn");
+  renderSongDone(`準確率 <b>${Math.round(acc*100)}%</b>`, st);
+}
+
+/* ---------- 模式：基本功（長音、吐音） ---------- */
+const drill = {type:"long", k:"5", dur:4, speed:1, on:false};
+function renderBasic(msgHTML=""){
+  stopDrill(); judge.onOK = null;
+  const isLong = drill.type==="long";
+  panel.innerHTML = `<div class="row"><h2 style="margin:0">基本功</h2>${seg("dt",[["long","長音練習"],["tongue","吐音練習"]],drill.type)}</div>
+    <p class="muted" style="margin:6px 0">${isLong?"選一個音，一口氣吹好、吹穩，中間不能斷。音越穩，星星越多。":"跟著「嗒」的拍子，用舌頭「嘟、嘟、嘟」吹 8 下，每一下都要斷開。"}</p>
+    <div class="notes">${BASE.map(k=>`<button data-k="${k}" aria-pressed="${k===drill.k}"><b>${numHTML(k)}</b>${shortName(k)}</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px">
+      ${isLong ? seg("du",[[2,"2 秒"],[4,"4 秒"],[6,"6 秒"]],drill.dur) : seg("sp",[[0.5,"0.5 倍速"],[0.75,"0.75 倍"],[1,"1 倍"]],drill.speed)}
+      <span class="stars">${isLong?starStr(store.stars["long:"+drill.dur]||0):starStr(store.stars.tongue||0)}</span>
+      <button id="dStart" class="pri" style="margin-left:auto">開始</button>
+    </div>
+    <div id="dv" class="dv">${isLong?`<div class="lbar"><div id="dBar"></div></div><div class="big"><span id="dSec">0.0</span> / ${drill.dur} 秒</div>`:`<div class="dots">${"<i></i>".repeat(8)}</div>`}</div>
+    <div id="dRes">${msgHTML}</div>`;
+  panel.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{ drill.type=b.dataset.dt; renderBasic(); });
+  panel.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ drill.k=b.dataset.k; renderBasic(); });
+  panel.querySelectorAll("[data-du]").forEach(b=>b.onclick=()=>{ drill.dur=+b.dataset.du; renderBasic(); });
+  panel.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ drill.speed=+b.dataset.sp; renderBasic(); });
+  $("dStart").onclick = () => drill.on ? renderBasic() : (isLong ? startLong() : startTongue());
+  setTarget(drill.k);
+  if(!msgHTML) say(`選好音，按「開始」${isLong?"一口氣吹好吹穩":"跟著拍子嘟嘟嘟"}`, "");
+}
+function stopDrill(){
+  if(!drill.on) return;
+  drill.on = false; cancelAnimationFrame(drill.raf); stopClicks(); onOnset = null; judge.passive = false;
+}
+function startLong(){
+  Object.assign(drill, {on:true, held:0, lost:0, samples:[], last:performance.now()});
+  judge.passive = true;
+  $("dStart").textContent = "停止"; $("dStart").className = ""; $("dRes").innerHTML = "";
+  say(`吹 ${shortName(drill.k)}，一口氣吹 ${drill.dur} 秒，不要斷！`, "");
+  drill.raf = requestAnimationFrame(longLoop);
+}
+function longLoop(){
+  if(!drill.on) return;
+  drill.raf = requestAnimationFrame(longLoop);
+  const now = performance.now(), dt = Math.min(.1,(now-drill.last)/1000); drill.last = now;
+  const tm = NOTES[drill.k].midi;
+  if(cur && cur.midi===tm && Math.abs(cur.cents)<=store.tol){
+    drill.held += dt; drill.lost = 0; drill.samples.push(cur.cents);
+    if(cur.cents > 15) say("有點高了，氣放輕一點", "warn");
+    else if(cur.cents < -15) say("有點低了，氣穩穩送出去", "warn");
+    else say("很穩，繼續……", "good");
+  } else if(drill.held > 0){
+    drill.lost += dt;
+    if(drill.lost > 0.2){ say(`斷掉了！剛剛撐了 ${drill.held.toFixed(1)} 秒，深呼吸再來一次`, "warn"); drill.held = 0; drill.samples = []; }
+  }
+  $("dBar").style.width = Math.min(100, drill.held/drill.dur*100) + "%";
+  $("dSec").textContent = Math.min(drill.held, drill.dur).toFixed(1);
+  if(drill.held >= drill.dur) finishLong();
+}
+function finishLong(){
+  stopDrill();
+  const s = drill.samples, mean = s.reduce((a,b)=>a+b,0)/s.length;
+  const dev = s.reduce((a,c)=>a+Math.abs(c-mean),0)/s.length;
+  const st = dev<5?3:dev<10?2:1;
+  setStar("long:"+drill.dur, st); addOK(drill.k);
+  celebrate(`長音完成！${"★".repeat(st)}`);
+  renderBasic(`<p class="big" style="font-size:22px;color:#e3a72f">${starStr(st)}　${st===3?"音非常穩！":st===2?"有一點點搖晃，氣再平均一點":"音在搖晃，試著用一樣大的氣吹"}</p>`);
+}
+function startTongue(){
+  ensureAC();
+  const spb = 60/(100*drill.speed), lead = ac.currentTime + 0.3, t0 = lead + 4*spb;
+  for(let j=0;j<4;j++) click(lead + j*spb, j===0);
+  for(let j=0;j<8;j++) click(t0 + j*spb, j%4===0);
+  Object.assign(drill, {on:true, spb, t0, beats:[...Array(8)].map((_,j)=>({t:t0+j*spb, hit:false}))});
+  judge.passive = true;
+  $("dStart").textContent = "停止"; $("dStart").className = ""; $("dRes").innerHTML = "";
+  const w = Math.min(0.25, 0.45*spb), tm = NOTES[drill.k].midi;
+  onOnset = (t, midi) => {
+    if(!drill.on || Math.abs(midi-tm) > 1) return;
+    for(const b of drill.beats) if(!b.hit && Math.abs(t-LAT-b.t) <= w){ b.hit = true; break; }
+  };
+  drill.raf = requestAnimationFrame(tongueLoop);
+}
+function tongueLoop(){
+  if(!drill.on) return;
+  drill.raf = requestAnimationFrame(tongueLoop);
+  const t = ac.currentTime;
+  if(t < drill.t0) say(`預備…… ${Math.ceil((drill.t0-t)/drill.spb)}`, "");
+  else say("嘟、嘟、嘟……跟著拍子！", "");
+  const ci = Math.floor((t-drill.t0)/drill.spb);
+  $("dv").querySelectorAll(".dots i").forEach((d,j)=>{ d.className = drill.beats[j].hit ? "hit" : j===ci ? "now" : j<ci ? "miss" : ""; });
+  if(t > drill.t0 + 8*drill.spb + 0.4) finishTongue();
+}
+function finishTongue(){
+  stopDrill();
+  const hits = drill.beats.filter(b=>b.hit).length;
+  const st = hits>=7?3:hits>=5?2:hits>=2?1:0;
+  if(st) setStar("tongue", st);
+  if(hits) addOK(drill.k, hits);
+  if(st) celebrate(`吐音完成！${"★".repeat(st)}`); else say("每一下都要用舌頭「嘟」斷開喔，再試一次","warn");
+  renderBasic(`<p class="big" style="font-size:22px;color:#e3a72f">${starStr(st)}　8 下裡清楚吹到 ${hits} 下${hits<8?"，可以先用 0.5 倍速練習":""}</p>`);
 }
 
 /* ---------- 模式：闖關挑戰 ---------- */
@@ -563,10 +895,7 @@ const game = {lv:0, round:0, list:[], t:0, times:[], timer:null, hint:false, hin
 const ROUNDS = 10;
 function renderLevels(){
   stopGameTimers(); judge.onOK = null; target = null;
-  panel.innerHTML = `<h2>闖關挑戰</h2><div class="levels">${LEVELS.map((L,i)=>{
-    const st = store.stars["lv"+i]||0, lock = i>0 && !store.unlockAll && !(store.stars["lv"+(i-1)]);
-    return `<button data-i="${i}" ${lock?"disabled":""}><b>${lock?"🔒 ":""}${L.t}</b><span class="muted">${L.d}</span><span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span></button>`;
-  }).join("")}</div><p class="muted">每關 ${ROUNDS} 個音，指法會先藏起來，想不起來再看提示。越快吹對星星越多！</p>`;
+  panel.innerHTML = `<h2>闖關挑戰</h2><div class="levels">${LEVELS.map((L,i)=>`<button data-i="${i}"><b>${L.t}</b><span class="muted">${L.d}</span><span class="stars">${starStr(store.stars["lv"+i]||0)}</span></button>`).join("")}</div><p class="muted" style="margin:8px 0 0">每關 ${ROUNDS} 個音，指法先藏起來，越快吹對星星越多！</p>`;
   panel.querySelectorAll("button").forEach(b=>b.onclick=()=>startLevel(+b.dataset.i));
   setTarget(LEVELS[0].notes[0]); say("選一關開始挑戰！","");
 }
@@ -603,46 +932,250 @@ function finishLevel(){
   stopGameTimers();
   const avg = game.times.reduce((a,b)=>a+b,0)/game.times.length;
   const st = avg<2.5?3:avg<4.5?2:1;
-  store.stars["lv"+game.lv] = Math.max(store.stars["lv"+game.lv]||0, st); save();
+  setStar("lv"+game.lv, st);
   celebrate(`過關！${"★".repeat(st)}`);
   judge.onOK = null; target = null;
   panel.innerHTML = `<h2>${LEVELS[game.lv].t}　過關！</h2>
-    <div class="big" style="color:#e3a72f">${"★".repeat(st)}${"☆".repeat(3-st)}</div>
+    <div class="big" style="color:#e3a72f">${starStr(st)}</div>
     <div class="stat" style="margin:12px 0"><span>總分 <b>${scoreOf(game.times)}</b></span><span>平均 <b>${avg.toFixed(1)}</b> 秒一個音</span></div>
     <div class="row"><button id="lA" class="pri">再挑戰一次</button>${game.lv<LEVELS.length-1?`<button id="lN" class="sec">下一關</button>`:""}<button id="lB">關卡列表</button></div>`;
   $("lA").onclick=()=>startLevel(game.lv); $("lB").onclick=renderLevels;
   if($("lN")) $("lN").onclick=()=>startLevel(game.lv+1);
 }
 
+/* ---------- 模式：指法小測驗（不用吹，也不用麥克風） ---------- */
+const QN = 10;
+const quiz = {on:false, list:[], i:0, score:0, state:null, tries:0};
+function renderQuiz(){
+  quiz.on = false; judge.onOK = null; target = null;
+  panel.innerHTML = `<h2>指法小測驗 <span class="stars">${starStr(store.stars.quiz||0)}</span></h2>
+    <p>不用吹直笛，晚上也能練！共 ${QN} 題，有兩種題目：</p>
+    <div class="qtype"><b>按按看</b><span>看音名，在左邊的直笛上點出正確的孔。拇指孔點兩下是「半開」。</span></div>
+    <div class="qtype"><b>猜猜看</b><span>看左邊的指法，選出這是哪一個音。</span></div>
+    <p class="muted">第一次就答對才算分。完成一次測驗，今天的練習目標加 10 點。</p>
+    <button id="qGo" class="pri">開始測驗</button>`;
+  $("qGo").onclick = startQuiz;
+  setTarget("5"); say("按「開始測驗」，不用吹也能練指法","");
+}
+function startQuiz(){
+  ensureAC();
+  quiz.list = []; quiz.i = 0; quiz.score = 0; quiz.on = true;
+  for(let r=0;r<QN;r++){ let k; do{ k = ORDER[Math.floor(Math.random()*ORDER.length)]; }while(k===(quiz.list[r-1]||{}).k); quiz.list.push({k, type: Math.random()<.55?"A":"B"}); }
+  nextQuiz();
+}
+function qHead(){ return `<div class="row"><h2 style="margin:0">指法小測驗</h2><span class="stat" style="margin-left:auto"><span>第 <b>${quiz.i+1}</b> / ${QN} 題</span><span>答對 <b>${quiz.score}</b></span></span></div>`; }
+function nextQuiz(){
+  const q = quiz.list[quiz.i]; quiz.tries = 0;
+  target = null; $("cover").style.display = "none"; $("tip").style.visibility = "visible";
+  if(q.type==="A"){
+    quiz.state = [0,0,0,0,0,0,0,0];
+    $("tName").textContent = NOTES[q.k].name; $("tNum").innerHTML = numHTML(q.k);
+    $("tip").textContent = "點直笛上的孔：白色＝放開，黑色＝按住。拇指孔點兩下是半開。";
+    drawFig(quiz.state, {edit:true});
+    panel.innerHTML = qHead() + `<p class="qq">「${NOTES[q.k].name}」要怎麼按？<br><span class="muted">在左邊的直笛上點出來</span></p>
+      <div class="row"><button id="qCheck" class="pri">對答案</button><button id="qClear">全部放開</button></div>`;
+    $("qCheck").onclick = checkA;
+    $("qClear").onclick = () => { quiz.state = [0,0,0,0,0,0,0,0]; drawFig(quiz.state,{edit:true}); };
+    say("點左邊的孔，按好了就對答案","");
+  } else {
+    const opts = [q.k];
+    while(opts.length<4){ const k = ORDER[Math.floor(Math.random()*ORDER.length)]; if(!opts.includes(k)) opts.push(k); }
+    opts.sort(()=>Math.random()-.5);
+    $("tName").textContent = "？"; $("tNum").textContent = "?";
+    $("tip").textContent = "看看哪些孔按住、哪些放開。";
+    drawFig(NOTES[q.k].f);
+    panel.innerHTML = qHead() + `<p class="qq">左邊的指法是哪一個音？</p>
+      <div class="opts">${opts.map(k=>`<button data-o="${k}"><b>${numHTML(k)}</b>${NOTES[k].name}</button>`).join("")}</div>`;
+    panel.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>answerB(b));
+    say("選一個答案","");
+  }
+}
+$("fig").addEventListener("click", e => {
+  if(mode!=="quiz" || !quiz.on) return;
+  const q = quiz.list[quiz.i]; if(!q || q.type!=="A") return;
+  const h = e.target.closest("[data-h]"); if(!h) return;
+  const i = +h.dataset.h;
+  quiz.state[i] = i===0 ? (quiz.state[0]+1)%3 : 1-quiz.state[i];
+  drawFig(quiz.state, {edit:true});
+});
+function quizRight(){
+  if(quiz.tries===0) quiz.score++;
+  celebrate(quiz.tries===0 ? "答對了！" : "對了！這次記住囉");
+  setTimeout(()=>{ if(!quiz.on) return; quiz.i++; quiz.i>=QN ? finishQuiz() : nextQuiz(); }, 1100);
+}
+function checkA(){
+  const q = quiz.list[quiz.i], f = NOTES[q.k].f;
+  const wrong = []; for(let i=0;i<8;i++) if(quiz.state[i]!==f[i]) wrong.push(i);
+  if(!wrong.length){ $("qCheck").disabled = true; quizRight(); return; }
+  quiz.tries++;
+  if(quiz.tries>=2){
+    drawFig(f); $("qCheck").disabled = true;
+    say("看一下正確的指法，記起來喔！", "warn");
+    setTimeout(()=>{ if(!quiz.on) return; quiz.i++; quiz.i>=QN ? finishQuiz() : nextQuiz(); }, 2200);
+    return;
+  }
+  drawFig(quiz.state, {edit:true, wrong});
+  say(`有 ${wrong.length} 個孔不對，看紅色圈圈再試一次`, "warn");
+}
+function answerB(b){
+  const q = quiz.list[quiz.i];
+  if(b.dataset.o===q.k){ b.classList.add("right"); panel.querySelectorAll("[data-o]").forEach(x=>x.disabled=true); quizRight(); }
+  else { quiz.tries++; b.disabled = true; b.classList.add("wrongb"); say("再想想看～", "warn"); }
+}
+function finishQuiz(){
+  quiz.on = false;
+  const st = quiz.score>=9?3:quiz.score>=7?2:quiz.score>=4?1:0;
+  if(st) setStar("quiz", st);
+  addPoints(10);
+  celebrate(`測驗完成！答對 ${quiz.score} 題`);
+  panel.innerHTML = `<h2>指法小測驗　完成！</h2><div class="big" style="color:#e3a72f">${starStr(st)}</div>
+    <div class="stat" style="margin:10px 0"><span>${QN} 題答對 <b>${quiz.score}</b> 題</span></div>
+    <div class="row"><button id="qA" class="pri">再測一次</button><button id="qB">回說明</button></div>`;
+  $("qA").onclick = startQuiz; $("qB").onclick = renderQuiz;
+  setTarget("5");
+}
+
+/* ---------- 模式：我的紀錄 ---------- */
+function renderStats(){
+  judge.onOK = null;
+  if(secAcc > 0){ dayRec().sec += secAcc; secAcc = 0; save(); }
+  const r = dayRec(), s = streak(), t = totalStars(), weak = weakNotes();
+  const days = []; const d = new Date(); d.setDate(d.getDate()-13);
+  for(let j=0;j<14;j++){ const k = today(d), x = store.days[k]||{ok:0,sec:0}; days.push({lab:`${d.getMonth()+1}/${d.getDate()}`, min:x.sec/60, done:x.ok>=GOAL}); d.setDate(d.getDate()+1); }
+  const maxMin = Math.max(5, ...days.map(x=>x.min));
+  panel.innerHTML = `<h2>我的練習紀錄</h2>
+    <div class="kpis">
+      <div><b>${s}</b><span>連續練習天數</span></div>
+      <div><b>${Math.max(store.best||0, s)}</b><span>最長連續紀錄</span></div>
+      <div><b>${Math.min(GOAL,r.ok)}/${GOAL}</b><span>今天的目標</span></div>
+      <div><b>${Math.round(r.sec/60)}</b><span>今天吹了幾分鐘</span></div>
+      <div><b>★ ${t}</b><span>${rankOf(t)}</span></div>
+    </div>
+    <h3 class="grp">最近 14 天（每天吹奏的分鐘數，綠色＝完成目標）</h3>
+    <div class="days">${days.map(x=>`<div><i style="height:${Math.max(3, x.min/maxMin*100)}%" class="${x.done?"ok":""}"></i><span>${x.lab}</span></div>`).join("")}</div>
+    <h3 class="grp">每個音的表現（綠色＝吹對、橘色＝吹錯）${weak.length?`　最需要加強：${weak.map(w=>`<button class="chip" data-k="${w.k}">${shortName(w.k)}</button>`).join("")}`:""}</h3>
+    <div class="nst">${ORDER.map(k=>{ const ok=store.count[k]||0, ms=store.miss[k]||0, tot=Math.max(1,ok+ms);
+      return `<div><b>${shortName(k)}</b><span class="nb"><i class="g" style="width:${ok/tot*100}%"></i><i class="o" style="width:${ms/tot*100}%"></i></span><small>${ok}／${ms}</small></div>`; }).join("")}</div>`;
+  panel.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ practice.k=b.dataset.k; setMode("practice"); });
+  setTarget(weak.length ? weak[0].k : "5");
+  say(s ? `已經連續練習 ${s} 天，繼續加油！` : `今天吹對 ${GOAL} 個音，就開始累積連續天數！`, "");
+}
+
 /* ---------- 切換模式 ---------- */
+const NEED_MIC = {practice:1, song:1, basic:1, game:1};
 function setMode(m){
-  mode = m; stopGameTimers();
+  stopGameTimers(); stopRhythm(); stopDrill(); quiz.on = false; judge.passive = false;
+  mode = m;
   document.querySelectorAll("nav button[data-mode]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.mode===m));
   $("cover").style.display="none"; $("tip").style.visibility="visible";
-  if(m==="practice") renderPractice();
-  if(m==="song") renderSongList();
-  if(m==="game") renderLevels();
+  $("panel").scrollTop = 0;
+  if(NEED_MIC[m] && !micOK) $("start").style.display = "flex";
+  ({practice:renderPractice, song:renderSongList, basic:renderBasic, game:renderLevels, quiz:renderQuiz, stats:renderStats})[m]();
 }
 document.querySelectorAll("nav button[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 
 /* ---------- 設定 ---------- */
 function syncSettings(){
-  $("sSens").value = store.sens; $("sTol").value = store.tol; $("sHold").value = store.hold; $("sSwap").checked = store.swap; $("sUnlock").checked = store.unlockAll; $("vReset").textContent = ""; resetArmed = false;
+  $("sSens").value = store.sens; $("sTol").value = store.tol; $("sHold").value = store.hold; $("sSwap").checked = store.swap; $("vReset").textContent = ""; resetArmed = false;
   $("vTol").textContent = store.tol<=25?"嚴格":store.tol<=40?"普通":"寬鬆";
   $("vHold").textContent = (store.hold/1000).toFixed(2)+" 秒";
 }
 $("sSens").oninput = e => { store.sens=+e.target.value; save(); };
 $("sTol").oninput = e => { store.tol=+e.target.value; save(); syncSettings(); };
 $("sHold").oninput = e => { store.hold=+e.target.value; save(); syncSettings(); };
-$("sSwap").onchange = e => { store.swap=e.target.checked; save(); };
-$("sUnlock").onchange = e => { store.unlockAll=e.target.checked; save(); setMode(mode); };
+$("sSwap").onchange = e => { store.swap=e.target.checked; store.camCal=true; save(); };
 let resetArmed = false;
 $("sReset").onclick = () => {
   if(!resetArmed){ resetArmed = true; $("vReset").textContent = "確定要清除嗎？再按一次"; return; }
-  resetArmed = false; store.stars = {}; store.count = {}; save(); $("vReset").textContent = "已清除"; setMode(mode);
+  resetArmed = false; Object.assign(store, {stars:{}, count:{}, miss:{}, days:{}, best:0, camCal:false}); save(); $("vReset").textContent = "已清除"; setMode(mode);
 };
 $("btnSet").onclick = () => { syncSettings(); $("settings").style.display="flex"; };
 $("btnClose").onclick = () => $("settings").style.display="none";
+
+/* ---------- 使用教學 ---------- */
+const GUIDE = [
+  {t:"歡迎來到直笛小樂手！", items:[
+    "把平板<b>立起來</b>放在桌上，坐在前面大約一個手臂遠。",
+    "按「<b>開始練習</b>」，跳出問題時選<b>允許</b>使用麥克風，平板才聽得到你吹的音。",
+    "在<b>安靜</b>的地方練習，判斷會最準。",
+    "上面一排是功能：單音、歌曲、基本功、闖關、測驗、紀錄。"]},
+  {t:"看懂指法圖", items:[
+    "<b>黑色</b>＝手指按住，<b>白色</b>＝放開，<b>半黑半白</b>＝半開。",
+    "左邊那個孔是<b>拇指孔</b>，在直笛的背面。",
+    "<b>左手在上、右手在下</b>，旁邊有寫每根手指的名字。",
+    "按「<b>聽聽看</b>」可以聽這個音正確的聲音。"]},
+  {t:"單音練習", mode:"practice", items:[
+    "先選一個音，照左邊的指法按好再吹。",
+    "下面的<b>指針在中間</b>就是音準剛好；偏右太高（氣輕一點），偏左太低。",
+    "綠色的條條跑滿，就算吹對了！",
+    "同一個音要再吹一次時，用舌頭輕輕「<b>嘟</b>」一下把音斷開。",
+    "畫面會告訴你<b>最需要加強</b>的音，點一下就能直接練。"]},
+  {t:"吹歌曲", mode:"song", items:[
+    "<b>等我模式</b>：一個音吹對了才會往下，不用趕。可以拿<span class='gold'>金星</span>。",
+    "<b>跟節奏</b>：先聽 4 下「嗒」，再跟著拍子吹，可以拿<span class='teal'>藍星</span>。",
+    "跟節奏可以選 <b>0.5 倍速</b>，先慢慢吹，熟了再加快。",
+    "吹完會看到綠色（有跟上）和橘色（要再練）的音。",
+    "按「<b>示範</b>」可以先聽整首歌。"]},
+  {t:"基本功", mode:"basic", items:[
+    "<b>長音練習</b>：一口氣把音吹好、吹穩，中間不能斷。音越穩星星越多。",
+    "<b>吐音練習</b>：跟著「嗒」的拍子，用舌頭「嘟、嘟、嘟」吹 8 下。",
+    "每吹對一下，圓點就會變綠色。太快的話，先選 0.5 倍速。"]},
+  {t:"闖關挑戰", mode:"game", items:[
+    "每關 10 個音，<b>指法會先藏起來</b>，要自己想。",
+    "想不起來可以按「<b>看提示</b>」，6 秒後也會自動出現。",
+    "越快吹對，星星越多！"]},
+  {t:"指法小測驗", mode:"quiz", items:[
+    "<b>不用吹直笛</b>，晚上不方便吹也能練！",
+    "<b>按按看</b>：在左邊的直笛上點出要按的孔，拇指孔點兩下是半開。",
+    "<b>猜猜看</b>：看左邊的指法，選出這是哪一個音。"]},
+  {t:"每天練習、累積天數", mode:"stats", items:[
+    "每天<b>吹對 20 個音</b>（或做完一次指法小測驗＝10 點），就完成今天的目標。",
+    "天天完成，上面的「<b>連續 ○ 天</b>」就會一直增加，中斷就要從頭算喔！",
+    "「<b>紀錄</b>」可以看最近 14 天練了多久，和每個音吹對、吹錯幾次。",
+    "星星越多，稱號越厲害：小新手 → 小樂手 → 高手 → 達人 → 大師 → 傳說。"]},
+  {t:"姿勢小幫手（鏡頭）", items:[
+    "按右下角的「<b>開啟鏡頭</b>」，看你是不是<b>左手在上、右手在下</b>。",
+    "第一次會請你<b>只舉起左手</b>校正一下，圓點填滿就完成了。",
+    "畫面上<b>藍色是左手</b>、<b>橘色是右手</b>。如果顏色相反，按「左右校正」再做一次。",
+    "鏡頭的畫面只在平板上分析，<b>不會上傳</b>。"]},
+  {t:"給家長和老師", items:[
+    "<b>加到主畫面</b>：iPad 用 Safari 按「分享 → 加入主畫面」；Android 用 Chrome 選單的「安裝應用程式」。開過一次後，沒網路也能用。",
+    "家裡比較吵、一直誤判時，到「<b>設定</b>」把麥克風靈敏度往左調。",
+    "覺得太難或太簡單，可以在「設定」調整<b>音準寬容度</b>和<b>要吹穩多久</b>。",
+    "星星和練習紀錄都存在<b>這台平板</b>上，換平板或清除瀏覽器資料就會不見。"]}
+];
+let gi = 0;
+function openGuide(i=0){ gi = i; renderGuide(); $("guide").style.display = "flex"; }
+function closeGuide(){ $("guide").style.display = "none"; if(!store.seenGuide){ store.seenGuide = true; save(); } }
+function renderGuide(){
+  const g = GUIDE[gi];
+  $("gNo").textContent = `${gi+1} / ${GUIDE.length}`;
+  $("gBody").innerHTML = `<h2>${g.t}</h2><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  $("gDots").innerHTML = GUIDE.map((_,j)=>`<button data-g="${j}" aria-label="第 ${j+1} 頁" aria-current="${j===gi}"></button>`).join("");
+  $("gDots").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ gi=+b.dataset.g; renderGuide(); });
+  $("gPrev").disabled = gi===0;
+  $("gNext").textContent = gi===GUIDE.length-1 ? "開始使用" : "下一步";
+  $("gTry").style.display = g.mode ? "" : "none";
+}
+$("gPrev").onclick = () => { if(gi>0){ gi--; renderGuide(); } };
+$("gNext").onclick = () => { if(gi<GUIDE.length-1){ gi++; renderGuide(); } else closeGuide(); };
+$("gTry").onclick = () => { const m = GUIDE[gi].mode; closeGuide(); setMode(m); };
+$("gClose").onclick = closeGuide;
+$("btnGuide").onclick = () => openGuide(0);
+$("btnGuide2").onclick = () => openGuide(0);
+document.addEventListener("keydown", e => {
+  if($("guide").style.display!=="flex") return;
+  if(e.key==="ArrowRight") $("gNext").click();
+  else if(e.key==="ArrowLeft") $("gPrev").click();
+  else if(e.key==="Escape") closeGuide();
+});
+// 左右滑動換頁
+let gx = null;
+$("guide").addEventListener("touchstart", e => { gx = e.touches[0].clientX; }, {passive:true});
+$("guide").addEventListener("touchend", e => {
+  if(gx===null) return; const dx = e.changedTouches[0].clientX - gx; gx = null;
+  if(dx < -50) $("gNext").click(); else if(dx > 50 && gi>0) $("gPrev").click();
+});
 
 /* ---------- 開始 ---------- */
 $("btnStart").onclick = async () => {
@@ -653,10 +1186,12 @@ $("btnStart").onclick = async () => {
     await startAudio();
     $("start").style.display = "none";
     say("看左邊的指法，對著平板吹吹看！","");
+    if(!store.seenGuide) openGuide(0);
   }catch(e){
     $("startErr").textContent = "沒有拿到麥克風權限。iPad：到「設定 → Safari → 麥克風」改成允許。Android：點網址列左邊的圖示，把麥克風改成允許。改好後重新整理頁面。";
   }
 };
+$("btnQuizOnly").onclick = () => { ensureAC(); $("start").style.display = "none"; setMode("quiz"); if(!store.seenGuide) openGuide(6); };
 
 /* ---------- 鏡頭：左手在上、右手在下 ---------- */
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
@@ -664,11 +1199,11 @@ const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/h
 let lmk=null, camOn=false, camStream=null, verdicts=[], CONN=[];
 async function startCam(){
   const btn = $("btnCam");
-  btn.disabled = true; $("vmsg").textContent = "鏡頭啟動中…";
+  btn.disabled = true; $("posture").textContent = "鏡頭啟動中…";
   try{
     camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
     const v = $("video"); v.srcObject = camStream; await v.play();
-    $("vmsg").textContent = "";
+    $("cam").classList.add("on"); $("camHint").style.display = "none";
     if(!lmk){
       $("posture").textContent = "第一次使用，正在下載手部辨識模型…";
       const mod = await import(MP + "/vision_bundle.mjs");
@@ -679,10 +1214,11 @@ async function startCam(){
       CONN = mod.HandLandmarker.HAND_CONNECTIONS || [];
     }
     camOn = true; btn.textContent = "關閉鏡頭"; btn.disabled = false;
+    if(!store.camCal) startCal();
     camLoop();
   }catch(e){
     btn.disabled = false;
-    $("vmsg").textContent = "鏡頭開不起來";
+    $("cam").classList.remove("on");
     $("posture").textContent = "沒有拿到鏡頭權限，或模型下載失敗。請檢查網路，並把相機權限改成允許（iPad 在「設定 → Safari → 相機」，Android 點網址列左邊的圖示）。";
   }
 }
@@ -691,12 +1227,42 @@ function stopCam(){
   if(camStream) camStream.getTracks().forEach(t=>t.stop());
   camStream = null;
   const cv=$("cv"); cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
-  $("vmsg").textContent = "鏡頭沒有開";
+  $("cam").classList.remove("on"); $("camHint").style.display = "";
   $("btnCam").textContent = "開啟鏡頭";
-  $("posture").innerHTML = "打開鏡頭，看看是不是<b>左手在上、右手在下</b>。";
+  $("posture").textContent = "打開鏡頭，看看是不是左手在上、右手在下。";
   $("posture").style.color = "";
 }
 $("btnCam").onclick = () => camOn ? stopCam() : startCam();
+
+/* ----- 左右手校正：有些平板的前鏡頭畫面是鏡像的，左右手會被判斷相反。
+   請小朋友只舉起左手，記住這台平板把左手認成哪一邊，之後就不會錯。 ----- */
+const cal = {on:false, labels:[], t0:0};
+function startCal(){
+  Object.assign(cal, {on:true, labels:[], t0:performance.now()});
+  verdicts = [];
+  const P = $("posture"); P.style.color = "#5a62d8";
+  P.textContent = "先校正一下：放下直笛，只舉起「左手」，手掌對著平板";
+}
+$("btnCal").onclick = startCal;
+function calStep(res){
+  const P = $("posture"), hs = res.landmarks || [];
+  if(performance.now() - cal.t0 > 20000){
+    cal.on = false; P.style.color = "#d0632e";
+    P.textContent = "校正沒有完成，可以再按「左右校正」試一次"; return;
+  }
+  if(hs.length >= 2){ P.textContent = "只要舉「左手」就好，右手先放下喔"; return; }
+  if(hs.length === 0){ P.textContent = "舉起「左手」，手掌對著平板，讓鏡頭看到"; return; }
+  const c = res.handedness[0] && res.handedness[0][0] ? res.handedness[0][0].categoryName : "";
+  if(c) cal.labels.push(c);
+  P.textContent = `校正中，左手不要動…… ${"●".repeat(Math.min(8,cal.labels.length))}${"○".repeat(Math.max(0,8-cal.labels.length))}`;
+  if(cal.labels.length >= 8){
+    const nL = cal.labels.filter(x=>x==="Left").length;
+    store.swap = nL > cal.labels.length/2;   // 左手被認成 Left → 這台鏡頭的左右要反過來
+    store.camCal = true; save(); syncSettings();
+    cal.on = false; verdicts = [];
+    P.style.color = "#1fa865"; P.textContent = "校正完成！現在拿起直笛，左手在上、右手在下";
+  }
+}
 
 let lastDetect = 0;
 function camLoop(){
@@ -709,7 +1275,7 @@ function camLoop(){
   if(v.readyState < 2) return;
   const res = lmk.detectForVideo(v, now);
   drawHands(res);
-  judgePosture(res);
+  if(cal.on) calStep(res); else judgePosture(res);
 }
 function sideOf(res, i){
   const cat = res.handedness[i] && res.handedness[i][0] ? res.handedness[i][0].categoryName : "";
@@ -755,6 +1321,11 @@ function judgePosture(res){
     flip:["換一下！左手要在上面喔","#d0632e"]
   }[top];
   if(P.textContent!==T[0]){ P.textContent=T[0]; P.style.color=T[1]; }
+}
+
+/* ---------- 離線使用（PWA） ---------- */
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("recorder-sw.js", {scope:"./recorder-buddy"}).catch(()=>{});
 }
 
 /* ---------- 初始化 ---------- */
