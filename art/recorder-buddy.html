@@ -172,6 +172,7 @@ button.go{margin-left:auto;min-height:44px;padding:6px 22px;font-size:17px}
 .stf .miss{fill:#e0894a;stroke:#e0894a}.stf .nh.open.miss{fill:#fff}
 .stf .now{fill:var(--acc);stroke:var(--acc)}.stf .nh.open.now{fill:#fff;stroke-width:2.4}
 .stf .lab.now{font-weight:700;fill:var(--acc)}
+.stf .brv{font:900 14px "Noto Sans TC",sans-serif;fill:#2a9fbf;text-anchor:middle}
 .stf .num{font:700 14px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle}
 .stf .halo{fill:rgba(127,136,230,.18);stroke:none}
 .sfoot{font-size:12px;text-align:right;margin-top:2px}
@@ -180,6 +181,7 @@ button.go{margin-left:auto;min-height:44px;padding:6px 22px;font-size:17px}
 .n.u2 .d{border-bottom:5px double currentColor}
 .n .dot{font-style:normal;margin-left:1px}
 .n.dash{min-width:22px;color:#9aa3c2}
+.n.brk{min-width:20px;color:#2a9fbf;font-size:16px}.n.brk small{color:#2a9fbf}
 .n.dash.done,.n.dash.hit{color:#c9cde0}.n.dash.miss{color:#e9b9a3}
 .n.dash.dashnow{color:var(--acc);background:rgba(127,136,230,.18)}
 .stars.pur{color:#8a6fe0}
@@ -252,7 +254,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </style>
 <header>
   <h1 class="logo">直笛小樂手</h1>
-  <span class="sub">英式（巴洛克式）指法 · v2.10.3</span>
+  <span class="sub">英式（巴洛克式）指法 · v2.11.0</span>
   <p id="total" class="tot"></p>
   <nav>
     <button data-mode="practice" aria-pressed="true">單音</button>
@@ -306,7 +308,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </section>
 </main>
 <footer class="ticker">
-  <small class="copy">直笛小樂手 v2.10.3　·　英式（巴洛克式）指法　·　© 2026 筱晴老師　版權所有</small>
+  <small class="copy">直笛小樂手 v2.11.0　·　英式（巴洛克式）指法　·　© 2026 筱晴老師　版權所有</small>
 </footer>
 
 <style>
@@ -405,26 +407,26 @@ const SONGS = [
   {id:"slt1",g:"三年級", t:"ㄙㄛㄌㄚㄒㄧ 1", s:"5 5 5 0 | 6 6 6 0 | 7 7 6 6 | 5 5 5 0"},
   {id:"slt2",g:"三年級", t:"ㄙㄛㄌㄚㄒㄧ 2", s:"7 6 5 0 | 5 6 7 0 | 6 6 7 6 | 5 6 5 0"},
   {id:"slt3",g:"三年級", t:"ㄙㄛㄌㄚㄒㄧ 3", s:"5 5 7 0 | 6 6 7 0 | 5 5 7 5 | 6 6 5 0"},
-  {id:"mary",g:"三年級", t:"瑪莉有隻小綿羊", s:"7 6 5 6 | 7 7 7- | 6 6 6- | 7 7 7- | 7 6 5 6 | 7 7 7- | 6 6 7 6 | 5- 0 0"},
-  {id:"cradle",g:"三年級", t:"搖籃曲", bpm:84, s:"7- 6 6 | 5- 0 0 | 7 7 6 6 | 5- 0 0 | 5 5 6 6 | 7 7 6- | 5 5 6 6 | 7 7 6- | 7- 6 6 | 5- 0 0"},
-  {id:"hcb", g:"三年級", t:"熱十字包", s:"7 6 5- | 7 6 5- | 5_ 5_ 5_ 5_ 6_ 6_ 6_ 6_ | 7 6 5-"},
-  {id:"bugu",g:"四年級", t:"布穀", beat:3, bpm:108, s:"5 3 0 | 5 3 0 | 2 1 2 | 1-- | 2 2 3 | 4- 2 | 3 3 4 | 5- 3 | 5 3 0 | 5 3 0 | 4 3 2 | 1--"},
-  {id:"ode", g:"四年級", t:"歡樂頌", s:"3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3. 2_ 2- | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1_ 1-"},
-  {id:"bee", g:"四年級", t:"小蜜蜂", s:"5 3 3- | 4 2 2- | 1 2 3 4 | 5 5 5- | 5 3 3- | 4 2 2- | 1 3 5 5 | 3--- | 2 2 2 2 | 2 3 4- | 3 3 3 3 | 3 4 5- | 5 3 3- | 4 2 2- | 1 3 5 5 | 1---"},
-  {id:"star",g:"四年級", t:"小星星", s:"1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1- | 5 5 4 4 | 3 3 2- | 5 5 4 4 | 3 3 2- | 1 1 5 5 | 6 6 5- | 4 4 3 3 | 2 2 1-"},
-  {id:"london",g:"四年級", t:"倫敦鐵橋", s:"5. 6_ 5 4 | 3 4 5- | 2 3 4- | 3 4 5- | 5. 6_ 5 4 | 3 4 5- | 2- 5- | 3 1--"},
-  {id:"jbells",g:"四年級", t:"Jingle Bells", bpm:108, s:"7 7 7- | 7 7 7- | 7 2' 5. 6_ | 7--- | 1' 1' 1'. 1'_ | 1' 7 7 7_ 7_ | 7 6 6 7 | 6- 2'- | 7 7 7- | 7 7 7- | 7 2' 5. 6_ | 7--- | 1' 1' 1' 1' | 1' 7 7 7_ 7_ | 2' 2' 1' 6 | 5---"},
-  {id:"scale",g:"四年級", t:"音階上下樓梯", s:"1 2 3 4 | 5 6 7 1' | 2'--- | 2' 1' 7 6 | 5 4 3 2 | 1---"},
-  {id:"mac",g:"四年級", t:"王老先生有塊地", bpm:112, s:"5 5 5 2 | 3 3 2- | 7 7 6 6 | 5- 0 2 | 5 5 5 2 | 3 3 2- | 7 7 6 6 | 5- 0 2_ 2_ | 5 5 5 2_ 2_ | 5 5 5- | 5_ 5_ 5 5_ 5_ 5 | 5_ 5_ 5_ 5_ 5 5 | 5 5 5 2 | 3 3 2- | 7 7 6 6 | 5---"},
-  {id:"saints",g:"四年級", t:"聖者進行曲", bpm:116, s:"0 1 3 4 | 5--- | 0 1 3 4 | 5--- | 0 1 3 4 | 5- 3- | 1- 3- | 2--- | 0 3 3 2 | 1-- 1 | 3- 5- | 5 4-- | 0 0 3 4 | 5- 3- | 1- 2- | 1---"},
-  {id:"row",g:"四年級", t:"划船歌", beat:3, ts:"6/8", bpm:132, s:"1. 1. | 1 2_ 3. | 3 2_ 3 4_ | 5-- | 1'_ 1'_ 1'_ 5_ 5_ 5_ | 3_ 3_ 3_ 1_ 1_ 1_ | 5 4_ 3 2_ | 1--"},
-  {id:"home",g:"四年級", t:"念故鄉", bpm:60, s:"3 5 5- | 3 2 1- | 2 3 5 3 | 2--- | 3 5 5- | 3 2 1- | 2 3 2 1 | 1---"},
-  {id:"surprise",g:"五、六年級", t:"驚愕交響曲", bpm:100, s:"5 5 7 7 | 2' 2' 7- | 1' 1' 6 6 | #4 #4 2- | 5 5 7 7 | 2' 2' 7- | 1' 1' 6 6 | #4 #4 2-"},
-  {id:"lune",g:"五、六年級", t:"月光下", bpm:92, s:"5 5 5 6 | 7- 6- | 5 7 6 6 | 5--- | 5 5 5 6 | 7- 6- | 5 7 6 6 | 5--- | 6 6 6 6 | 3- 3- | 6 5 #4 3 | 2--- | 5 5 5 6 | 7- 6- | 5 7 6 6 | 5---"},
-  {id:"yankee",g:"五、六年級", t:"洋基歌", bpm:112, s:"5 5 6 7 | 5 7 6 2 | 5 5 6 7 | 5- #4- | 5 5 6 7 | 1' 7 6 5 | #4 2 3 #4 | 5- 5-"},
-  {id:"bday",g:"五、六年級", t:"生日快樂", beat:3, bpm:100, s:"2_. 2= | 3 2 5 | #4- 2_. 2= | 3 2 6 | 5- 2_. 2= | 2' 7 5 | #4 3 1'_. 1'= | 7 5 6 | 5--"},
-  {id:"flag",g:"五年級", t:"國旗歌", bpm:84, s:"3 1_. 3= 5 5 | 1' 7_. 6= 6 5 | 6 5 5 3_. 1= | 4_. 4= 3 2- | 3 1_. 2= 3 5 | 1' 7_. 6= 6 5 | 6 5 5 4_ 3_ | 2_. 3= 2 1- | 2. 3_ 4 4 | 6 6_. 6= 5_. 4= 3 | 3. 5_ 1' 1' | 2'_. 1'= 7_ 6_ 5- | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 2 3_. 4= 3 0 | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 3 4_. 2= 1-"},
-  {id:"anthem",g:"五年級", t:"國歌", bpm:76, s:"1 | 1-- 3 | 3-- 5 | 5-- 3 | 2-- 3 | 1'-- 6_ 5_ | 6-- 3 | 6-- 5_ #4_ | 5-- 5 | 3 6 5 1' | 7 2' 1' 6 | 6 1' 6 5 | 3 2 1 5 | 5-- 6_ 5_ | 5-- 1' | 1'-- 6_ 5_ | 5-- 5 | 3'-- 2'_. 3'= | 2'-- 5 | 2'-- 2'_. 3'= | 1'---"}
+  {id:"mary",g:"三年級", t:"瑪莉有隻小綿羊", s:"7 6 5 6 | 7 7 7- v | 6 6 6- | 7 7 7- v | 7 6 5 6 | 7 7 7- v | 6 6 7 6 | 5- 0 0"},
+  {id:"cradle",g:"三年級", t:"搖籃曲", bpm:96, s:"7- 6 6 | 5- 0 0 | 7 7 6 6 | 5- 0 0 | 5 5 6 6 | 7 7 6- v | 5 5 6 6 | 7 7 6- v | 7- 6 6 | 5- 0 0"},
+  {id:"hcb", g:"三年級", t:"熱十字包", s:"7 6 5- v | 7 6 5- v | 5_ 5_ 5_ 5_ 6_ 6_ 6_ 6_ | 7 6 5-"},
+  {id:"bugu",g:"四年級", t:"布穀", beat:3, bpm:108, s:"5 3 0 | 5 3 0 | 2 1 2 | 1-- v | 2 2 3 | 4- 2 v | 3 3 4 | 5- 3 v | 5 3 0 | 5 3 0 | 4 3 2 | 1--"},
+  {id:"ode", g:"四年級", t:"歡樂頌", s:"3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3. 2_ 2- v | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1_ 1-"},
+  {id:"bee", g:"四年級", t:"小蜜蜂", s:"5 3 3- | 4 2 2- v | 1 2 3 4 | 5 5 5- v | 5 3 3- | 4 2 2- v | 1 3 5 5 | 3--- v | 2 2 2 2 | 2 3 4- v | 3 3 3 3 | 3 4 5- v | 5 3 3- | 4 2 2- v | 1 3 5 5 | 1---"},
+  {id:"star",g:"四年級", t:"小星星", s:"1 1 5 5 | 6 6 5- v | 4 4 3 3 | 2 2 1- v | 5 5 4 4 | 3 3 2- v | 5 5 4 4 | 3 3 2- v | 1 1 5 5 | 6 6 5- v | 4 4 3 3 | 2 2 1-"},
+  {id:"london",g:"四年級", t:"倫敦鐵橋", s:"5. 6_ 5 4 | 3 4 5- v | 2 3 4- | 3 4 5- v | 5. 6_ 5 4 | 3 4 5- v | 2- 5- | 3 1--"},
+  {id:"jbells",g:"四年級", t:"Jingle Bells", bpm:108, s:"7 7 7- | 7 7 7- | 7 2' 5. 6_ | 7--- v | 1' 1' 1'. 1'_ | 1' 7 7 7_ 7_ | 7 6 6 7 | 6- 2'- v | 7 7 7- | 7 7 7- | 7 2' 5. 6_ | 7--- v | 1' 1' 1' 1' | 1' 7 7 7_ 7_ | 2' 2' 1' 6 | 5---"},
+  {id:"scale",g:"四年級", t:"音階上下樓梯", s:"1 2 3 4 | 5 6 7 1' | 2'--- v | 2' 1' 7 6 | 5 4 3 2 | 1---"},
+  {id:"mac",g:"四年級", t:"王老先生有塊地", bpm:112, s:"5 5 5 2 | 3 3 2- v | 7 7 6 6 | 5- 0 2 | 5 5 5 2 | 3 3 2- v | 7 7 6 6 | 5- 0 2_ 2_ | 5 5 5 2_ 2_ | 5 5 5- v | 5_ 5_ 5 5_ 5_ 5 | 5_ 5_ 5_ 5_ 5 5 | 5 5 5 2 | 3 3 2- v | 7 7 6 6 | 5---"},
+  {id:"saints",g:"四年級", t:"聖者進行曲", bpm:116, s:"0 1 3 4 | 5--- | 0 1 3 4 | 5--- v | 0 1 3 4 | 5- 3- | 1- 3- | 2--- v | 0 3 3 2 | 1-- 1 | 3- 5- | 5 4-- v | 0 0 3 4 | 5- 3- | 1- 2- | 1---"},
+  {id:"row",g:"四年級", t:"划船歌", beat:3, ts:"6/8", bpm:132, s:"1. 1. | 1 2_ 3. | 3 2_ 3 4_ | 5-- v | 1'_ 1'_ 1'_ 5_ 5_ 5_ | 3_ 3_ 3_ 1_ 1_ 1_ | 5 4_ 3 2_ | 1--"},
+  {id:"home",g:"四年級", t:"念故鄉", bpm:76, s:"3 5 5- | 3 2 1- v | 2 3 5 3 | 2--- v | 3 5 5- | 3 2 1- v | 2 3 2 1 | 1---"},
+  {id:"surprise",g:"五、六年級", t:"驚愕交響曲", bpm:100, s:"5 5 7 7 | 2' 2' 7- | 1' 1' 6 6 | #4 #4 2- v | 5 5 7 7 | 2' 2' 7- | 1' 1' 6 6 | #4 #4 2-"},
+  {id:"lune",g:"五、六年級", t:"月光下", bpm:100, s:"5 5 5 6 | 7- 6- | 5 7 6 6 | 5--- v | 5 5 5 6 | 7- 6- | 5 7 6 6 | 5--- v | 6 6 6 6 | 3- 3- | 6 5 #4 3 | 2--- v | 5 5 5 6 | 7- 6- | 5 7 6 6 | 5---"},
+  {id:"yankee",g:"五、六年級", t:"洋基歌", bpm:112, s:"5 5 6 7 | 5 7 6 2 | 5 5 6 7 | 5- #4- v | 5 5 6 7 | 1' 7 6 5 | #4 2 3 #4 | 5- 5-"},
+  {id:"bday",g:"五、六年級", t:"生日快樂", beat:3, bpm:100, s:"2_. 2= | 3 2 5 | #4- v 2_. 2= | 3 2 6 | 5- v 2_. 2= | 2' 7 5 | #4 3 v 1'_. 1'= | 7 5 6 | 5--"},
+  {id:"flag",g:"五年級", t:"國旗歌", bpm:96, s:"3 1_. 3= 5 5 | 1' 7_. 6= 6 5 v | 6 5 5 3_. 1= | 4_. 4= 3 2- v | 3 1_. 2= 3 5 | 1' 7_. 6= 6 5 v | 6 5 5 4_ 3_ | 2_. 3= 2 1- v | 2. 3_ 4 4 | 6 6_. 6= 5_. 4= 3 v | 3. 5_ 1' 1' | 2'_. 1'= 7_ 6_ 5- v | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 v | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 2 3_. 4= 3 0 | 3'. 3'_ 2'_. 1'= 7 | 2'. 1'_ 7_. 6= 5 v | 1' 1'_ 5_ 6_ 5_ 4_ 3_ | 3 4_. 2= 1-"},
+  {id:"anthem",g:"五年級", t:"國歌", bpm:84, s:"1 | 1-- 3 | 3-- v 5 | 5-- 3 | 2-- v 3 | 1'-- 6_ 5_ | 6-- v 3 | 6-- 5_ #4_ | 5-- v 5 | 3 6 5 1' | 7 2' 1' 6 | 6 1' 6 5 | 3 2 1 v 5 | 5-- 6_ 5_ | 5-- v 1' | 1'-- 6_ 5_ | 5-- v 5 | 3'-- 2'_. 3'= | 2'-- v 5 | 2'-- 2'_. 3'= | 1'---"}
 ];
 
 /* 歌曲依年級分組（六年級會再複習國歌、國旗歌，星星跟五年級共用） */
@@ -434,7 +436,16 @@ const GROUPS = [
   {g:"五、六年級", d:"升 Fa 和典禮歌曲", ids:["lune","yankee","surprise","bday","flag","anthem"]}
 ];
 function parseSong(s){
-  return s.split("|").map(bar=>bar.trim().split(/\s+/).map(tok=>{
+  return s.split("|").map(bar=>{
+    const out = [];
+    for(const tok of bar.trim().split(/\s+/)){
+      if(tok==="v"){ if(out.length) out[out.length-1].breath = true; continue; }
+      out.push(parseTok(tok));
+    }
+    return out;
+  });
+}
+function parseTok(tok){
     const m = tok.match(/^(0|#?[1-7]'?)(.*)$/);
     const r = m[2];
     let beats;
@@ -444,7 +455,6 @@ function parseSong(s){
     else if(r.startsWith(".")) beats = 1.5;
     else beats = 1 + (r.match(/-/g)||[]).length;
     return {k:m[1], beats, rest:m[1]==="0"};
-  }));
 }
 
 const LEVELS = [
@@ -461,7 +471,7 @@ const KEY = "recorder-buddy-v1";
 let store = {sens:5, tol:50, hold:300, swap:false, tune:0, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
-if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.10.3：預設改成最寬鬆
+if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.11.0：預設改成最寬鬆
 if(typeof store.tune !== "number") store.tune = 0;
 if(!store.badges || typeof store.badges!=="object") store.badges = {};
 if(typeof store.bgm !== "boolean") store.bgm = true;
@@ -867,7 +877,8 @@ function renderSongList(){
   panel.querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{ store.gTab = +b.dataset.gt; save(); renderSongList(); });
   setTarget("5"); say("選一首歌開始吧！","");
 }
-const bpmOf = S => S.bpm || 96;
+const bpmOf = S => S.bpm || 104;
+const spbOf = (S, speed=1) => 60 / Math.max(60, bpmOf(S) * speed);   // 0.5 倍速也不會慢到一拍超過 1 秒
 function gradeRL(i){
   const G = GROUPS.find(g=>g.ids.includes(SONGS[i].id));
   const d = !G ? 1 : G.g==="三年級" ? 1 : G.g==="四年級" ? 2 : 3;   // 五、六年級預設只看數字
@@ -920,7 +931,8 @@ function startSong(i){
     }
     read.next = song.flat.slice(song.pos+1, song.pos+4).map(n=>n.k);
     chimeSmall(); drawSheet(); setSongTarget();
-    lastMsg=""; say(song.flat[song.pos].beats>=2 ? "下一個是長音，要吹久一點喔！" : "很好，下一個！","good");
+    const prev = song.flat[song.pos-1];
+    lastMsg=""; say(prev && prev.breath ? "換氣一下，再吹下一個音！" : song.flat[song.pos].beats>=2 ? "下一個是長音，要吹久一點喔！" : "很好，下一個！","good");
   };
   read.next = song.flat.slice(1,4).map(n=>n.k);
   drawSheet(); setSongTarget(); say(store.sheet==="memo" ? "背譜挑戰！用記的吹出第一個音" : song.rl>1 ? "看譜，吹第一個音" : "看左邊的指法，吹第一個音","");
@@ -929,7 +941,7 @@ function startSong(i){
 function setSongTarget(){
   const n = song.flat[song.pos];
   setTarget(n.k);
-  holdFor = store.hold + Math.max(0, n.beats-1) * 450;
+  holdFor = store.hold + (n.breath ? 0 : Math.min(900, Math.max(0, n.beats-1) * 300));
 }
 /* 給星星：有指法→金星／藍星；看譜→紫色看譜星（第二段最多 2 顆、第三段最多 3 顆，用了提示少 1 顆） */
 function awardSong(kind, perf){
@@ -961,7 +973,7 @@ function drawSheet(){
     if(song.res && song.res[idx]!==undefined) c = song.res[idx] ? "hit" : "miss";
     idx++;
     const cd = c==="now" ? "dashnow" : c;
-    return `<span class="n ${c}${u}"><span class="d">${numHTML(n.k)}${dot}</span><small>${shortName(n.k)}</small></span>` + `<span class="n dash ${cd}">–<small>&nbsp;</small></span>`.repeat(dash);
+    return `<span class="n ${c}${u}"><span class="d">${numHTML(n.k)}${dot}</span><small>${shortName(n.k)}</small></span>` + `<span class="n dash ${cd}">–<small>&nbsp;</small></span>`.repeat(dash) + (n.breath ? `<span class="n brk" title="換氣">V<small>換氣</small></span>` : "");
   }).join("")}</div>`).join("");
   const now = $("sheet").querySelector(".now");
   if(now){
@@ -1056,6 +1068,7 @@ function drawStaff(){
           ly += 14;
         }
         if(nameOn) svg += `<text class="lab ${c}" x="${cx}" y="${ly}">${shortName(n.k)}</text>`;
+        if(n.breath) svg += `<text class="brv" x="${x + w - 2}" y="${top - 6}">V</text>`;
         x += w;
       });
       x += 5*L.k;
@@ -1081,8 +1094,8 @@ function stopDemo(){
 function demoSong(){
   if(demo.on){ stopDemo(); say("示範停止了",""); return; }
   stopRhythm(); stopClicks(); stopVoices(); ensureAC();
-  const spb = 60/(bpmOf(SONGS[song.i]) * (song.rh?song.speed:1)); let t = .1;
-  for(const n of song.bars.flat()){ if(!n.rest) tone(NOTES[n.k].midi, n.beats*spb*0.9, t); t += n.beats*spb; }
+  const spb = spbOf(SONGS[song.i], song.rh ? song.speed : 1); let t = .1;
+  for(const n of song.bars.flat()){ if(!n.rest) tone(NOTES[n.k].midi, n.beats*spb*(n.breath ? .7 : .9), t); t += n.beats*spb; }
   if(store.bgm) scheduleBGM(ac.currentTime + .1, spb, song.bars, SONGS[song.i].beat||4);
   demo.on = true;
   const b = $("sDemo"); if(b){ b.textContent = "■ 停止"; b.className = ""; }
@@ -1151,9 +1164,9 @@ function scheduleBGM(t0, spb, bars, bpb){
 const rhy = {on:false};
 function startRhythm(){
   ensureAC(); stopRhythm(); stopDemo(); stopVoices();
-  const S = SONGS[song.i], bpb = S.beat||4, spb = 60/(bpmOf(S)*song.speed);
+  const S = SONGS[song.i], bpb = S.beat||4, spb = spbOf(S, song.speed);
   const evs = []; let b = 0, idx = 0;
-  for(const n of song.bars.flat()){ if(!n.rest) evs.push({k:n.k, start:b*spb, end:(b+n.beats)*spb, i:idx++, hit:0}); b += n.beats; }
+  for(const n of song.bars.flat()){ if(!n.rest) evs.push({k:n.k, start:b*spb, end:(b+n.beats)*spb, i:idx++, hit:0, breath:!!n.breath}); b += n.beats; }
   const lead = ac.currentTime + 0.3, t0 = lead + bpb*spb;
   for(let j=0;j<bpb;j++) click(lead + j*spb, j===0);
   for(let j=0;j<Math.ceil(b);j++) click(t0 + j*spb, j%bpb===0);
@@ -1175,7 +1188,7 @@ function rhyLoop(){
   let ci = rhy.evs.findIndex(e=>t < e.end); if(ci<0) ci = rhy.evs.length;
   if(ci !== rhy.ci){
     rhy.ci = ci; song.pos = ci;
-    if(ci < rhy.evs.length){ read.next = rhy.evs.slice(ci+1, ci+4).map(e=>e.k); setTarget(rhy.evs[ci].k); const nx = rhy.evs[ci+1]; say(nx ? (isMemo() ? "繼續吹！" : `下一個：${shortName(nx.k)}`) : "最後一個音！", ""); }
+    if(ci < rhy.evs.length){ read.next = rhy.evs.slice(ci+1, ci+4).map(e=>e.k); setTarget(rhy.evs[ci].k); const nx = rhy.evs[ci+1]; say(rhy.evs[ci].breath ? "吹完這個音，記得換氣（V）" : nx ? (isMemo() ? "繼續吹！" : `下一個：${shortName(nx.k)}`) : "最後一個音！", ""); }
     drawSheet();
   }
   if(cur) for(const e of rhy.evs){
@@ -1184,7 +1197,8 @@ function rhyLoop(){
   let changed = false;
   for(const e of rhy.evs){
     if(e.res === undefined && t >= e.end+LAT){
-      e.res = e.hit >= Math.max(0.05, Math.min(0.35, (e.end-e.start)*0.4));
+      const dur = e.end - e.start;
+      e.res = e.hit >= (e.breath ? Math.max(0.05, Math.min(0.2, dur*0.25)) : Math.max(0.05, Math.min(0.3, dur*0.3)));
       song.res[e.i] = e.res; changed = true;
       if(!e.res && Math.abs((cur?cur.midi:0) - NOTES[e.k].midi) <= 7) addMiss(e.k);
     }
@@ -1538,7 +1552,7 @@ const TOURS = {
   songIn: [
     {sel:"[data-rm]", up:true, text:"<b>等我模式</b>會等你吹對才往下。"},
     {sel:"[data-rm='1']", text:"<b>跟節奏</b>會有伴奏和「嗒」的拍子，太快就選 <b>0.5 倍速</b>。"},
-    {sel:"#sheet", text:"數字後面的「<b>–</b>」是長音，要吹久一點；底下有線的是短音。"},
+    {sel:"#sheet", text:"「<b>–</b>」是長音，底下有線的是短音，藍色的「<b>V</b>」是換氣的地方。"},
     {sel:"[data-sf]", text:"譜可以選<b>數字譜、五線譜、兩個一起看</b>，熟了就挑戰<b>背譜</b>！"},
     {sel:"[data-rl]", text:"想練<b>看數字譜</b>，就選「數字＋唱名」或「只看數字」，指法會收起來！"},
     {sel:"[data-rl='3']", text:"只看數字、不用提示拿滿分，可以得到 🏅<b>看譜達人</b>徽章！"},
