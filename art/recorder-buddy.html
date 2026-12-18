@@ -113,6 +113,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,37fr) minma
 #tName{font:700 40px/1.05 "Noto Sans TC",sans-serif;color:var(--lav);white-space:nowrap}
 #tNum{font:700 34px/1.1 "Noto Sans TC",sans-serif;color:var(--acc);background:#fff;border-radius:16px;padding:0 12px;box-shadow:0 3px 10px var(--line)}
 .target button{margin-left:auto}
+#toast{position:fixed;left:50%;top:76px;z-index:30;transform:translate(-50%,-20px);opacity:0;pointer-events:none;padding:10px 20px;border-radius:999px;background:#fff;border:3px solid #7fd8bd;box-shadow:0 10px 26px rgba(30,36,70,.25);font-weight:900;font-size:18px;color:var(--ok);white-space:nowrap;transition:opacity .25s,transform .25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .fbadge{position:absolute;top:0;left:0;z-index:1;padding:3px 10px;border-radius:999px;background:#fff;border:2px solid #c9cdfa;font-size:12px;font-weight:700;color:var(--acc)}
 #figWrap{position:relative;flex:1;min-height:0;display:flex;justify-content:center}
 #fig{display:block;width:100%;height:100%}
@@ -250,7 +252,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </style>
 <header>
   <h1 class="logo">直笛小樂手</h1>
-  <span class="sub">英式（巴洛克式）指法 · v2.10.2</span>
+  <span class="sub">英式（巴洛克式）指法 · v2.10.3</span>
   <p id="total" class="tot"></p>
   <nav>
     <button data-mode="practice" aria-pressed="true">單音</button>
@@ -304,7 +306,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </section>
 </main>
 <footer class="ticker">
-  <small class="copy">直笛小樂手 v2.10.2　·　英式（巴洛克式）指法　·　© 2026 筱晴老師　版權所有</small>
+  <small class="copy">直笛小樂手 v2.10.3　·　英式（巴洛克式）指法　·　© 2026 筱晴老師　版權所有</small>
 </footer>
 
 <style>
@@ -459,13 +461,20 @@ const KEY = "recorder-buddy-v1";
 let store = {sens:5, tol:50, hold:300, swap:false, tune:0, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
-if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.10.2：預設改成最寬鬆
+if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.10.3：預設改成最寬鬆
 if(typeof store.tune !== "number") store.tune = 0;
 if(!store.badges || typeof store.badges!=="object") store.badges = {};
 if(typeof store.bgm !== "boolean") store.bgm = true;
 if(!["num","staff","both","memo"].includes(store.sheet)) store.sheet = store.staff ? "staff" : "num";   // 數字譜／五線譜／五線＋數字／背譜
 const isStaff = () => store.sheet==="staff" || store.sheet==="both";
 const isMemo = () => mode==="song" && store.sheet==="memo";
+// 不會蓋掉下方提示文字的小通知
+function toast(t){
+  let el = document.getElementById("toast");
+  if(!el){ el = document.createElement("div"); el.id = "toast"; el.setAttribute("role","status"); document.body.appendChild(el); }
+  el.textContent = t; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove("show"), 3200);
+}
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} renderTotal(); };
 
 /* ---------- 每日目標與連續天數 ---------- */
@@ -484,7 +493,7 @@ function addPoints(n){
   r.ok += n;
   if(before < GOAL && r.ok >= GOAL){
     const s = streak(); store.best = Math.max(store.best||0, s);
-    setTimeout(()=>celebrate(`今天的練習目標完成！已經連續 ${s} 天`), 1200);
+    setTimeout(()=>{ toast(`🎉 今天的練習目標完成！已經連續 ${s} 天`); chime(); }, 1200);
   }
   save();
 }
