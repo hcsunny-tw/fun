@@ -113,6 +113,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,37fr) minma
 #tName{font:700 40px/1.05 "Noto Sans TC",sans-serif;color:var(--lav);white-space:nowrap}
 #tNum{font:700 34px/1.1 "Noto Sans TC",sans-serif;color:var(--acc);background:#fff;border-radius:16px;padding:0 12px;box-shadow:0 3px 10px var(--line)}
 .target button{margin-left:auto}
+.fbadge{position:absolute;top:0;left:0;z-index:1;padding:3px 10px;border-radius:999px;background:#fff;border:2px solid #c9cdfa;font-size:12px;font-weight:700;color:var(--acc)}
 #figWrap{position:relative;flex:1;min-height:0;display:flex;justify-content:center}
 #fig{display:block;width:100%;height:100%}
 #cover{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#fff;border-radius:18px;font-weight:700;text-align:center}
@@ -249,7 +250,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </style>
 <header>
   <h1 class="logo">直笛小樂手</h1>
-  <span class="sub">英式指法 · v2.10.0</span>
+  <span class="sub">英式（巴洛克式）指法 · v2.10.2</span>
   <p id="total" class="tot"></p>
   <nav>
     <button data-mode="practice" aria-pressed="true">單音</button>
@@ -271,7 +272,8 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
     <button id="btnDemo" class="sec">聽聽看</button>
   </div>
   <div id="figWrap">
-    <svg id="fig" viewBox="0 0 300 470" role="img" aria-label="直笛指法圖"></svg>
+    <span class="fbadge">英式（巴洛克式）指法</span>
+    <svg id="fig" viewBox="0 0 300 470" role="img" aria-label="直笛指法圖，英式（巴洛克式）指法"></svg>
     <div id="cover"><div>想一想，這個音怎麼按？</div><button id="btnHint" class="pri">看提示</button></div>
   </div>
   <div id="readWrap" aria-live="polite"><div id="rMemo">🎵 背譜挑戰<br><span>不看譜，用記的吹出來！</span></div><div id="rBig"></div><div id="rName"></div><div id="rNext"></div><button id="rHint">想不起來？看指法提示</button></div>
@@ -302,7 +304,7 @@ footer.ticker{flex:none;display:flex;align-items:center;justify-content:center;b
 </section>
 </main>
 <footer class="ticker">
-  <small class="copy">直笛小樂手 v2.10.0　·　© 2026 筱晴老師　版權所有</small>
+  <small class="copy">直笛小樂手 v2.10.2　·　英式（巴洛克式）指法　·　© 2026 筱晴老師　版權所有</small>
 </footer>
 
 <style>
@@ -318,7 +320,7 @@ input[type=range]{width:100%;height:32px}
 <div id="start" class="ov">
   <div class="card" style="text-align:center">
     <h2 class="logo" style="font-size:48px">直笛小樂手</h2>
-    <p>拿出直笛，準備好了嗎？</p>
+    <p>拿出直笛，準備好了嗎？<br><span class="muted">本網站使用<b>英式（巴洛克式）指法</b></span></p>
     <button id="btnStart" class="pri" style="font-size:24px;padding:14px 36px">開始練習</button>
     <p class="row" style="margin:12px 0 0;justify-content:center"><button id="btnQuizOnly">不吹直笛，先玩指法測驗</button></p>
     <p id="startErr" class="muted" style="color:var(--acc)"></p>
@@ -357,6 +359,7 @@ input[type=range]{width:100%;height:32px}
     <input id="sTol" type="range" min="20" max="50" step="5">
     <label class="set" for="sHold">要吹穩多久才算對：<span id="vHold"></span></label>
     <input id="sHold" type="range" min="150" max="800" step="50">
+    <p class="muted" style="margin:0 0 6px">指法：<b>英式（巴洛克式）</b>。德式指法的 Fa、升 Fa 按法不同，用德式直笛的同學請以老師教的為準。</p>
     <label class="set">看譜最低等級（老師用，避免偷看指法）</label>
     <div id="sRL"></div>
     <label class="set">我的直笛校正：<span id="vTune" class="muted"></span></label>
@@ -383,8 +386,8 @@ const NOTES = {
   "7": {name:"Si", midi:83, f:[1,1,0,0,0,0,0,0], tip:"拇指和左手食指按住就好。"},
   "1'":{name:"高音 Do",midi:84, f:[1,0,1,0,0,0,0,0], tip:"拇指和左手中指按住，食指放開。"},
   "2'":{name:"高音 Re",midi:86, f:[0,0,1,0,0,0,0,0], tip:"拇指放開！只按左手中指。"},
-  "#4":{name:"升 Fa", midi:78, f:[1,1,1,1,1,0,1,0], tip:"右手食指按、中指放開、無名指按、小指放開。"},
-  "3'":{name:"高音 Mi",midi:88, f:[2,1,1,0,1,1,0,0], tip:"拇指半開（指甲輕輕頂開一條縫），按住左手食指、中指和右手食指、中指。"}
+  "#4":{name:"升 Fa", midi:78, f:[1,1,1,1,0,1,1,0], tip:"左手全部按住；右手食指放開，中指、無名指按住，小指放開。"},
+  "3'":{name:"高音 Mi",midi:88, f:[2,1,1,1,1,1,0,0], tip:"拇指半開（指甲輕輕頂開一條縫），左手三指和右手食指、中指按住。"}
 };
 const BASE = ["1","2","3","4","5","6","7","1'","2'"];
 const ORDER = ["1","2","3","4","#4","5","6","7","1'","2'"];   // 高音 Mi 只在國歌、國旗歌出現，不放進練習
@@ -456,7 +459,7 @@ const KEY = "recorder-buddy-v1";
 let store = {sens:5, tol:50, hold:300, swap:false, tune:0, count:{}, stars:{}, miss:{}, days:{}, best:0};
 try{ Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 for(const k of ["count","stars","miss","days"]) if(!store[k] || typeof store[k]!=="object") store[k] = {};
-if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.10.0：預設改成最寬鬆
+if(!store.v23){ store.tol = 50; store.v23 = true; }   // v2.10.2：預設改成最寬鬆
 if(typeof store.tune !== "number") store.tune = 0;
 if(!store.badges || typeof store.badges!=="object") store.badges = {};
 if(typeof store.bgm !== "boolean") store.bgm = true;
