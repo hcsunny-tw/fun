@@ -1,4 +1,8 @@
 [
+  {"title": "字母航海圖", "image": "https://hcsunny-tw.github.io/fun/img/letter-voyage.png", "link": "https://hcsunny-tw.github.io/fun/en/letter-voyage.html", "category": "英語遊戲", "description": "擲兩顆字母骰子，寫出有這兩個字母的英文單字，讓船平安開過海怪的地盤！", "tags": ["英文", "單字", "拼字"], "date": "2026-12-22", "grade": [3, 4, 5, 6], "featured": false},
+
+  {"title": "字母怪英文挑戰", "image": "https://hcsunny-tw.github.io/fun/img/letter-monster.png", "link": "https://hcsunny-tw.github.io/fun/en/letter-monster.html", "category": "英語遊戲", "description": "擲兩顆字母骰子，想一個有這兩個字母的英文單字餵飽字母怪！", "tags": ["英文", "單字", "拼字"], "date": "2026-12-22", "grade": [3, 4, 5, 6], "featured": false},
+
   {"title": "時光車站站長", "image": "https://hcsunny-tw.github.io/fun/img/time-station.png", "link": "https://hcsunny-tw.github.io/fun/math/time-station.html", "category": "數學遊戲", "description": "火車誤點 25 分鐘，幾點會到？撥時鐘、排班次，練習時間加減！", "tags": ["時間", "時鐘", "加減"], "date": "2026-12-17", "grade": [2, 3, 4], "featured": false},
   
   {"title": "逗號吐司店", "image": "https://hcsunny-tw.github.io/fun/img/comma-toast.png", "link": "https://hcsunny-tw.github.io/fun/zh/comma-toast.html", "category": "國語遊戲", "description": "知道逗號該點在哪裡嗎？", "tags": ["國語", "標點符號", "句子"], "date": "2026-12-17", "grade": [2, 3, 4, 5, 6], "featured": false},
