@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>錯字偵探社</title>
+<meta name="claude:search" content="國小中年級的中文錯字遊戲。在圖書館公告、小吃店菜單、直式聯絡簿裡點出寫錯的字，再選出正確的字破案。共 30 件案子，分初級、中級、高級，可依種類篩選，每次玩錯字位置都會換。淺灰底配彩色直條、點點虛線與黑色膠囊按鈕的雜誌風畫面，線稿小偵探。找碴、改錯字練習。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@700;800&display=swap">
+<style>
+/* 雜誌風：淺灰底、彩色直條、點點虛線、黑色膠囊按鈕 */
+:root{color-scheme:light;--bg:#e8e6e1;--card:#fbfaf7;--ink:#151515;--mute:#55534e;--c1:#ec5f8b;--c2:#2a9d62;--c3:#f4c21b;--c4:#ef8a2b;--c5:#2f7ed0;--c6:#e0443a;--hl:#ffd84d;
+--stripe:var(--c1) 0 14%,var(--c2) 14% 30%,var(--c3) 30% 44%,var(--c4) 44% 60%,var(--c5) 60% 76%,var(--c6) 76% 88%,var(--c2) 88% 100%;--num:'Outfit','Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;touch-action:manipulation}
+body::before,body::after{content:'';position:fixed;top:0;bottom:0;width:10px;z-index:30;background:linear-gradient(180deg,var(--stripe));background-size:100% 180vh;animation:flow 24s linear infinite}
+body::before{left:0}body::after{right:0;animation-direction:reverse}
+@keyframes flow{to{background-position:0 180vh}}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[role=button]:focus-visible,a:focus-visible{outline:4px solid var(--c5);outline-offset:3px}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{line-height:1.15}
+[hidden]{display:none!important}svg{display:block}
+.wrap{max-width:1240px;margin:auto;padding:16px clamp(22px,3vw,40px) 28px;display:flex;flex-direction:column;gap:18px}
+.dots{border:0;border-top:2px dotted #8b8882;margin:0}
+.pill{display:inline-flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:0 10px 0 26px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.pill.l{padding:0 24px 0 10px}.pill svg{width:28px;height:28px;flex:none}
+.pill:active{transform:scale(.97)}
+.link{background:none;border:0;min-height:44px;padding:0 6px;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700;white-space:nowrap}
+.tag::before{content:'(';font-weight:400;font-size:1.3em;margin-right:2px}.tag::after{content:')';font-weight:400;font-size:1.3em;margin-left:2px}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--k,var(--ink));border:1.5px solid var(--ink)}
+.seg{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.seg span{display:inline-flex;border:2px solid var(--ink);border-radius:999px;padding:2px;background:var(--card)}
+.seg button{border:0;border-radius:999px;min-height:38px;min-width:44px;padding:0 12px;background:none;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.stars{display:flex;gap:2px}.stars svg{width:22px;height:22px;fill:var(--card)}.stars svg.on{fill:var(--c3)}
+.still *,.still *::before,.still *::after,.still body::before,.still body::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z" stroke="#151515" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="go" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 14h10M15 9.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ba" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M19 14H9M13 9.5L8.5 14l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-notice" viewBox="0 0 44 44"><g fill="none" stroke="#151515" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="8" width="32" height="28" rx="3" fill="#fff"/><path d="M12 18h20M12 24h20M12 30h12"/></g><circle cx="11" cy="12" r="2.6" fill="#f4c21b" stroke="#151515" stroke-width="1.8"/><circle cx="33" cy="12" r="2.6" fill="#f4c21b" stroke="#151515" stroke-width="1.8"/></symbol>
+<symbol id="i-menu" viewBox="0 0 44 44"><g fill="none" stroke="#151515" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 22h32c0 9-6 15-14 15h-4C12 37 6 31 6 22z" fill="#fff"/><path d="M15 16c-3-3 3-5 0-9M22 16c-3-3 3-5 0-9M29 16c-3-3 3-5 0-9"/></g></symbol>
+<symbol id="i-book" viewBox="0 0 44 44"><g fill="none" stroke="#151515" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="5" width="26" height="34" rx="3" fill="#fff"/><path d="M28 11v22M22 11v22M16 11v16" stroke="#e0443a"/></g></symbol>
+</defs></svg>
+
+<div class="wrap" id="home">
+<style>
+.bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.bar nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.bar nav button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;min-height:44px;padding:0 10px;font-weight:700}
+.bar nav svg{width:20px;height:20px}
+.tagline{text-align:center;font-weight:700;font-size:18px}
+.mast{display:grid;grid-template-columns:120px minmax(0,1fr) 190px;align-items:center;border-bottom:2px dotted #8b8882;padding-bottom:20px}
+.date{text-align:center;border-right:1.5px solid #b9b6af;padding-right:18px;line-height:1}
+.date u{font-weight:900;font-size:22px;text-underline-offset:5px}
+.date b{display:block;font:800 64px/1.1 var(--num);margin:4px 0}
+.date small{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+.logo{text-align:center;font-weight:900;font-size:clamp(46px,8.4vw,108px);letter-spacing:.08em;line-height:1;padding:0 18px}
+.me{border-left:1.5px solid #b9b6af;padding-left:18px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.me p{font-size:14px;font-weight:700;border-bottom:1.5px solid var(--ink);padding-bottom:3px;text-align:center}
+.me div{background:#dcd8d0;border-radius:20px;padding:10px 14px 0}
+.prog-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.prog-row b{font:800 40px/1 var(--num)}.prog-row span{font-size:16px;font-weight:700}
+.meter{flex:1 1 240px;height:16px;border-radius:999px;background:var(--card);border:2px solid var(--ink);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--stripe));background-size:420px 100%;border-right:2px solid var(--ink);transition:width .6s}
+.shead{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.shead h2{font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:2px solid transparent;background:none;border-radius:999px;min-height:44px;padding:0 10px}
+.chips button[aria-pressed=true]{background:var(--card);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.case{display:grid;grid-template-columns:52px 76px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--card);border:0;border-radius:22px;padding:14px 18px 14px 12px;min-height:118px;transition:transform .2s,box-shadow .2s}
+@media(hover:hover){.case:hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(21,21,21,.12)}}
+.no{display:flex;flex-direction:column;align-items:center;line-height:1;border-right:2px dotted #8b8882;padding-right:10px}
+.no small{font-size:13px;font-weight:700}.no b{font:800 30px/1.15 var(--num)}
+.th{position:relative;width:76px;height:76px;border-radius:16px;background:var(--k);display:grid;place-items:center;overflow:hidden;border:2px solid var(--ink)}
+.th::before{content:'';position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(90deg,var(--stripe));border-bottom:2px solid var(--ink)}
+.th svg{width:46px;height:46px;margin-top:8px}
+.info{display:flex;flex-direction:column;gap:3px}.info strong{font-size:20px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;white-space:nowrap;font-size:14px;color:var(--mute);font-weight:500}
+.lv{display:inline-flex;align-items:center;gap:2px;font-weight:700;color:var(--ink)}.lv i{width:6px;height:12px;border:1.5px solid var(--ink);border-radius:2px;margin-right:1px}.lv i:last-of-type{margin-right:4px}
+.chips .lab{align-self:center;font-weight:700;font-size:15px;padding:0 4px 0 8px}
+.solved{font-size:13px;font-weight:700;color:var(--c6);border:2px solid var(--c6);border-radius:6px;padding:0 6px;transform:rotate(-6deg)}
+footer{border-top:2px dotted #8b8882;padding-top:14px;font-size:14px;text-align:center;color:var(--mute)}footer a{color:inherit}
+@media(max-width:760px){.mast{grid-template-columns:90px minmax(0,1fr)}.me{display:none}.date b{font-size:46px}.logo{font-size:clamp(34px,10vw,64px);letter-spacing:.02em;padding:0 0 0 14px}.bar nav{margin-left:0}}
+</style>
+<header class="bar">
+<div class="seg">動畫<span><button data-m="0">開</button><button data-m="1">關</button></span></div>
+<div class="seg">聲音<span><button data-s="0">開</button><button data-s="1">關</button></span></div>
+<nav><button id="openBook"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7h6M7 11h6" stroke="currentColor" stroke-width="2"/></svg>錯字檔案</button><button id="openHow"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.6 7.6a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.7-.9 1.4M10 14.4v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>怎麼玩</button></nav>
+</header>
+<p class="tagline">（ 把寫錯的字，一個一個抓出來 ）</p>
+<section class="mast">
+<div class="date" id="date"></div>
+<h1 class="logo">錯字偵探社</h1>
+<div class="me"><p>今天的偵探</p><div id="kidHome"></div></div>
+</section>
+<div class="prog-row" id="progRow"></div>
+<hr class="dots">
+<div class="shead"><h2><svg width="26" height="26" aria-hidden="true"><use href="#i-notice"/></svg>案件檔案</h2><div class="chips" id="chips"></div><div class="chips" id="levels"></div></div>
+<div class="grid" id="grid"></div>
+<footer>© 彭彭老師　v2.1.0　有問題請寄信：<a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a></footer>
+</div>
+
+<div class="wrap" id="play" hidden>
+<style>
+.top{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.ttl{flex:1 1 240px;display:flex;flex-direction:column;gap:2px}.ttl h2{font-size:26px;font-weight:900}
+.prog{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.prog i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);background:var(--card)}
+.prog i.on{background:var(--k)}
+.room{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:22px;align-items:stretch}
+.doc{position:relative;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:clamp(24px,2.7vw,33px);line-height:1.85;background:var(--card);border-radius:24px;padding-top:12px;display:flex;flex-direction:column;min-height:560px}
+.doc::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,var(--stripe))}
+.doc h3{font-weight:900;font-size:1.3em;text-align:center}
+.c{cursor:pointer;border-radius:5px;padding:.18em 0;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.c:hover{background:#fff0b3}}
+.c.fix{background:var(--hl)}.c.ok{box-shadow:inset 0 -3px 0 #9d9a93}
+.c.sel{display:inline-block;position:relative;z-index:5;width:1em;height:1em;line-height:1em;padding:0;writing-mode:horizontal-tb;text-align:center;margin:.42em}
+.notice .sel,.menu .sel{vertical-align:-.54em}
+.c.sel b{position:absolute;left:50%;top:50%;width:1.9em;height:1.9em;margin:-.95em;border:4px solid var(--ink);border-radius:50%;background:var(--hl);display:grid;place-items:center;font-weight:500;animation:pop .25s}
+.c.sel b i{font-style:normal;font-size:1.25em;line-height:1}
+.c.sel b::after{content:'';position:absolute;left:84%;top:92%;width:.8em;height:.32em;border-radius:9px;background:var(--ink);transform:rotate(45deg);transform-origin:0 50%}
+@keyframes pop{from{transform:scale(.4)}}
+.row{border-radius:8px}.row.hint{animation:glow .7s 4 alternate;background:#ffeeb0}
+@keyframes glow{from{background:transparent}to{background:#ffe07a}}
+.notice{padding:34px 44px 30px;justify-content:space-evenly}
+.notice h3{border-bottom:2px dotted #8b8882;padding-bottom:10px;margin-bottom:6px}
+.menu{padding:30px 38px;justify-content:space-evenly}
+.menu .hd{display:flex;align-items:center;justify-content:center;gap:16px;border-bottom:2px dotted #8b8882;padding-bottom:12px}.menu .hd svg{width:60px}
+.menu .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}
+.menu .it{display:flex;align-items:center;gap:10px;white-space:nowrap}.menu .it u{flex:1;text-decoration:none;border-bottom:3px dotted #b9b6af}.menu .it em{font-style:normal;font-size:.78em;font-weight:700;color:var(--c6)}
+.menu .notes{border-top:2px dotted #8b8882;padding-top:10px;font-size:.92em}
+.book{padding:30px 22px 22px;font-size:clamp(22px,min(2.5vw,3.9vh),31px)}
+.book .cols{flex:1;display:flex;flex-direction:row-reverse;border:2px solid #e3a49a;border-radius:6px;min-height:min(560px,70vh)}
+.book .col{border-radius:0;flex:1;border-left:2px solid #e3a49a;display:flex;justify-content:center;padding-top:14px}.book .col:last-child{border-left:0}
+.book .col>*{writing-mode:vertical-rl;line-height:1.6;letter-spacing:.04em}
+.book .red{color:#b03a2e;font-size:.84em}.book .c{padding:0 .12em}
+.stamp{position:absolute;right:8%;bottom:9%;font:900 clamp(44px,6vw,76px)/1 'Noto Sans TC',sans-serif;color:var(--c6);border:7px solid var(--c6);border-radius:14px;padding:14px 20px;transform:rotate(-12deg);background:rgba(251,250,247,.88);z-index:6;animation:st .28s ease-in}
+@keyframes st{from{transform:rotate(-12deg) scale(2.2);opacity:0}}
+.panel{background:var(--card);border:2.5px dotted var(--ink);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+.say{display:flex;align-items:center;gap:10px}.say .kid{width:96px;flex:none}
+.say p{flex:1;background:var(--bg);border-radius:18px;padding:12px 16px;font-size:19px;line-height:1.5;font-weight:500}
+.sus{display:flex;flex-direction:column;gap:12px;border-top:2px dotted #8b8882;padding-top:14px}
+.sus .q{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:500}
+.sus .q b{font:500 60px/84px 'Noto Sans TC','PingFang TC',sans-serif;width:88px;text-align:center;background:var(--hl);border:2.5px solid var(--ink);border-radius:18px;flex:none}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts button{background:#fff;border:2.5px solid var(--ink);border-radius:20px;transition:background .15s,color .15s}
+@media(hover:hover){.opts button:not(:disabled):hover{background:var(--ink);color:#fff}}
+.opts .big{font:500 50px/1 'Noto Sans TC','PingFang TC',sans-serif;min-height:88px}.opts .wide{grid-column:span 2;font-size:19px;font-weight:700;min-height:56px}
+.opts button:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.log{list-style:none;display:grid;gap:8px;font-size:17px;line-height:1.45}
+.log li{border-top:2px dotted #8b8882;padding-top:8px}.log b{background:var(--hl);padding:0 5px;border-radius:4px}.log s{color:var(--c6)}.log span{color:var(--mute)}
+.acts{display:flex;flex-direction:column;align-items:center;gap:8px}.acts .pill{align-self:stretch}
+@media(max-width:860px){.room{grid-template-columns:minmax(0,1fr)}.doc{font-size:clamp(22px,4.6vw,32px);min-height:0}.book .cols{min-height:540px}}
+@media(max-width:560px){.ttl h2{font-size:20px}.top .pill{min-height:48px}.notice{padding:30px 24px 22px}.menu,.book{padding:26px 16px 16px}.book .cols{min-height:500px}.menu .list{grid-template-columns:1fr}}
+</style>
+<div class="top"><button class="pill l" id="back"><svg><use href="#ba"/></svg>辦公桌</button><div class="ttl"><span class="tag" id="caseTag"></span><h2 id="caseName"></h2></div><div class="prog" id="prog"></div><div class="seg">聲音<span><button data-s="0">開</button><button data-s="1">關</button></span></div></div>
+<div class="room"><div id="doc"></div><aside class="panel" id="sheet" aria-live="polite"></aside></div>
+</div>
+
+<div class="wrap" id="book" hidden>
+<style>
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;list-style:none}
+.words li{background:var(--card);border-radius:20px;padding:14px 18px;line-height:1.55}
+.words b{font:500 32px/1.3 'Noto Sans TC','PingFang TC',sans-serif;display:block}.words mark{background:var(--hl);color:inherit;border-radius:4px}
+.words .tag{float:right;--k:var(--c6)}
+.empty{background:var(--card);border:2.5px dotted var(--ink);border-radius:24px;padding:28px;font-size:20px;text-align:center}
+</style>
+<div class="top"><button class="pill l" id="back2"><svg><use href="#ba"/></svg>辦公桌</button><div class="ttl"><h2>錯字檔案</h2></div></div>
+<hr class="dots">
+<div class="shead"><p style="flex:1 1 300px">抓過的錯字都收在這裡。標「再練習」的字，下次辦案會更常出現。</p><div class="chips" id="wchips"></div></div>
+<div id="words"></div>
+</div>
+
+<div class="ov" id="ov" hidden>
+<style>
+.ov{position:fixed;inset:0;z-index:40;background:rgba(232,230,225,.82);display:grid;place-items:center;padding:20px;overflow:auto}
+.dlg{position:relative;width:min(520px,100%);background:var(--card);border:2.5px dotted var(--ink);border-radius:26px;padding:30px 30px 22px;display:flex;flex-direction:column;gap:16px;text-align:center;animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.dlg h3{font-size:24px;font-weight:900}.dlg>p{font-size:18px;font-weight:500}
+.dlg .stars{justify-content:center}.dlg .stars svg{width:52px;height:52px}
+.dlg .log{text-align:left;max-height:34vh;overflow:auto}
+.sstamp{align-self:center;font-size:34px;font-weight:900;color:var(--c6);border:5px solid var(--c6);border-radius:10px;padding:2px 16px;transform:rotate(-8deg)}
+.how{list-style:none;display:grid;gap:12px;text-align:left}
+.how li{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:500;background:var(--bg);border-radius:18px;padding:12px 14px}
+.how i{flex:none;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--ink);background:var(--k);display:grid;place-items:center;font:800 22px/1 var(--num);font-style:normal}
+.dlg small{font-size:15px;color:var(--mute)}
+</style>
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ovT" id="dlg"></div>
+</div>
+
+<script>
+{
+/* ========= 題庫（老師可以自己改） =========
+   格式：{正確字|錯字|另一個錯誤選項|詞語}
+   字前面加 * 代表班上常寫錯的重點字，會優先變成錯字。
+   每次辦案會從 { } 裡隨機挑 n 個變成錯字，其他照正確的字顯示。
+   詞語的解釋寫在下面的 W。                                  */
+const CASES=[
+{id:'n1',type:'notice',title:'圖書館公告',n:3,lines:['新書{*已|以|己|已經}經到了，歡迎下課來借書。','每人最多可{以|已|己|可以}借三本。','看完請放回{原|元|圓|原來}來的位置。','館內請放輕腳{步|部|布|腳步}，安{靜|淨|境|安靜}看書。','謝謝大家合{作|做|坐|合作}。']},
+{id:'n2',type:'notice',title:'運動會通知',n:3,lines:['請穿運動服，{記|計|紀|記得}得帶水壺。','大隊接力，看誰跑{*得|的|地|跑得快}快！','受傷了，請找護理師幫{忙|盲|茫|幫忙}。','比賽結束{*以|已|己|以後}後，把垃圾帶走。','祝大家玩{*得|的|地|玩得開心}開心。']},
+{id:'n3',type:'notice',title:'失物招領',n:4,lines:['有人{在|再|載|在操場}操場撿到一個水壺。','上面畫了一架{飛|非|啡|飛機}機。','失主{應|因|英|應該}該很著急。','如果{*覺|學|決|覺得}得是你的，請到學務處。','領的時{*候|後|喉|時候}，請說出顏色。','一個月{*以|已|己|以後}後會捐出去。']},
+{id:'n4',type:'notice',title:'停水通知',n:5,lines:['明天中午{*以|已|己|以後}後停水，請提{前|錢|潛|提前}裝水。','上廁所的時{*候|後|喉|時候}，用桶子{沖|衝|充|沖水}水。','沖完，然{*後|候|喉|然後}把蓋子蓋好。','水來了，{再|在|載|再檢查}檢查一次水龍頭。','不方便的地方，請大家{原|元|圓|原諒}諒。']},
+{id:'m1',type:'menu',title:'阿福小吃店',n:3,list:[['牛肉{麵|面|綿|牛肉麵}','80元'],['滷肉{飯|販|反|滷肉飯}','35元'],['{炒|抄|吵|炒青菜}青菜','40元'],['貢{丸|完|玩|貢丸}湯','30元'],['珍珠奶{茶|查|察|奶茶}','45元'],['滷蛋','15元']],lines:['請先付錢，{再|在|載|再入座}入座。','吃完{*以|已|己|以後}後，碗請放回收台。']},
+{id:'m2',type:'menu',title:'快樂早餐店',n:3,list:[['原味{蛋|旦|但|蛋餅}餅','30元'],['火{腿|退|褪|火腿}吐司','35元'],['起司漢{堡|保|寶|漢堡}','50元'],['{冰|兵|並|冰紅茶}紅茶','20元'],['熱豆漿','20元'],['玉{米|迷|咪|玉米}濃湯','30元']],lines:['點餐的時{*候|後|喉|時候}，請說桌號。','餐點{*已|以|己|已經}經做好，會叫號碼。']},
+{id:'m3',type:'menu',title:'夏天冰店',n:4,list:[['{芒|忙|盲|芒果}果冰','70元'],['紅豆{牛|午|年|牛奶}奶冰','60元'],['仙草{凍|動|棟|仙草凍}','40元'],['綜合水{果|裹|過|水果}冰','75元'],['粉圓冰','45元'],['花生豆花','50元']],lines:['先拿號碼牌，然{*後|候|喉|然後}找位子。','冰融化{*得|的|地|融化得很快}很快，請快點吃。','如果{*覺|學|決|覺得}得太甜，可{以|已|己|可以}加冰。']},
+{id:'m4',type:'menu',title:'營養午餐菜單',n:5,list:[['{咖|加|卡|咖哩}哩飯','星期一'],['番{茄|加|家|番茄}炒蛋','星期二'],['香{菇|姑|估|香菇}雞湯','星期三'],['清{蒸|爭|真|清蒸}魚片','星期四'],['玉{米|迷|咪|玉米}濃湯','星期五'],['季節水果','每天']],lines:['洗手{*以|已|己|以後}後才吃飯。','{*覺|學|決|覺得}得吃不夠，可{以|已|己|可以}再添。','吃{*得|的|地|吃得乾淨}乾{淨|靜|境|乾淨}，不浪費。']},
+{id:'b1',type:'book',title:'星期一的聯絡簿',day:'十二月十四日　星期一',n:3,lines:['國語習{作|做|坐|習作}第十課寫完。','明天要{帶|戴|待|帶用具}水彩用具。','多穿一{件|見|建|一件}外套。','考卷{*已|以|己|已經}經發下，請簽名。','放學{*以|已|己|以後}後直接回家。']},
+{id:'b2',type:'book',title:'星期二的聯絡簿',day:'十二月十五日　星期二',n:3,lines:['數學{課|棵|顆|課本}本第六十頁。','寫完功課，{再|在|載|再看電視}看電視。','{練|鍊|煉|練習}習跳繩一百下。','跳完{*以|已|己|以後}後，要喝水。','過馬路的時{*候|後|喉|時候}看左右。']},
+{id:'b3',type:'book',title:'校外教學前一天',day:'十二月十六日　星期三',n:4,lines:['{記|計|紀|記得}得穿體育服。','帶一{瓶|平|屏|一瓶水}水和雨衣。','先排隊，然{*後|候|喉|然後}上車。','車上不可{以|已|己|可以}奔跑。','{*覺|學|決|覺得}得不舒服，要說。']},
+{id:'b4',type:'book',title:'日記作業',day:'十二月十七日　星期四',n:5,lines:['寫日記：{最|醉|取|最難忘}難忘的事。','先想好，然{*後|候|喉|然後}動筆。','寫出{*後|候|厚|後來}來發生什麼事。','也寫你{*覺|學|決|覺得}得怎麼樣。','字要寫{*得|的|地|寫得整齊}{整|正|政|整齊}齊。']},
+{id:'n5',type:'notice',title:'打掃工作',n:3,lines:['每天七點半{*以|已|己|以前}前到教室。','先把椅子放上桌，然{*後|候|喉|然後}掃地。','{打|大|答|打掃}掃完，{記|計|紀|記得}得倒{垃|拉|啦|垃圾}圾。','要掃{*得|的|地|掃得乾淨}乾淨，大家都開心。']},
+{id:'n9',type:'notice',title:'班級跳蚤市場',n:3,lines:['把用不到的玩具{帶|戴|待|帶來}來。','每樣東西最{多|夕|名|最多}賣二十元。','買東西的時{*候|後|喉|時候}要排隊。','賺到的錢會捐給{需|雷|霜|需要}要幫助的人。','感{謝|射|榭|感謝}大家參加。']},
+{id:'n6',type:'notice',title:'戶外教學通知',n:4,lines:['星期五要去動物園{參|餐|慘|參觀}觀。','早上八點在{操|澡|燥|操場}場集合。','請{帶|戴|待|帶便當}便當和水壺。','天氣熱，記得{戴|帶|代|戴帽子}帽子。','看到大{象|像|相|大象}，不可以大叫。','回來{*以|已|己|以後}後要寫學習單。','{*覺|學|決|覺得}得累了，要跟老師說。']},
+{id:'n10',type:'notice',title:'班級慶生會',n:4,lines:['這個月有三位同學過生{日|曰|目|生日}。','下午{在|再|載|在教室}教室唱生日歌。','每個人寫一張{卡|下|上|卡片}片送給壽星。','吃蛋糕的時{*候|後|喉|時候}要坐好。','結束{*以|已|己|以後}後，大家一起收拾。','希望大家都玩{*得|的|地|玩得開心}開心！']},
+{id:'n7',type:'notice',title:'教室的規定',n:5,lines:['鐘聲響了，要{趕|桿|擀|趕快}快進教室。','{座|坐|做|座位}位要保持整齊。','想說話的時{*候|後|喉|時候}，先舉手。','借了東西，用完{再|在|載|再還}還給同學。','做錯事要說對不{起|趕|超|對不起}。','{和|合|河|和同學}同學好好相處。']},
+{id:'n8',type:'notice',title:'游泳課通知',n:5,lines:['下星期開始上{游|遊|油|游泳}泳課。','請準{備|被|背|準備}泳衣和毛巾。','下水{*以|已|己|以前}前，先做暖身運動。','上岸然{*後|候|喉|然後}{趕|桿|擀|趕快}快擦乾。','頭髮吹乾才不會{感|咸|敢|感冒}冒。','{*覺|學|決|覺得}得不舒服，就在岸上休息。']},
+{id:'m5',type:'menu',title:'香香麵包店',n:3,list:[['紅豆{麵|面|綿|紅豆麵包}包','25元'],['{菠|波|坡|菠蘿麵包}蘿麵包','30元'],['奶油{餐|參|慘|餐包}包','20元'],['巧克力{蛋|旦|但|蛋糕}糕','60元'],['肉{鬆|松|髮|肉鬆}捲','35元'],['鮮奶','30元']],lines:['剛出爐的麵包，{小|少|山|小心}心燙手。','結帳的時{*候|後|喉|時候}，請排隊。']},
+{id:'m6',type:'menu',title:'阿伯水果攤',n:3,list:[['{蘋|平|萍|蘋果}果','50元'],['{鳳|風|楓|鳳梨}梨','80元'],['香{蕉|焦|礁|香蕉}','40元'],['西{瓜|爪|瓦|西瓜}','90元'],['葡{萄|陶|淘|葡萄}','70元'],['芭樂','30元']],lines:['水果{*已|以|己|已經}經洗好了。','買三樣，{再|在|載|再送}送一顆橘子。']},
+{id:'m7',type:'menu',title:'熱呼呼火鍋店',n:4,list:[['{蔬|梳|疏|蔬菜}菜鍋','150元'],['牛肉{鍋|過|渦|牛肉鍋}','220元'],['{海|悔|每|海鮮}鮮鍋','260元'],['白{飯|販|反|白飯}','10元'],['{冬|東|咚|冬粉}粉','20元'],['烏龍麵','30元']],lines:['湯很{燙|湯|蕩|很燙}，吃的時{*候|後|喉|時候}要小心。','吃不完可{以|已|己|可以}打包。']},
+{id:'m8',type:'menu',title:'清涼飲料店',n:4,list:[['{紅|江|虹|紅茶}茶','25元'],['綠茶','25元'],['{檸|寧|擰|檸檬}檬紅茶','40元'],['鮮{奶|乃|仍|鮮奶}茶','45元'],['{冬|東|咚|冬瓜}瓜茶','30元'],['{椰|耶|爺|椰果}果奶茶','50元']],lines:['甜度可{以|已|己|可以}自己選。','{*覺|學|決|覺得}得太冰，可以去冰。','點完{*以|已|己|以後}後，請等叫號。']},
+{id:'m9',type:'menu',title:'好吃便當店',n:5,list:[['{雞|難|鶏|雞腿}腿便當','100元'],['排{骨|鼓|古|排骨}便當','90元'],['{魚|漁|魯|魚排}排便當','95元'],['{素|索|毒|素食}食便當','80元'],['三{杯|怀|陪|三杯雞}雞便當','95元'],['加{蛋|旦|但|加蛋}','10元']],lines:['賣完的便當，{*已|以|己|已經}經貼上紙條。','吃不飽可{以|已|己|可以}加飯。','{請|晴|睛|請稍等}稍等，馬上就好。']},
+{id:'m10',type:'menu',title:'夜市小吃',n:5,list:[['{蚵|河|呵|蚵仔煎}仔煎','70元'],['臭豆{腐|府|付|豆腐}','60元'],['{烤|考|拷|烤香腸}香腸','40元'],['{雞|難|鶏|雞排}排','80元'],['{珍|診|真|珍珠}珠奶茶','50元'],['地瓜球','30元']],lines:['人很多，走路要{小|少|山|小心}心。','買完{再|在|載|再逛}逛別的攤位。','逛{*得|的|地|逛得很累}很累，就{坐|座|做|坐下}下休息。']},
+{id:'b5',type:'book',title:'星期五的聯絡簿',day:'十二月十八日　星期五',n:3,lines:['數學習{作|做|坐|習作}寫第五頁。','週{末|未|木|週末}要練習直笛。','下週一{帶|戴|待|帶畫具}畫具。','回家{*以|已|己|以後}後，先洗手。','{早|草|旱|早睡}睡早起身體好。']},
+{id:'b6',type:'book',title:'考生字前一天',day:'十二月二十一日　星期一',n:3,lines:['國語{課|棵|顆|課本}本讀三次。','明天考{生|牛|星|生字}字。','{*覺|學|決|覺得}得難的字，多寫幾次。','寫完{請|晴|睛|請家長}家長簽名。','九點前要上床睡{覺|較|學|睡覺}。']},
+{id:'b7',type:'book',title:'天氣變冷了',day:'十二月二十二日　星期二',n:4,lines:['天氣變冷，要多{穿|窗|串|多穿}衣服。','出門記得{戴|帶|代|戴手套}手套。','喝溫{開|聞|間|開水}水，不喝冰的。','咳嗽的時{*候|後|喉|時候}，要遮住嘴巴。','{*覺|學|決|覺得}得累，就{早|草|旱|早點}點休息。']},
+{id:'b8',type:'book',title:'期末考前',day:'十二月二十三日　星期三',n:4,lines:['下週{考|老|烤|考試}試，要好好複習。','先讀課本，然{*後|候|喉|然後}寫考卷。','不會的題目，{再|在|載|再問}問老師。','要{相|想|箱|相信}信自{己|已|以|自己}。','考{*得|的|地|考得好}好不好都沒關係。']},
+{id:'b9',type:'book',title:'寒假作業',day:'十二月二十四日　星期四',n:5,lines:['寒{假|暇|價|寒假}作業發下來了。','每天寫一篇日{記|計|紀|日記}。','讀完書{*以|已|己|以後}後，畫出喜歡的地方。','過年的時{*候|後|喉|時候}，幫{家|象|傢|家人}人做家事。','玩{*得|的|地|玩得開心}開心，也要注意{安|按|案|安全}全。']},
+{id:'b10',type:'book',title:'新年新希望',day:'十二月二十五日　星期五',n:5,lines:['寫下新年新希{望|忘|旺|希望}。','我希望能跑{*得|的|地|跑得快}快。','{*後|候|厚|後來}來我{*覺|學|決|覺得}得，要每天練習。','先訂好計{畫|話|化|計畫}畫，然{*後|候|喉|然後}去做。','寫完{*以|已|己|以後}後，給家長看。']}
+];
+CASES.sort((a,b)=>'nmb'.indexOf(a.type[0])-'nmb'.indexOf(b.type[0])||a.n-b.n);
+const W={已經:'表示事情完成了。',以後:'在某個時間的後面。',然後:'接著做下一件事。',後來:'過了一段時間，接著發生的事。',時候:'指某一段時間。',覺得:'心裡這樣想、這樣感受。',跑得快:'放在動作後面，說明動作怎麼樣。',玩得開心:'放在動作後面，說明動作怎麼樣。',吃得乾淨:'放在動作後面，說明動作怎麼樣。',寫得整齊:'放在動作後面，說明動作怎麼樣。',融化得很快:'放在動作後面，說明動作怎麼樣。',
+可以:'表示允許、能夠。',原來:'本來的、一開始的。',腳步:'走路時腳一前一後地踏。',安靜:'沒有吵鬧的聲音。',合作:'大家一起完成一件事。',記得:'放在心裡，沒有忘掉。',幫忙:'別人有事做不完，去出一份力。',在操場:'說明人或東西的位置。',飛機:'會在天空中飛行的交通工具。',應該:'照道理是這樣。',提前:'比原本的時間早。',沖水:'用水把東西洗掉，部首是水。',再檢查:'又做一次。',原諒:'體諒別人，不責怪。',
+牛肉麵:'用小麥做的食物，部首是麥。',滷肉飯:'煮熟的米，部首是食。',炒青菜:'用火和鍋子料理，部首是火。',貢丸:'圓圓的、像小球的食物。',奶茶:'用葉子泡的飲料，部首是草。',再入座:'先做一件事，接著做下一件。',蛋餅:'母雞生的，部首是虫。',火腿:'豬的大腿肉，部首是肉。',漢堡:'麵包夾肉的食物，這個字下面有「土」。',冰紅茶:'溫度很低、很涼。',玉米:'黃色一粒一粒的食物，跟稻子一樣是糧食。',芒果:'黃色的夏天水果，部首是草。',牛奶:'一種動物，身上的奶可以喝。',仙草凍:'冷冷的、凝結成軟塊，部首是冰。',水果:'樹上長出來、可以吃的東西。',咖哩:'黃色的香料，部首是口。',番茄:'紅色的蔬果，部首是草。',香菇:'像小傘的食物，部首是草。',清蒸:'用熱熱的水氣把食物弄熟。',乾淨:'沒有髒東西，部首是水。',
+習作:'練習用的作業本。',帶用具:'把東西拿在身邊一起走。',一件:'衣服的數量單位，部首是人。',課本:'上課用的書，部首是言。',再看電視:'先做一件事，接著做下一件。',練習:'一次又一次地做，部首是糸。',一瓶水:'裝水容器的數量單位，部首是瓦。',最難忘:'比其他的都還要多、還要強。',整齊:'排得好好的，不亂。',
+以前:'在某個時間的前面。',打掃:'把地方弄乾淨，部首是手。',垃圾:'不要的髒東西，部首是土。',掃得乾淨:'放在動作後面，說明動作怎麼樣。',參觀:'到一個地方去看一看。',操場:'學校裡上體育課的地方，部首是手。',帶便當:'把東西拿在身邊一起走。',戴帽子:'把東西穿在頭上或身上，像戴帽子、戴手套。',大象:'鼻子很長的大動物。',趕快:'動作快一點，部首是走。',座位:'坐的地方，部首是广。',再還:'先做一件事，接著做下一件。',對不起:'道歉時說的話，部首是走。',和同學:'跟、與，表示一起。',游泳:'在水裡游，部首是水。',準備:'事先把東西弄好，備的部首是人。',感冒:'身體著涼生病，感的下面是心。',帶來:'把東西拿在身邊一起走。',最多:'數量很大，兩個「夕」疊起來。',需要:'一定要有，部首是雨。',感謝:'謝謝別人，部首是言。',生日:'出生的那一天。',在教室:'說明人或東西的位置。',卡片:'寫字送人的小紙片。',
+紅豆麵包:'用小麥做的食物，部首是麥。',菠蘿麵包:'鳳梨的另一個名字，部首是草。',餐包:'吃的東西、一頓飯，部首是食。',蛋糕:'母雞生的，部首是虫。',肉鬆:'肉做成鬆鬆軟軟的樣子，部首是髟。',小心:'注意、不要大意。',蘋果:'紅色的水果，部首是草。',鳳梨:'外面有刺的黃色水果。',香蕉:'彎彎的黃色水果，部首是草。',西瓜:'夏天的大水果，外皮是綠色。',葡萄:'一串一串的水果，部首是草。',再送:'先做一件事，接著再多一個。',蔬菜:'青菜的總稱，部首是草。',牛肉鍋:'煮東西的器具，部首是金。',海鮮:'海裡的魚蝦，部首是水。',白飯:'煮熟的米，部首是食。',冬粉:'冬天的冬，細細的粉條。',很燙:'溫度非常高，部首是火。',紅茶:'紅色的紅，部首是糸。',檸檬:'酸酸的黃色水果，部首是木。',鮮奶:'剛擠出來的奶，部首是女。',冬瓜:'冬天的冬，一種大瓜。',椰果:'椰子做的，部首是木。',雞腿:'雞的腿，部首是隹。',排骨:'豬的骨頭和肉。',魚排:'在水裡游的動物。',素食:'不吃肉的飲食，下面是糸。',三杯雞:'喝水的杯子，部首是木。',加蛋:'母雞生的，部首是虫。',請稍等:'有禮貌地拜託別人，部首是言。',蚵仔煎:'一種小小的貝類，部首是虫。',豆腐:'黃豆做的白色食物，部首是肉。',烤香腸:'用火烤熟，部首是火。',雞排:'雞的肉，部首是隹。',珍珠:'圓圓的寶物，部首是玉。',再逛:'先做一件事，接著做下一件。',逛得很累:'放在動作後面，說明動作怎麼樣。',坐下:'把身體放在椅子上，跟「座位」的座不一樣。',
+週末:'一星期的最後，「末」上面那一橫比較長。',帶畫具:'把東西拿在身邊一起走。',早睡:'時間還很早。',生字:'新學的字。',請家長:'有禮貌地拜託別人，部首是言。',睡覺:'閉上眼睛休息，部首是見。',多穿:'把衣服套在身上，部首是穴。',戴手套:'把東西穿在身上，像戴帽子、戴手套。',開水:'煮開的水，部首是門。',早點:'時間早一些。',考試:'測驗，部首是老。',再問:'先做一件事，接著做下一件。',相信:'認為是真的。',自己:'自己的「己」，開口沒有封起來。',考得好:'放在動作後面，說明動作怎麼樣。',寒假:'冬天放的長假，部首是人。',日記:'每天記下發生的事，部首是言。',家人:'住在一起的家裡人。',安全:'沒有危險。',希望:'心裡想要，部首是月。',計畫:'事先想好要怎麼做。',};
+const TYPES={notice:['公告','var(--c5)','#cfe1f5'],menu:['菜單','var(--c4)','#fbdcbc'],book:['聯絡簿','var(--c1)','#f9d3df']};
+
+const $=i=>document.getElementById(i),KEY='typo-detective';
+let S={stars:{},miss:{},got:{},mute:false,still:matchMedia('(prefers-reduced-motion: reduce)').matches,seen:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const calm=()=>S.still||matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let ac;
+function snd(k){if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const N={pick:[[620,0,.05]],ok:[[660,0,.1],[880,.1,.16]],no:[[240,0,.16]],end:[[120,0,.12],[523,.2,.12],[659,.32,.12],[784,.44,.3]]}[k];
+ for(const[f,t,d]of N){const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}}catch(e){}}
+
+/* 線稿偵探 */
+function kid(m='q'){
+ const mouth={q:'M84 154c8 4 16 3 22-2',ok:'M76 146c8 18 32 18 40 0z',no:'M82 156c6-7 20-7 27 0'}[m];
+ const body='<path d="M36 234c0-46 20-66 59-66s59 20 59 66z"/><path d="M46 96c-4 48 18 76 49 76s53-28 49-76z"/><path d="M42 88c0-46 24-70 53-70s53 24 53 70z"/><path d="M20 98c14-22 136-22 150 0-34-8-116-8-150 0z"/><path d="M46 108c-12-4-16 18 2 22M144 108c12-4 16 18-2 22"/><path d="M95 18c-10-14-24-10-20-2 2 6 12 4 20 2 8 2 18 4 20-2 4-8-10-12-20 2z"/>';
+ return `<svg role="img" aria-label="戴偵探帽的小朋友" viewBox="0 -4 200 240" stroke-linecap="round" stroke-linejoin="round"><g fill="#fffdf8" stroke="#fffdf8" stroke-width="16">${body}</g>
+ <g fill="none" stroke="#1f1a16" stroke-width="4"><path d="M36 234c0-46 20-66 59-66s59 20 59 66z" fill="#fffdf8"/><path d="M95 184l-22-14-10 26 32 18 32-18-10-26z" fill="#ffd84d"/><path d="M95 214v20"/>
+ <path d="M46 96c-4 48 18 76 49 76s53-28 49-76z" fill="#fffdf8"/><path d="M46 108c-12-4-16 18 2 22M144 108c12-4 16 18-2 22" fill="#fffdf8"/><path d="M46 112c8-2 14-10 16-18h66c2 8 8 16 16 18V84H46z" fill="#1f1a16"/>
+ <path d="M42 84c0-44 24-66 53-66s53 22 53 66z" fill="#e9d3ac"/><path d="M95 18v66M66 28c-8 14-10 34-10 56M124 28c8 14 10 34 10 56M46 58h98"/><path d="M20 98c14-22 136-22 150 0-34-8-116-8-150 0z" fill="#1f1a16"/><path d="M95 18c-10-14-24-10-20-2 2 6 12 4 20 2 8 2 18 4 20-2 4-8-10-12-20 2z" fill="#b3322a"/>
+ <path d="${mouth}" ${m=='ok'?'fill="#b3322a"':''}/><path d="M95 130c-4 7-2 10 5 9"/></g>
+ <circle cx="74" cy="124" r="5.5" fill="#1f1a16"/><circle cx="116" cy="124" r="5.5" fill="#1f1a16"/>
+ ${m=='q'?'<g stroke="#1f1a16"><circle cx="116" cy="124" r="21" fill="#fffdf8" fill-opacity=".55" stroke-width="5"/><circle cx="116" cy="124" r="8.5" fill="#1f1a16"/><path d="M132 140l26 34" stroke-width="10"/></g><path d="M150 184c-2-12 4-18 12-18s12 8 8 18z" fill="#fffdf8" stroke="#1f1a16" stroke-width="4"/>':''}</svg>`}
+const stars=n=>`<div class="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(i=>`<svg class="${i<=n?'on':''}"><use href="#star"/></svg>`).join('')}</div>`;
+const tag=k=>`<i style="--k:${TYPES[k][1]}"></i>${TYPES[k][0]}`;
+const BOWL='<svg viewBox="0 0 44 44" aria-hidden="true"><use href="#i-menu"/></svg>';
+const GO='<svg aria-hidden="true"><use href="#go"/></svg>';
+let F='all',U=false,WF='all',L='all';
+const LV={3:['初級','var(--c2)',1],4:['中級','var(--c3)',2],5:['高級','var(--c6)',3]};
+const lv=n=>`<span class="lv" title="${LV[n][0]}">${[1,2,3].map(j=>`<i style="${j<=LV[n][2]?'background:'+LV[n][1]:''}"></i>`).join('')}${LV[n][0]}</span>`;
+
+let G=null;
+/* 把一行題目拆成一個一個字 */
+function parse(str){const out=[];for(const m of str.matchAll(/\{(\*?)([^|}]+)\|([^|]+)\|([^|]+)\|([^}]+)\}|(.)/gu))
+ out.push(m[2]?{c:m[2],r:m[2],w:m[3],o:m[4],word:m[5],core:!!m[1]}:{c:m[6]});return out}
+function newGame(i){
+ const C=CASES[i],rows=[...(C.list||[]).map(x=>x[0]),...C.lines].map(parse),slots=rows.flat().filter(t=>t.r);
+ const rank=t=>Math.random()+(t.core?.4:0)+Math.min(S.miss[t.word]||0,3)*.4;
+ slots.map(t=>[rank(t),t]).sort((a,b)=>b[0]-a[0]).slice(0,C.n).forEach(([,t])=>{t.bad=true;t.c=t.w});
+ G={i,rows,sel:null,found:[],wrong:0,hints:3,say:'讀一讀，點一個你覺得可疑的字。',mood:'q',out:[],hintRow:-1,done:false};
+}
+const at=k=>{const[a,b]=k.split('-');return G.rows[a][b]};
+const isP=c=>/[\s　，。！？：、]/.test(c);
+function rowHTML(r){return G.rows[r].map((t,j)=>{const k=r+'-'+j;if(isP(t.c))return t.c;
+ const on=G.sel===k,l=on?`放大的字：${t.c}`:t.c;
+ return `<span class="c${t.fixed?' fix':''}${t.clear?' ok':''}${on?' sel':''}" role="button" tabindex="0" data-k="${k}" aria-label="${l}">${on?`<b><i>${t.c}</i></b>`:t.c}</span>`}).join('')}
+function drawDoc(){
+ const C=CASES[G.i],L=(C.list||[]).length,h=r=>`row${G.hintRow===r?' hint':''}`,st=G.done?'<div class="stamp">破案</div>':'';
+ let x;
+ if(C.type=='notice')x=`<h3>${C.title}</h3>`+C.lines.map((_,r)=>`<p class="${h(r)}">${rowHTML(r)}</p>`).join('');
+ if(C.type=='menu')x=`<div class="hd">${BOWL}<h3>${C.title}</h3></div><div class="list">${C.list.map((a,r)=>`<div class="it ${h(r)}"><span>${rowHTML(r)}</span><u></u><em>${a[1]}</em></div>`).join('')}</div><div class="notes">${C.lines.map((_,r)=>`<p class="${h(r+L)}">${rowHTML(r+L)}</p>`).join('')}</div>`;
+ if(C.type=='book')x=`<div class="cols"><div class="col red"><span>${C.day}</span></div>${C.lines.map((_,r)=>`<div class="col ${h(r)}"><p>${'一二三四五六'[r]}、${rowHTML(r)}</p></div>`).join('')}<div class="col red"><span>家長簽章</span></div></div>`;
+ $('doc').className='doc '+C.type;$('doc').innerHTML=x+st;
+}
+const card=t=>`<li><s>${t.word.replace(t.r,t.w)}</s> → <b>${t.word}</b><br><span>${W[t.word]}</span></li>`;
+function drawSheet(){
+ const C=CASES[G.i],k=TYPES[C.type][1];
+ $('prog').innerHTML='抓到 '+Array.from({length:C.n},(_,j)=>`<i class="${j<G.found.length?'on':''}" style="--k:${k}"></i>`).join('')+`<span class="sr" style="position:absolute;left:-9999px">${G.found.length}／${C.n}</span>`;
+ const say=`<div class="say"><div class="kid">${kid(G.mood)}</div><p>${G.say}</p></div>`;let x;
+ const found=G.found.map(at);
+ if(G.done)x=say+`<div style="display:flex;justify-content:center">${stars(G.star)}</div><ul class="log">${found.map(card).join('')}</ul><div class="acts">${endBtns()}</div>`;
+ else if(G.sel){const t=at(G.sel),o=[t.r,t.w,t.o].filter(c=>c!==t.c);if((G.sel.charCodeAt(0)+G.sel.length+t.word.charCodeAt(0))%2)o.reverse();
+  x=say+`<div class="sus"><div class="q"><b>${t.c}</b><span>這個字寫對了嗎？<br>不對的話，要改成哪個字？</span></div><div class="opts">${o.map(c=>`<button class="big" data-o="${c}" ${G.out.includes(c)?'disabled':''}>${c}</button>`).join('')}<button class="wide" data-o="ok" ${G.out.includes('ok')?'disabled':''}>這個字沒有錯</button></div></div><div class="acts"><button class="link" data-a="close">先看別的字</button></div>`}
+ else x=say+`<ul class="log">${found.map(card).join('')}</ul><div class="acts"><button class="pill" data-a="hint" ${G.hints?'':'disabled style="opacity:.4"'}>用放大鏡找線索（剩 ${G.hints} 次）${GO}</button></div>`;
+ $('sheet').innerHTML=x;
+}
+const endBtns=()=>`<button class="pill" data-a="next">${G.i+1<CASES.length?'下一案':'回辦公桌'}${GO}</button><button class="link" data-a="again">再查一次（錯字會換）</button>`;
+const draw=()=>{drawDoc();drawSheet()};
+function miss(w){G.wrong++;G.mood='no';snd('no');if(w){S.miss[w]=(S.miss[w]||0)+1;save()}}
+function tap(k){
+ if(G.done)return;const t=at(k);G.hintRow=-1;G.out=[];
+ if(t.fixed||t.clear){G.sel=null;G.mood='ok';G.say=`「${t.c}」查過了，是對的。`}
+ else if(!t.r){G.sel=null;miss();G.say=`「${t.c}」沒有問題喔，再讀一次看看。`}
+ else{G.sel=k;G.mood='q';G.say='這個字值得查一查！';snd('pick')}
+ draw();
+ const f=document.querySelector('.panel');if(G.sel&&innerWidth<=860)f.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function answer(o){
+ const t=at(G.sel);let fin=false;
+ if(t.bad&&o===t.r){t.c=t.r;t.fixed=true;t.bad=false;G.found.push(G.sel);G.sel=null;G.mood='ok';G.say=`抓到了！是「${t.word}」的「${t.r}」。`;
+  S.got[t.word]=t.w;if(!G.out.length&&S.miss[t.word])S.miss[t.word]--;snd('ok');
+  if(G.found.length===CASES[G.i].n){G.done=true;fin=true;G.star=G.wrong<=2?3:G.wrong<=5?2:1;const id=CASES[G.i].id;S.stars[id]=Math.max(S.stars[id]||0,G.star);G.say=['破案了！再讀一次會更熟。','破案了！觀察得很仔細。','破案了！你是超級偵探！'][G.star-1];snd('end')}
+  save()}
+ else if(!t.bad&&o==='ok'){t.clear=true;G.sel=null;G.mood='ok';G.say=`沒錯，「${t.word}」寫對了，它是清白的。`;snd('ok')}
+ else if(!t.bad){miss(t.word);t.clear=true;G.sel=null;G.say=`「${t.word}」本來就寫對了。${W[t.word]}`}
+ else{miss(t.word);G.out.push(o);G.say=`再想想，線索是<span style="white-space:nowrap">「${t.word.replace(t.r,'□')}」</span>：${W[t.word]}`}
+ draw();if(fin)openEnd();
+}
+let last=null;
+function modal(h){last=document.activeElement;$('dlg').innerHTML=h;$('ov').hidden=false;$('dlg').querySelector('button')?.focus()}
+function closeOv(){$('ov').hidden=true;last?.focus?.()}
+function openEnd(){const C=CASES[G.i];modal(`<div class="sstamp">破案</div><h3 id="ovT">第 ${G.i+1} 案　${C.title}</h3>${stars(G.star)}<p>${G.say}</p><ul class="log">${G.found.map(at).map(card).join('')}</ul><div class="acts">${endBtns()}<button class="link" data-a="close">看看整份文件</button></div>`)}
+function openHow(){S.seen=true;save();modal(`<h3 id="ovT">怎麼辦案？</h3><ul class="how"><li><i style="--k:var(--c5)">1</i>把整份文件讀一讀。</li><li><i style="--k:var(--c3)">2</i>點一個可疑的字，放大鏡會把它放大。</li><li><i style="--k:var(--c1)">3</i>選出正確的字，或選「這個字沒有錯」。</li></ul><small>亂點會少星星。每案有 3 次放大鏡提示。<br>每次玩，錯字都會換位置。</small><div class="acts"><button class="pill" data-a="close">開始辦案${GO}</button></div>`)}
+function show(v){closeOv();for(const i of['home','play','book'])$(i).hidden=i!==v;scrollTo(0,0)}
+function home(){G=null;
+ const d=new Date(),done=CASES.filter(c=>S.stars[c.id]).length,st=CASES.reduce((a,c)=>a+(S.stars[c.id]||0),0);
+ $('date').innerHTML=`<u>${d.getMonth()+1}月</u><b>${String(d.getDate()).padStart(2,'0')}</b><small>星期${'日一二三四五六'[d.getDay()]}</small>`;
+ $('progRow').innerHTML=`<span>破案</span><b>${done}<small style="font-size:.5em">／${CASES.length}</small></b><span>星星</span><b>${st}<small style="font-size:.5em">／${CASES.length*3}</small></b><div class="meter" role="img" aria-label="破案進度 ${done}／${CASES.length}"><i style="width:${done/CASES.length*100}%"></i></div>`;
+ $('chips').innerHTML=[['all','全部'],...Object.entries(TYPES).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button data-f="${k}" aria-pressed="${F===k}"><span class="tag">${k==='all'?n:tag(k)}</span></button>`).join('')+`<button data-u aria-pressed="${U}"><span class="tag">還沒破案</span></button>`;
+ $('levels').innerHTML='<span class="lab">難度</span>'+[['all','全部'],...Object.entries(LV).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button data-l="${k}" aria-pressed="${L===k}"><span class="tag">${k==='all'?n:`<i style="--k:${LV[k][1]}"></i>${n}`}</span></button>`).join('');
+ const list=CASES.map((c,i)=>[c,i]).filter(([c])=>(F==='all'||c.type===F)&&(L==='all'||String(c.n)===L)&&(!U||!S.stars[c.id]));
+ $('grid').innerHTML=list.length?list.map(([c,i])=>`<button class="case" data-i="${i}"><span class="no"><small>第</small><b>${String(i+1).padStart(2,'0')}</b><small>案</small></span><span class="th" style="--k:${TYPES[c.type][2]}"><svg aria-hidden="true"><use href="#i-${c.type}"/></svg></span><span class="info"><span class="tag">${tag(c.type)}</span><strong>${c.title}</strong><span class="meta">${stars(S.stars[c.id]||0)}${lv(c.n)}${c.n} 個錯字${S.stars[c.id]?'<span class="solved">破案</span>':''}</span></span></button>`).join(''):'<p class="empty" style="grid-column:1/-1;background:var(--card);border:2.5px dotted var(--ink);border-radius:24px;padding:28px;text-align:center;font-size:20px">這一類的案子都破完了！</p>';
+ show('home');if(!S.seen)openHow()}
+function play(i){newGame(i);resume()}
+function resume(){const C=CASES[G.i];$('caseName').textContent=`第 ${G.i+1} 案　${C.title}`;$('caseTag').innerHTML=tag(C.type);draw();show('play')}
+function book(){const all=Object.fromEntries(CASES.flatMap(c=>[...(c.list||[]).map(x=>x[0]),...c.lines]).flatMap(parse).filter(t=>t.r).map(t=>[t.word,t]));
+ const e=Object.keys(S.got).filter(w=>W[w]&&all[w]&&(WF==='all'||S.miss[w]));
+ $('wchips').innerHTML=[['all','全部'],['miss','再練習']].map(([k,n])=>`<button data-w="${k}" aria-pressed="${WF===k}"><span class="tag">${k==='miss'?'<i style="--k:var(--c6)"></i>':''}${n}</span></button>`).join('');
+ $('words').innerHTML=e.length?`<ul class="words">${e.sort((a,b)=>(S.miss[b]||0)-(S.miss[a]||0)).map(w=>{const t=all[w];return `<li>${S.miss[w]?'<span class="tag"><i></i>再練習</span>':''}<b>${w.replace(t.r,`<mark>${t.r}</mark>`)}</b>不是「${t.w}」。${W[w]}</li>`}).join('')}</ul>`:`<p class="empty">${WF==='miss'?'沒有要再練習的字，太厲害了！':'還沒有檔案。先去破一個案子吧！'}</p>`;show('book')}
+function toggles(){document.documentElement.classList.toggle('still',!!S.still);
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===+!!S.mute)));
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===+!!S.still)))}
+
+$('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(b){snd('pick');play(+b.dataset.i)}};
+$('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b){L=b.dataset.l;home()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('u'in b.dataset)U=!U;else F=b.dataset.f;home()};
+$('wchips').onclick=e=>{const b=e.target.closest('[data-w]');if(b){WF=b.dataset.w;book()}};
+$('doc').onclick=e=>{const c=e.target.closest('[data-k]');if(c)tap(c.dataset.k)};
+$('doc').onkeydown=e=>{const c=e.target.closest('[data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(c.dataset.k)}};
+function act(a){
+ if(a==='close'){if(!$('ov').hidden)return closeOv();G.sel=null;G.say='好，再讀一讀別的地方。';G.mood='q';draw()}
+ if(a==='hint'&&G.hints){G.hints--;G.hintRow=G.rows.findIndex(r=>r.some(t=>t.bad));G.mood='q';G.say='黃色的那一行有問題，仔細讀！';draw();document.querySelector('.hint').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
+ if(a==='again')play(G.i);if(a==='next')G.i+1<CASES.length?play(G.i+1):home()}
+$('sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)return answer(b.dataset.o);act(b.dataset.a)};
+$('ov').onclick=e=>{if(e.target===$('ov'))return closeOv();const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)};
+$('ov').onkeydown=e=>{if(e.key==='Escape')closeOv()};
+$('back').onclick=$('back2').onclick=home;$('openBook').onclick=()=>{WF='all';book()};$('openHow').onclick=openHow;
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.mute=b.dataset.s==='1';save();toggles();snd('ok')});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.still=b.dataset.m==='1';save();toggles()});
+$('kidHome').innerHTML=kid('q');toggles();
+const start=d=>{if(d&&d.G&&CASES[d.G.i]){G=d.G;resume()}else home()};
+window.claude?.hot?.snapshot?.(()=>({G}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

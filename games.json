@@ -1,4 +1,6 @@
 [
+  {"title": "錯字偵探社", "image": "https://hcsunny-tw.github.io/fun/img/typo-detective.png", "link": "https://hcsunny-tw.github.io/fun/zh/typo-detective.html", "category": "國語遊戲", "description": "公告、菜單、聯絡簿裡藏著錯字！點出可疑的字，選出正確的字來破案。", "tags": ["國語", "錯別字", "閱讀"], "date": "2026-12-22", "grade": [2, 3, 4], "featured": false},
+
   {"title": "字母航海圖", "image": "https://hcsunny-tw.github.io/fun/img/letter-voyage.png", "link": "https://hcsunny-tw.github.io/fun/en/letter-voyage.html", "category": "英語遊戲", "description": "擲兩顆字母骰子，寫出有這兩個字母的英文單字，讓船平安開過海怪的地盤！", "tags": ["英文", "單字", "拼字"], "date": "2026-12-22", "grade": [3, 4, 5, 6], "featured": false},
 
   {"title": "字母怪英文挑戰", "image": "https://hcsunny-tw.github.io/fun/img/letter-monster.png", "link": "https://hcsunny-tw.github.io/fun/en/letter-monster.html", "category": "英語遊戲", "description": "擲兩顆字母骰子，想一個有這兩個字母的英文單字餵飽字母怪！", "tags": ["英文", "單字", "拼字"], "date": "2026-12-22", "grade": [3, 4, 5, 6], "featured": false},
