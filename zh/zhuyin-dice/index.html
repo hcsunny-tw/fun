@@ -173,7 +173,12 @@ const HOW={classic:'兩隻骰子怪各翻出一個注音，你要打出<b>讀音
  daily:'每天所有人拿到<b>同一組題目</b>，共 5 回合、每回合 45 秒，越後面越難。只有當天第一次的分數算正式成績，可以複製給朋友比。',
  learn:'不限時，共 8 題，每題想出一個詞就過關。想不到可以看提示。答錯和看過答案的詞會進<b>複習本</b>，用選擇題再練一次。'}
 const DAILY=['easy','easy','mid','mid','hard'],LINK=/github\.io$|^localhost$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/64mZSpnJk3PFS9m9WpW6KP'
-const LEVEL={easy:[30,1e9],mid:[10,30],hard:[3,10]}   // 這組注音在精選提示詞裡出現的次數範圍
+// 出題：先依比例抽組合類型，再抽注音。X 聲母＋韻母、C 兩個聲母、V 兩個韻母
+const MIX={easy:{X:50,C:25,V:25},mid:{X:40,C:35,V:25},hard:{X:30,C:45,V:25},learn:{X:80,C:10,V:10}}
+// 各類型的難度範圍：這組注音在精選提示詞裡出現的次數 [最少, 未滿]
+const LEVEL={easy:{X:[20,1e9],C:[8,1e9],V:[12,1e9]},mid:{X:[8,20],C:[5,8],V:[8,12]},hard:{X:[3,8],C:[2,5],V:[3,8]}}
+const MEDIAL=.35   // 有韻母的題目，抽到 ㄧㄨㄩ 的機率（整體約兩成多）
+const OLD_LEVEL={easy:[30,1e9],mid:[10,30],hard:[3,10]},NEW_DAILY='2026-12-24'   // 這天以前的每日題目照舊規則
 const PALS=[['粉粉','#ff6fae','#ff9cc8','#d12f77'],['藍藍','#35b6f5','#8adcff','#0d7fbd'],['橘橘','#ff9238','#ffbd7a','#d15f06'],['薄荷','#3fd0ae','#93edd6','#138d72']]
 
 /* 骰子怪 */
@@ -297,11 +302,20 @@ function finish(){
  $('rank').innerHTML=r.map(i=>`<li>${beast(i,'')}<span>${esc(nm(i))}</span><b>${v[i]}${P?' 詞':''}</b></li>`).join('')
  $('endP').textContent=L?(book.length?`複習本裡有 ${book.length} 個詞，回首頁就能複習。`:'全部答對，複習本是空的！'):P?`大家一共接了 ${S.used.length} 個詞`:is('daily')?(S.record?'已存成今天的正式成績':'這次是練習，不影響正式成績'):S.record?'刷新最佳紀錄！':`目前最佳 ${best} 分，共答出 ${S.used.length} 個詞`
 }
+const kind=k=>'VXC'[[...k].filter(x=>SYM.indexOf(x)<21).length]
+function draw2(mode,rnd,skip){
+ const level=mode=='learn'?'easy':mode,mix=MIX[mode];let n=rnd()*100,t='X';for(const x of'XCV'){t=x;if((n-=mix[x])<0)break}
+ const[lo,hi]=LEVEL[level][t],med=rnd()<MEDIAL,all=Object.keys(pairs).filter(k=>kind(k)==t&&pairs[k].length>=lo&&pairs[k].length<hi&&!skip(k)).sort()
+ const part=all.filter(k=>/[ㄧㄨㄩ]/.test(k)==med),pool=part.length?part:all,d=[...pool[Math.floor(rnd()*pool.length)]]
+ return rnd()<.5?d:d.reverse()
+}
 /* 每日題目：同一天、同一份詞庫，每個人都一樣 */
 function planFor(date){
  let h=2166136261;for(const c of date)h=Math.imul(h^c.charCodeAt(0),16777619)
  const rnd=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
- const plan=[];for(const l of DAILY){const[lo,hi]=LEVEL[l],k=Object.keys(pairs).filter(x=>pairs[x].length>=lo&&pairs[x].length<hi&&!plan.some(d=>d.includes(x[0])&&d.includes(x[1]))).sort(),d=[...k[Math.floor(rnd()*k.length)]];plan.push(rnd()<.5?d:d.reverse())}
+ const plan=[],used=x=>plan.some(d=>d.includes(x[0])&&d.includes(x[1]))
+ if(date>=NEW_DAILY){for(const l of DAILY)plan.push(draw2(l,rnd,used));return plan}
+ for(const l of DAILY){const[lo,hi]=OLD_LEVEL[l],k=Object.keys(pairs).filter(x=>pairs[x].length>=lo&&pairs[x].length<hi&&!plan.some(d=>d.includes(x[0])&&d.includes(x[1]))).sort(),d=[...k[Math.floor(rnd()*k.length)]];plan.push(rnd()<.5?d:d.reverse())}
  return plan
 }
 function closeDaily(){
@@ -332,9 +346,7 @@ function drawQuiz(){
 /* 流程 */
 function begin(){S.scores=Array(nP()).fill(0);S.lives=is('party')?S.scores.map(()=>2):[];S.out=[];S.cur=0;S.log=[];S.date=day();S.plan=is('daily')?planFor(S.date):[];S.turn=0;S.used=[];S.got=[];S.record=false;save();show('turn')}
 function roll(then){
- const[lo,hi]=LEVEL[is('learn')?'easy':S.set.level],old=[...S.dice].sort().join('')
- const pool=Object.keys(pairs).filter(k=>pairs[k].length>=lo&&pairs[k].length<hi&&[...k].sort().join('')!=old)
- let next=[...pick(pool)];if(Math.random()<.5)next.reverse();if(is('daily'))next=[...S.plan[S.turn]]
+ const old=S.dice,next=is('daily')?[...S.plan[S.turn]]:draw2(is('learn')?'learn':S.set.level,Math.random,k=>old.includes(k[0])&&old.includes(k[1]))
  S.phase='rolling';$('roll').disabled=true;S.dice=next
  const ms=still?250:1300;[0,1].forEach(i=>{const e=$('d'+i);e.style.setProperty('--t',ms-i*150+'ms');e.style.setProperty('--d',i?1:-1)});anim('roll',ms)
  beep([220,.0],[330,.12],[180,.48],[300,.6],[160,.96])
