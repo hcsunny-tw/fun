@@ -1,4 +1,6 @@
 [
+  {"title": "披薩分數店", "image": "https://hcsunny-tw.github.io/fun/img/pizza-fraction.png", "link": "https://hcsunny-tw.github.io/fun/math/pizzafraction.html", "category": "數學遊戲", "description": "客人點「3/8 個夏威夷、2/8 個起司」！把披薩切成正確份數、放上配料出餐，切錯客人會一臉困惑。", "tags": ["數學", "分數", "等值分數"], "date": "2026-12-22", "grade": [3, 4, 5], "featured": false},
+
   {"title": "錯字偵探社", "image": "https://hcsunny-tw.github.io/fun/img/typo-detective.png", "link": "https://hcsunny-tw.github.io/fun/zh/typo-detective.html", "category": "國語遊戲", "description": "公告、菜單、聯絡簿裡藏著錯字！點出可疑的字，選出正確的字來破案。", "tags": ["國語", "錯別字", "閱讀"], "date": "2026-12-22", "grade": [2, 3, 4], "featured": false},
 
   {"title": "字母航海圖", "image": "https://hcsunny-tw.github.io/fun/img/letter-voyage.png", "link": "https://hcsunny-tw.github.io/fun/en/letter-voyage.html", "category": "英語遊戲", "description": "擲兩顆字母骰子，寫出有這兩個字母的英文單字，讓船平安開過海怪的地盤！", "tags": ["英文", "單字", "拼字"], "date": "2026-12-22", "grade": [3, 4, 5, 6], "featured": false},

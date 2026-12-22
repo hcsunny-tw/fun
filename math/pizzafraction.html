@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>披薩分數店</title>
+<meta name="claude:search" content="披薩分數店是一款教分數概念的網頁小遊戲：客人點「3/8 個夏威夷、2/8 個起司」，玩家把披薩切成正確份數、在每一片放上配料再出餐。切錯或放錯，客人會露出困惑表情並並排比較兩個披薩。紙本桌遊與手繪風格：牛皮紙桌面、墨線描邊的紙卡、會下壓的按鈕，共七天關卡，從對半、八等分、等值分數，到「四分之三」這類文字訂單和「剩下的全部」補數題；挑戰模式隱藏分數提示並加入客人耐心計時；老師可用題目代碼讓全班拿到同一組題目，錯誤統計會列出最常錯的地方。Fraction pizza game for kids, math classroom board game look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Iansui&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --ink:#2b2118;--paper:#fbf3df;--card:#fffaf0;--tomato:#e0482e;--tomato2:#b9331d;--mustard:#f2b533;--basil:#4f8f3a;--sky:#a9d8e3;--pink:#f3a7a0;--muted:#6e5a44;
+  --table:light-dark(#e6d1a6,#2a231c);--sh:light-dark(#2b2118,#d9c49a);--tx:light-dark(#2b2118,#f4e8cf);
+  --wob:16px 12px 18px 11px/11px 18px 12px 16px;--wob2:10px 14px 9px 13px/13px 9px 14px 10px;
+  --zh:"Iansui","芫荽","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--en:"Bangers","Iansui",fantasy}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--tx);font:17px/1.55 var(--zh);overflow-x:clip;background-color:var(--table);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .09 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle at 12% 88%,rgba(140,90,40,.12) 0 60px,transparent 62px),radial-gradient(circle at 90% 30%,rgba(140,90,40,.08) 0 90px,transparent 92px)}
+.paper,.hero,.scene,.work,.card,.day{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:var(--wob);box-shadow:6px 6px 0 var(--sh)}
+.num,.frac,.en{font-family:var(--en);letter-spacing:.04em;font-weight:400}
+svg .t{font-family:var(--en)}
+
+/* ---- press buttons: hover sinks 2px, active sinks 4px and loses its shadow ---- */
+button{font:inherit;color:var(--ink);cursor:pointer;background:var(--card);border:3px solid var(--ink);border-radius:var(--wob2);box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s,background-color .15s;-webkit-tap-highlight-color:transparent}
+button:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+button:active,button.on{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+button:focus-visible{outline:3px dashed var(--tomato);outline-offset:4px}
+
+/* ---- header: awning ---- */
+header{position:relative;background:repeating-linear-gradient(90deg,var(--tomato) 0 44px,var(--ink) 44px 47px,var(--paper) 47px 91px,var(--ink) 91px 94px);border-bottom:3px solid var(--ink);padding:12px 16px 14px}
+header::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='24'%3E%3Cpath d='M1.5 0a22 20 0 0 0 44 0' fill='%23e0482e' stroke='%232b2118' stroke-width='3'/%3E%3Cpath d='M48.5 0a22 20 0 0 0 44 0' fill='%23fbf3df' stroke='%232b2118' stroke-width='3'/%3E%3C/svg%3E") 0 -1.5px/94px 24px repeat-x;pointer-events:none}
+.bar{max-width:1240px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:var(--wob);box-shadow:4px 4px 0 var(--ink);padding:4px 16px 6px 10px;display:flex;gap:10px;align-items:center;transform:rotate(-2deg)}
+.logo svg{width:42px;height:42px}
+.logo b{display:block;font-size:26px;line-height:1.1;font-weight:400}
+.logo i{display:block;font:normal 15px/1 var(--en);letter-spacing:.08em;color:var(--tomato)}
+.stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.pill{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:var(--wob2);padding:3px 12px;font-size:16px;display:flex;gap:6px;align-items:center;box-shadow:3px 3px 0 var(--ink)}
+.pill .num{font-size:22px;line-height:1}
+.pill svg{width:22px;height:22px}
+.iconbtn{min-width:46px;height:46px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:16px}
+.iconbtn svg{width:26px;height:26px}
+
+main{max-width:1240px;margin:auto;padding:44px 16px 28px}
+
+/* ---- home ---- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:28px;position:relative}
+.hero h1{font-size:clamp(38px,6vw,58px);line-height:1.1;margin:0 0 14px;font-weight:400}
+.mark{background:linear-gradient(transparent 58%,var(--mustard) 58% 90%,transparent 90%);padding:0 4px}
+.hero p{font-size:18px;max-width:32em;margin:0 0 18px}
+.steps{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;font-size:17px}
+.tok{display:inline-grid;place-items:center;width:36px;height:36px;border:3px solid var(--ink);border-radius:50%;background:var(--mustard);font:22px/1 var(--en);flex:none}
+.bigpizza{width:100%;max-width:440px;justify-self:center;animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tape{position:absolute;width:110px;height:30px;background:rgba(242,181,51,.55);border-left:2px dashed rgba(43,33,24,.25);border-right:2px dashed rgba(43,33,24,.25);top:-16px;left:50%;transform:translateX(-50%) rotate(-3deg)}
+.days{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:34px}
+.days .day{flex:0 0 calc((100% - 54px)/4)}
+@media(max-width:860px){.days .day{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:400px){.days .day{flex-basis:100%}}
+.day{padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:5px 5px 0 var(--sh);position:relative}
+.day:nth-child(odd){rotate:-1deg}.day:nth-child(even){rotate:1deg}
+.day:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--sh)}
+.day:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--sh)}
+.day .dn{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.day .dn .tok{background:var(--tomato);color:var(--paper)}
+.day .dt{font-size:22px;line-height:1.2}
+.day .dd{font-size:15px;color:var(--muted)}
+.st{display:flex;gap:2px;margin-top:4px}.st svg{width:26px;height:26px}
+
+/* ---- play ---- */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px;align-items:start}
+.scene{padding:14px;position:relative;overflow:hidden}
+.window{position:absolute;left:14px;right:14px;top:14px;height:150px;background:var(--sky);border:3px solid var(--ink);border-radius:var(--wob2);overflow:hidden}
+.window::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 40px 14px at 30% 40%,#fff 98%,transparent) ,radial-gradient(ellipse 30px 10px at 75% 25%,#fff 98%,transparent)}
+.window::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid var(--ink)}
+.custrow{position:relative;display:flex;align-items:flex-end;gap:10px;min-height:236px;padding:0 6px}
+.cust{width:170px;flex:none;position:relative;z-index:1}
+.cust.enter{animation:enter .6s cubic-bezier(.2,1.4,.5,1)}
+@keyframes enter{from{transform:translateX(140%) rotate(8deg)}}
+.cust svg{width:100%;display:block}
+.qmark{animation:bob 1s ease-in-out infinite alternate}
+.pat{position:relative;z-index:2;display:flex;align-items:center;gap:10px;margin:12px 4px 0;font-size:15px}
+.pbar{flex:1;height:22px;border:3px solid var(--ink);border-radius:var(--wob2);background:var(--paper);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--basil);border-right:3px solid var(--ink);transition:width .25s linear,background-color .3s}
+.pbar i.mid{background:var(--mustard)}.pbar i.low{background:var(--tomato)}
+.pat .num{font-size:24px;min-width:2.2em;text-align:right}
+.pat.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mode{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.mode button{height:52px;padding:0 18px;font-size:18px;display:inline-flex;align-items:center;gap:10px}
+.mode button.on{background:var(--ink);color:var(--paper)}
+.mode .sw{width:44px;height:24px;border:3px solid currentColor;border-radius:999px;position:relative;flex:none}
+.mode .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:currentColor;transition:left .15s}
+.mode button.on .sw::after{left:22px;background:var(--mustard)}
+.mode small{font-size:15px;color:var(--muted);max-width:26em}
+.statp{margin-top:34px;padding:20px 24px;position:relative}
+.sthead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sthead h2{margin:0;font-size:28px;font-weight:400}
+.sthead small{color:var(--muted);font-size:15px}
+.sthead button{margin-left:auto;height:44px;padding:0 14px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.kpis div{border:3px dashed var(--ink);border-radius:var(--wob2);padding:6px 12px;font-size:15px}
+.kpis b{display:block;font-size:40px;line-height:1.1;color:var(--tomato)}
+.ebars{display:grid;gap:8px;margin:10px 0}
+.erow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:16px}
+.etrack{height:20px;border:3px solid var(--ink);border-radius:var(--wob2);background:var(--paper);overflow:hidden}
+.etrack i{display:block;height:100%;background:var(--tomato);border-right:3px solid var(--ink)}
+.erow .num{font-size:22px;text-align:right}
+.etip{background:#fff3b0;border:3px solid var(--ink);border-radius:var(--wob2);padding:10px 14px;margin:10px 0 0;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
+.empty{color:var(--muted);margin:10px 0 0}
+.eh{margin:16px 0 4px;font-size:19px;font-weight:400}
+@media(max-width:520px){.erow{grid-template-columns:minmax(0,1fr) 2.5em}.erow .etrack{grid-row:2;grid-column:1/3}.kpis b{font-size:30px}}
+.codebox{margin:0 0 18px;display:flex;flex-direction:column;gap:6px}
+.codebox label{font-size:16px}
+.coderow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.coderow input{width:9.5em;height:50px;font-size:26px;letter-spacing:.12em;text-transform:uppercase;padding:4px 12px 0;border:3px solid var(--ink);border-radius:var(--wob2);background:#fff;color:var(--ink);box-shadow:inset 3px 3px 0 rgba(43,33,24,.12)}
+.coderow input:focus-visible{outline:3px dashed var(--tomato);outline-offset:3px}
+.coderow button{height:50px;padding:0 16px;font-size:17px}
+.codebox small{font-size:15px;color:var(--muted);max-width:32em}
+.codechip{display:inline-block;margin-top:8px;border:2px dashed var(--ink);border-radius:var(--wob2);padding:2px 12px;font-size:16px}
+.badge .num{font-size:20px}
+.badge{background:var(--ink);color:var(--mustard);border:3px solid var(--ink);border-radius:var(--wob2);padding:3px 12px;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
+@keyframes bob{to{transform:translateY(-8px)}}
+.counter{height:26px;background:#b07040;margin:0 -14px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);position:relative;z-index:2;background-image:repeating-linear-gradient(90deg,transparent 0 80px,rgba(43,33,24,.35) 80px 82px)}
+.bubble{position:relative;z-index:1;flex:1;background:var(--card);border:3px solid var(--ink);border-radius:var(--wob);padding:10px 14px;margin-bottom:64px;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
+.bubble::before,.bubble::after{content:"";position:absolute;bottom:18px;border-style:solid;border-color:transparent}
+.bubble::before{left:-18px;border-width:9px 18px 9px 0;border-right-color:var(--ink)}
+.bubble::after{left:-12px;border-width:6px 13px 6px 0;border-right-color:var(--card);bottom:21px}
+.bubble.mad{background:#ffe6c7}.bubble.mad::after{border-right-color:#ffe6c7}
+.bubble.joy{background:#dff0cf}.bubble.joy::after{border-right-color:#dff0cf}
+.cname{font-size:14px;color:var(--muted)}
+.ticket{margin:18px 4px 4px;background:#fff;border:3px solid var(--ink);border-top:3px dashed var(--ink);border-radius:2px 2px var(--wob2);padding:16px;position:relative;rotate:-1deg;background-image:repeating-linear-gradient(transparent 0 33px,rgba(80,140,200,.18) 33px 35px)}
+.ticket::before{content:"";position:absolute;width:80px;height:24px;background:rgba(242,181,51,.55);top:-14px;right:20px;rotate:4deg}
+.ticket h3{margin:0 0 6px;font-size:16px;font-weight:400;color:var(--muted);display:flex;gap:8px;align-items:baseline}
+.ticket h3 .en{font-size:20px;color:var(--tomato)}
+.trow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:2px dashed rgba(43,33,24,.35)}
+.trow:last-child{border:0}
+.trow .ti{width:40px;height:40px;flex:none}
+.trow .tn{flex:1;font-size:21px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-size:1.55em}
+.frac span:first-child{border-bottom:3px solid currentColor;padding:0 5px 1px}
+.frac span:last-child{padding-top:2px}
+.frac.sm{font-size:1.1em}.frac.sm span:first-child{border-width:2px;padding:0 3px 1px}
+.word{font-size:22px;background:var(--mustard);border:2px solid var(--ink);border-radius:var(--wob2);padding:0 10px;rotate:-1deg;white-space:nowrap}
+.rest{color:var(--muted);font-size:15px;margin-top:6px}
+.tip{font-size:15px;margin-top:10px;background:var(--mustard);display:inline-block;padding:2px 10px;border:2px solid var(--ink);border-radius:var(--wob2);rotate:1deg}
+
+.work{padding:16px}
+.stepper{display:flex;align-items:center;margin:0 0 8px;font-size:16px}
+.stepper span{display:flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap}
+.stepper span::before{content:attr(data-n);display:grid;place-items:center;width:34px;height:34px;border:3px solid var(--ink);border-radius:50%;background:var(--paper);font:21px/1 var(--en);color:var(--ink)}
+.stepper i{flex:1;border-top:3px dashed var(--ink);margin:0 8px;opacity:.4;min-width:12px}
+.stepper span.on{color:var(--ink)}.stepper span.on::before{background:var(--tomato);color:var(--paper);transform:scale(1.15)}
+.stepper span.done::before{background:var(--basil);color:var(--paper)}
+.board{display:grid;justify-items:center}
+.peel{width:min(100%,430px);aspect-ratio:1;border-radius:50%;padding:5.5%;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(circle,transparent 63%,rgba(43,33,24,.2) 63% 64%,transparent 64%),repeating-radial-gradient(circle,#c48a52 0 9px,#b97d47 9px 11px);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.peel svg{width:100%;height:100%;display:block;cursor:crosshair;overflow:visible}
+.hintline{font-size:15px;color:var(--muted);text-align:center;min-height:23px;margin:12px 0 0}
+.tools h4{margin:16px 0 8px;font-size:17px;font-weight:400;display:flex;gap:8px;align-items:center}
+.tools h4 .tok{width:30px;height:30px;font-size:18px}
+.cuts{display:flex;flex-wrap:wrap;gap:10px}
+.cut{width:54px;height:54px;font:28px/1 var(--en);letter-spacing:.03em;padding-top:3px}
+.cut.on{background:var(--tomato);color:var(--paper)}
+.tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
+.top{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:60px;text-align:left}
+.top svg{width:38px;height:38px;flex:none}
+.top.on{background:var(--mustard)}
+.top .nm{display:block;font-size:18px;line-height:1.1}
+.top .ct{font-size:14px;color:var(--muted);display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.top.on .ct{color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:16px;min-height:44px;margin-top:10px;cursor:pointer;color:var(--ink)}
+.toggle input{appearance:none;width:26px;height:26px;margin:0;border:3px solid var(--ink);border-radius:6px 8px 5px 9px;background:var(--paper);cursor:pointer}
+.toggle input:checked{background:var(--mustard) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10l5 5 9-11' fill='none' stroke='%232b2118' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.toggle input:focus-visible{outline:3px dashed var(--tomato);outline-offset:3px}
+.actions{display:flex;gap:14px;margin-top:18px;flex-wrap:wrap}
+.btn{height:56px;padding:0 24px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn .tok{width:30px;height:30px;font-size:18px;background:var(--paper);color:var(--ink)}
+.btn.go{background:var(--basil);color:var(--paper);flex:1}
+.btn.red{background:var(--tomato);color:var(--paper)}
+.btn svg{width:24px;height:24px}
+
+/* ---- dialog ---- */
+.veil{position:fixed;inset:0;background:rgba(43,33,24,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.card{padding:20px;width:min(640px,100%);max-height:92vh;overflow:auto;position:relative;animation:pop .35s cubic-bezier(.2,1.5,.5,1);box-shadow:8px 8px 0 var(--sh)}
+@keyframes pop{from{transform:scale(.8) rotate(-4deg);opacity:0}}
+.mhead{display:flex;gap:12px;align-items:center}.mface{width:86px;flex:none}.mface svg{width:100%;display:block}
+.msay{margin:0;color:var(--muted);font-size:16px}
+.card h2{margin:0 0 4px;font-size:30px;line-height:1.15;font-weight:400}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.cmp figure{margin:0;text-align:center;border:3px dashed var(--ink);border-radius:var(--wob);padding:8px}
+.cmp figure:first-child{rotate:-1deg}.cmp figure:last-child{rotate:1deg}
+.cmp figcaption{font-size:18px;margin-bottom:4px}
+.cmp svg{width:100%;max-width:200px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+td,th{padding:6px;border-bottom:2px dashed rgba(43,33,24,.35);text-align:center}
+th{font-size:15px;color:var(--muted);font-weight:400}
+td:first-child,th:first-child{text-align:left}
+td svg{width:28px;height:28px;vertical-align:middle}
+.explain{background:#fff3b0;border:3px solid var(--ink);border-radius:var(--wob2);padding:10px 14px;margin:14px 0;font-size:17px;rotate:-.5deg;box-shadow:3px 3px 0 var(--ink)}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0}.stars svg{width:52px;height:52px}
+.stars svg:nth-child(2){translate:0 -8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:var(--wob2);z-index:60;animation:pop .25s}
+.coinfly{position:absolute;right:24px;top:24px;font:34px/1 var(--en);color:var(--mustard);-webkit-text-stroke:1.5px var(--ink);animation:fly 1.2s forwards;z-index:5}
+@keyframes fly{to{transform:translateY(-60px);opacity:0}}
+.cutline{stroke-dasharray:110;stroke-dashoffset:110;animation:draw .35s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+footer{text-align:center;font-size:14px;color:var(--tx);opacity:.75;padding:0 16px 24px}
+
+@media(max-width:860px){.play,.hero{grid-template-columns:minmax(0,1fr)}.bigpizza{max-width:280px;order:-1}}
+@media(max-width:520px){.cust{width:116px}.custrow{min-height:176px}.bubble{margin-bottom:36px;font-size:15px}.logo b{font-size:21px}.logo svg{width:34px;height:34px}.stats{margin-left:0;justify-content:flex-start}.pill{font-size:14px}.pill .num{font-size:19px}.hero{padding:20px}.stepper{font-size:14px}.stepper span{gap:4px}.stepper i{margin:0 4px}.cut{width:50px;height:50px}.card{padding:16px}.cmp{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cutline{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="rough" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="rough2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+<header>
+  <div class="bar">
+    <div class="logo"><svg viewBox="-110 -110 220 220" aria-hidden="true"><g filter="url(#rough)"><circle r="100" fill="#efac5c" stroke="#2b2118" stroke-width="9"/><circle r="78" fill="#f8d77a" stroke="#2b2118" stroke-width="5"/><circle cx="-28" cy="-25" r="17" fill="#e0482e" stroke="#2b2118" stroke-width="5"/><circle cx="34" cy="8" r="17" fill="#e0482e" stroke="#2b2118" stroke-width="5"/><circle cx="-6" cy="44" r="17" fill="#e0482e" stroke="#2b2118" stroke-width="5"/></g></svg><span><b>披薩分數店</b><i>PIZZA FRACTION SHOP</i></span></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<main id="app"><p>披薩店準備中…</p></main>
+<footer>披薩分數店 · 給小學生練習分數的小遊戲 · 客人與訂單皆為隨機產生</footer>
+
+<script>
+{
+/* ---------- data ---------- */
+const TOPS={
+  haw:{n:'夏威夷',c:'#f5c542'},
+  chs:{n:'起司',c:'#ffb81c'},
+  pep:{n:'臘腸',c:'#c9302c'},
+  veg:{n:'青椒',c:'#3e9b3a'},
+  mus:{n:'蘑菇',c:'#b98b62'}
+};
+const TKEYS=Object.keys(TOPS);
+const CUTS=[2,3,4,5,6,8,10,12];
+const DAYS=[
+  {t:'對半與四等分',d:'切成 2 片或 4 片，一種口味',dens:[2,4,4],k:[1,1],red:0},
+  {t:'八等分披薩',d:'八分之幾？兩種口味一起來',dens:[8,8,4],k:[2,2],red:0},
+  {t:'三等分與六等分',d:'奇數份也難不倒你',dens:[3,6,6],k:[1,2],red:0},
+  {t:'等值分數',d:'1/2 = 2/4 = 4/8，切幾片你決定',dens:[4,6,8,12],k:[2,2],red:1},
+  {t:'聽懂客人的話',d:'「一半」「四分之三」：把文字變成分數',dens:[2,3,4,6,8],k:[1,2],red:.8,word:1},
+  {t:'剩下的都要',d:'「1/3 臘腸，剩下的全要蘑菇」',dens:[3,4,6,8,12],k:[2,3],red:.7,rest:1},
+  {t:'大師挑戰',d:'五等分、十二等分、文字和「剩下的」混著來',dens:[5,10,12,6,8],k:[2,3],red:.5,word:.3,rest:.35}
+];
+DAYS[3].mustRed=1;
+const PEOPLE=[
+  {n:'小明',skin:'#f5c9a0',hair:'#2b1a12',h:0,shirt:'#2f7de1'},
+  {n:'阿美',skin:'#e9b48a',hair:'#3a2216',h:1,shirt:'#e0457b'},
+  {n:'王伯伯',skin:'#f0c29b',hair:'#cfcfcf',h:2,shirt:'#7a5bd6'},
+  {n:'莉莉',skin:'#ffd7b8',hair:'#e08a2b',h:3,shirt:'#18a39a'},
+  {n:'阿傑',skin:'#c98d63',hair:'#1b1210',h:4,shirt:'#f08a24'},
+  {n:'陳老師',skin:'#f3cba8',hair:'#4a2c1a',h:1,shirt:'#3b5998'},
+  {n:'小芳',skin:'#d9a07a',hair:'#1b1210',h:3,shirt:'#9c27b0'},
+  {n:'大雄',skin:'#f5c9a0',hair:'#3a2216',h:4,shirt:'#d83a28'}
+];
+const HELLO=['老闆！我要一個披薩：','你好～幫我做一個：','肚子好餓！我要：','麻煩你，我要點：'];
+const PER_DAY=5;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+/* 題目代碼：有代碼時用可重現的亂數，全班同一代碼會拿到同一組客人和訂單 */
+let RNG=Math.random;
+const hashStr=t=>{let h=1779033703^t.length;for(let i=0;i<t.length;i++){h=Math.imul(h^t.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const cleanCode=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').slice(0,8);
+const newCode=()=>Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');
+const rnd=n=>Math.floor(RNG()*n);
+const pick=a=>a[rnd(a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const F=(p,q,c='')=>`<span class="frac ${c}"><span>${p}</span><span>${q}</span></span>`;
+const fracText=(p,q)=>`${p}/${q}`;
+let store={};
+try{store=JSON.parse(localStorage.getItem('pizzaFrac')||'{}')}catch(e){}
+if(!store.v){for(const k of['best','bestHard'])if(store[k]&&store[k][4]!=null){store[k][6]=store[k][4];delete store[k][4]}store.v=2}  // 大師挑戰從第 5 天移到第 7 天
+const save=()=>{try{localStorage.setItem('pizzaFrac',JSON.stringify(store))}catch(e){}};
+
+/* ---------- sound ---------- */
+let AC=null,soundOn=store.sound!==false;
+function tone(f,d=.12,type='sine',delay=0,vol=.15){
+  if(!soundOn)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const sfx={
+  cut:()=>{tone(300,.08,'sawtooth',0,.08);tone(180,.1,'sawtooth',.06,.06)},
+  plop:()=>tone(520+Math.random()*200,.08,'triangle'),
+  erase:()=>tone(240,.08,'triangle'),
+  yay:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',i*.09)),
+  huh:()=>{tone(392,.15,'square',0,.06);tone(330,.25,'square',.15,.06)},
+  coin:()=>{tone(988,.08,'square',0,.05);tone(1318,.2,'square',.08,.05)}
+};
+
+/* ---------- hand-drawn icons (no emoji) ---------- */
+const K='#2b2118';
+const ICON={
+  star:on=>`<svg viewBox="-26 -26 52 52" aria-hidden="true"><path filter="url(#rough2)" d="M0-22l6.5 13.5 14.5 2-10.5 10 2.6 14.6L0 11.2l-13.1 6.9 2.6-14.6-10.5-10 14.5-2z" fill="${on?'#f2b533':'#fbf3df'}" stroke="${K}" stroke-width="3.2" stroke-linejoin="round"/></svg>`,
+  ok:`<svg viewBox="0 0 30 30" aria-label="對"><path filter="url(#rough2)" d="M5 16l7 7L26 6" fill="none" stroke="#4f8f3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  bad:`<svg viewBox="0 0 30 30" aria-label="錯"><path filter="url(#rough2)" d="M7 7l16 16M23 7L7 23" fill="none" stroke="#e0482e" stroke-width="5" stroke-linecap="round"/></svg>`,
+  coin:`<svg viewBox="0 0 30 30" aria-hidden="true"><g filter="url(#rough2)"><circle cx="15" cy="15" r="12" fill="#f2b533" stroke="${K}" stroke-width="3"/><path d="M15 9v12M11.5 12.5h5a2.5 2.5 0 0 1 0 5h-5" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/></g></svg>`,
+  sound:on=>`<svg viewBox="0 0 30 30" aria-hidden="true"><g filter="url(#rough2)" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v6h5l7 6V6l-7 6z" fill="#f2b533"/>${on?'<path d="M20 11q3 4 0 8M23.5 8q6 7 0 14"/>':'<path d="M20 11l7 8M27 11l-7 8"/>'}</g></svg>`,
+  house:`<svg viewBox="0 0 30 30" aria-hidden="true"><path filter="url(#rough2)" d="M4 15L15 5l11 10M7 13v12h6v-7h4v7h6V13" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  person:`<svg viewBox="0 0 30 30" aria-hidden="true"><g filter="url(#rough2)" fill="#a9d8e3" stroke="${K}" stroke-width="3"><circle cx="15" cy="10" r="5"/><path d="M5 26q0-9 10-9t10 9z"/></g></svg>`,
+  eraser:`<svg viewBox="-20 -20 40 40" aria-hidden="true"><g filter="url(#rough2)" transform="rotate(-30)" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><rect x="-15" y="-8" width="30" height="16" rx="3" fill="#f3a7a0"/><rect x="-15" y="-8" width="11" height="16" rx="3" fill="#a9d8e3"/></g></svg>`
+};
+const starsRow=k=>[0,1,2].map(i=>ICON.star(i<k)).join('');
+
+/* ---------- topping drawings ---------- */
+function hash(a,b,c){let h=(a*73856093)^(b*19349663)^(c*83492791);h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296}
+function topItem(t,x,y,s,rot){
+  const tr=`transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot|0}) scale(${s})"`;
+  switch(t){
+    case 'haw':return `<g ${tr} stroke="${K}" stroke-width="2" stroke-linejoin="round"><path d="M-10-6h19l-4 13h-11z" fill="#f7d03c"/><path d="M-5-6l2 13M3-6l-2 13" stroke-width="1.2" fill="none"/><rect x="3" y="-16" width="13" height="10" rx="2" fill="#f19aa6"/></g>`;
+    case 'pep':return `<g ${tr}><circle r="11" fill="#d23a2c" stroke="${K}" stroke-width="2.2"/><circle cx="-4" cy="-3" r="2" fill="#f4b29c"/><circle cx="4" cy="3" r="1.8" fill="#f4b29c"/><circle cx="3" cy="-5" r="1.4" fill="#f4b29c"/></g>`;
+    case 'veg':return `<g ${tr}><ellipse rx="10" ry="7" fill="none" stroke="${K}" stroke-width="6.5"/><ellipse rx="10" ry="7" fill="none" stroke="#4f9a3a" stroke-width="3.2"/><circle cx="13" cy="9" r="4.5" fill="${K}"/><circle cx="13" cy="9" r="1.6" fill="#8a6a4a"/></g>`;
+    case 'mus':return `<g ${tr} stroke="${K}" stroke-width="2" stroke-linejoin="round"><rect x="-4" y="-1" width="8" height="10" rx="3" fill="#f3e3c8"/><path d="M-12 1a12 10 0 0 1 24 0z" fill="#c99a6a"/></g>`;
+    case 'chs':return `<g ${tr}><circle r="5" fill="#ffe7a0" stroke="${K}" stroke-width="1.2" stroke-opacity=".5"/><circle cx="7" cy="4" r="3" fill="#ffe7a0" stroke="${K}" stroke-width="1.2" stroke-opacity=".5"/></g>`;
+  }
+  return '';
+}
+function topIcon(t){return `<svg viewBox="-22 -22 44 44" aria-hidden="true"><g filter="url(#rough2)"><circle r="19" fill="${t==='chs'?'#f2b533':'#fbe3a8'}" stroke="${K}" stroke-width="2.6"/>${t==='chs'?topItem('chs',-4,-3,1.4,0)+topItem('chs',5,6,1,0):topItem(t,0,1,1.1,t==='haw'?-10:0)}</g></svg>`}
+
+/* ---------- pizza svg ---------- */
+let uid=0;
+function wedge(i,n,r){
+  if(n<2)return `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`;
+  const s=2*Math.PI/n,a0=-Math.PI/2+i*s,a1=a0+s;
+  return `M0 0L${(r*Math.cos(a0)).toFixed(2)} ${(r*Math.sin(a0)).toFixed(2)}A${r} ${r} 0 ${s>Math.PI?1:0} 1 ${(r*Math.cos(a1)).toFixed(2)} ${(r*Math.sin(a1)).toFixed(2)}Z`;
+}
+function pizzaSVG(n,slices,o={}){
+  const id='p'+(uid++),s=2*Math.PI/n;
+  let defs='',body='',lines='',labels='';
+  for(let i=0;i<n;i++){
+    const t=slices[i];
+    defs+=`<clipPath id="${id}c${i}"><path d="${wedge(i,n,86)}"/></clipPath>`;
+    if(!t)continue;
+    let g='';
+    if(t==='chs'){
+      g+=`<path d="${wedge(i,n,86)}" fill="#f2b533"/>`;
+      for(let j=0;j<10;j++){const r=20+hash(i,j,n)*60,a=-Math.PI/2+i*s+s*hash(j,i,n+7);g+=topItem('chs',r*Math.cos(a),r*Math.sin(a),1+hash(j,j,i),0)}
+    }else{
+      const m=Math.max(2,Math.min(7,Math.round(14/n)+1));
+      for(let j=0;j<m;j++){
+        const r=26+((j+.5)/m)*50+(hash(i,j,n)-.5)*10;
+        const a=-Math.PI/2+i*s+s*(.2+.6*hash(j+3,i,n));
+        g+=topItem(t,r*Math.cos(a),r*Math.sin(a),n>8?.85:1.05,hash(i,j,9)*360);
+      }
+    }
+    body+=`<g clip-path="url(#${id}c${i})">${g}</g>`;
+  }
+  if(n>1)for(let i=0;i<n;i++){
+    const a=-Math.PI/2+i*s,x=(99*Math.cos(a)).toFixed(2),y=(99*Math.sin(a)).toFixed(2);
+    lines+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="${K}" stroke-width="3.2" stroke-linecap="round" class="${o.anim?'cutline':''}"/>`;
+    if(o.labels){const am=a+s/2,lr=n>8?66:58;labels+=`<g transform="translate(${(lr*Math.cos(am)).toFixed(1)} ${(lr*Math.sin(am)).toFixed(1)})"><rect x="-16" y="-12" width="32" height="24" rx="7" fill="#fffaf0" stroke="${K}" stroke-width="2"/><text class="t" text-anchor="middle" y="7" font-size="${n>9?15:18}" fill="${K}">1/${n}</text></g>`}
+  }
+  if(o.hover!=null&&n>1)lines+=`<path d="${wedge(o.hover,n,100)}" fill="#fff" opacity=".22" pointer-events="none"/>`;
+  return `<svg viewBox="-106 -106 212 212" ${o.attr||''}><defs>${defs}</defs><g filter="url(#rough)">
+    <circle r="101" fill="#e9a55a" stroke="${K}" stroke-width="3.5"/><circle r="91" fill="#d9472c" stroke="${K}" stroke-width="2"/>
+    <path d="M0-86C40-88 88-48 86 0S48 88 0 86-86 46-86 0-42-84 0-86z" fill="#f8d77a"/>
+    <circle cx="-30" cy="20" r="16" fill="#fbe7a6"/><circle cx="34" cy="-28" r="12" fill="#fbe7a6"/><circle cx="20" cy="44" r="8" fill="#eebc52"/>
+    ${body}${lines}</g>${labels}</svg>`;
+}
+
+/* ---------- customers ---------- */
+function person(p,mood){
+  const hs=`stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
+  const hair={
+    0:`<path d="M34 70q4-44 46-44t46 44q-14-18-46-18t-46 18z" fill="${p.hair}" ${hs}/>`,
+    1:`<path d="M30 140V76q0-50 50-50t50 50v64h-16V80H46v60z" fill="${p.hair}" ${hs}/>`,
+    2:`<path d="M34 86q-6-22 10-30M126 86q6-22-10-30" stroke="${K}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M34 86q-6-22 10-30M126 86q6-22-10-30" stroke="${p.hair}" stroke-width="9" fill="none" stroke-linecap="round"/>`,
+    3:`<circle cx="30" cy="72" r="16" fill="${p.hair}" ${hs}/><circle cx="130" cy="72" r="16" fill="${p.hair}" ${hs}/><path d="M36 70q2-42 44-42t44 42q-20-22-44-22t-44 22z" fill="${p.hair}" ${hs}/>`,
+    4:`<g fill="${p.hair}" ${hs}><circle cx="40" cy="62" r="11"/><circle cx="122" cy="66" r="10"/><circle cx="50" cy="44" r="16"/><circle cx="114" cy="50" r="14"/><circle cx="96" cy="36" r="16"/><circle cx="72" cy="34" r="17"/></g>`
+  }[p.h];
+  const back=p.h===1?hair:'',front=p.h===1?`<path d="M36 72q6-40 44-40t44 40q-18-16-44-16t-44 16z" fill="${p.hair}" ${hs}/>`:hair;
+  let eyes,brows,mouth,extra='';
+  if(mood==='happy'){
+    eyes=`<path d="M56 84q8-11 16 0M88 84q8-11 16 0" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    brows=`<path d="M54 66q9-6 18 0M88 66q9-6 18 0" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M60 100q20 28 40 0z" fill="#8a1d1d" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M69 110q11 7 22 0" fill="#ff8a8a"/>`;
+    extra=`<g class="qmark" fill="#e0482e" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"><path d="M138 30c-6-8-18 0-8 10l8 8 8-8c10-10-2-18-8-10z"/><path d="M20 50c-4-6-13 0-6 7l6 6 6-6c7-7-2-13-6-7z"/></g>`;
+  }else if(mood==='angry'){
+    eyes=`<circle cx="64" cy="86" r="4.5" fill="${K}"/><circle cx="96" cy="86" r="4.5" fill="${K}"/>`;
+    brows=`<path d="M52 68l22 9M108 68l-22 9" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`;
+    mouth=`<path d="M64 114q16-14 32 0" stroke="${K}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+    extra=`<g class="qmark" fill="none" stroke="#e0482e" stroke-width="4" stroke-linecap="round"><path d="M128 30q8-6 4-14M140 44q10-2 12-12M20 34q-8-6-4-14"/></g>`;
+  }else if(mood==='confused'){
+    eyes=`<circle cx="64" cy="84" r="8" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="64" cy="85" r="3.5" fill="${K}"/><path d="M89 85h15" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`;
+    brows=`<path d="M52 64q10-13 22-6" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M88 74l18-4" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`;
+    mouth=`<path d="M64 108q6-6 12 0t12 0t10-2" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    extra=`<g class="qmark" fill="#e0482e" stroke="${K}" stroke-width="2" paint-order="stroke"><text class="t" x="126" y="46" font-size="46">?</text><text class="t" x="12" y="54" font-size="30">?</text></g>`;
+  }else{
+    eyes=`<ellipse cx="64" cy="84" rx="5" ry="7" fill="${K}"/><ellipse cx="96" cy="84" rx="5" ry="7" fill="${K}"/><circle cx="66" cy="81" r="1.8" fill="#fff"/><circle cx="98" cy="81" r="1.8" fill="#fff"/>`;
+    brows=`<path d="M56 68q8-4 16 0M88 68q8-4 16 0" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M68 104q12 10 24 0" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  }
+  const glasses=p.h===2?`<g fill="none" stroke="${K}" stroke-width="3"><circle cx="64" cy="84" r="12"/><circle cx="96" cy="84" r="12"/><path d="M76 84h8"/></g>`:'';
+  return `<svg viewBox="0 0 160 200" role="img" aria-label="${p.n}"><g filter="url(#rough)">${back}
+    <path d="M22 202q0-60 58-60t58 60z" fill="${p.shirt}" ${hs}/><path d="M66 146l14 16 14-16" fill="#fffaf0" ${hs}/>
+    <rect x="70" y="122" width="20" height="24" fill="${p.skin}" ${hs}/>
+    <circle cx="30" cy="88" r="9" fill="${p.skin}" ${hs}/><circle cx="130" cy="88" r="9" fill="${p.skin}" ${hs}/>
+    <circle cx="80" cy="82" r="50" fill="${p.skin}" ${hs}/>
+    <circle cx="52" cy="101" r="8" fill="#f3a7a0" opacity="${mood==='happy'?.9:.5}"/><circle cx="108" cy="101" r="8" fill="#f3a7a0" opacity="${mood==='happy'?.9:.5}"/>
+    ${front}${brows}${eyes}${glasses}${mouth}</g>${extra}</svg>`;
+}
+
+/* ---------- order generation ---------- */
+const ZH=['零','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const wordOf=(p,q)=>p===1&&q===2&&RNG()<.7?'一半':`${ZH[q]}分之${ZH[p]}`;
+const numLab=it=>`${it.p}/${it.q}`;
+const lab=it=>it.rest?'剩下的全部':it.w?`「${it.w}」`:numLab(it);
+function translate(){
+  const o=S.order,out=[];
+  o.items.forEach(it=>{
+    if(it.w)out.push(`「${it.w}」就是 ${numLab(it)}`);
+    if(it.rest){const others=o.items.filter(x=>!x.rest);out.push(`剩下的 = 1 − ${others.map(numLab).join(' − ')} = ${numLab(it)}`)}
+  });
+  return out.length?`<b>先翻譯：</b>${out.join('；')}。<br>`:'';
+}
+function genOrder(day){
+  const D=DAYS[day];
+  for(let tries=0;tries<200;tries++){
+    const n=pick(D.dens);
+    let k=D.k[0]+rnd(D.k[1]-D.k[0]+1);k=Math.min(k,n);
+    const useRest=RNG()<(D.rest||0);
+    if(useRest)k=Math.max(k,2);
+    if(k>n)continue;
+    let T=useRest?n:k+rnd(n-k+1);    // 「剩下的」訂單：整個披薩都要有料
+    if(T===n&&k===1)T=n-1;            // 一種口味時保留原味
+    if(T<k)continue;
+    const cs=Array(k).fill(1);for(let r=T-k;r>0;r--)cs[rnd(k)]++;
+    const ts=[...TKEYS];for(let i=ts.length-1;i>0;i--){const j=rnd(i+1);[ts[i],ts[j]]=[ts[j],ts[i]]}ts.length=k;
+    const items=ts.map((t,i)=>{let p=cs[i],q=n;
+      const last=useRest&&i===k-1;
+      if(last||(D.red&&RNG()<D.red)){const g=gcd(p,q);p/=g;q/=g}
+      const it={t,p,q};
+      if(last)it.rest=1;else if(D.word&&RNG()<D.word)it.w=wordOf(p,q);
+      return it});
+    if(D.mustRed&&!items.some(it=>it.q!==n))continue;
+    if(D.word===1&&!items.some(it=>it.w&&it.p>0))continue;
+    const den=items.reduce((a,it)=>lcm(a,it.q),1);
+    if(den<2)continue;
+    const sum=items.reduce((a,it)=>a+it.p*den/it.q,0);
+    if(sum>den)continue;
+    return{items,den,plain:sum<den};
+  }
+  return{items:[{t:'chs',p:1,q:2}],den:2,plain:true};
+}
+
+/* ---------- state ---------- */
+let S={view:'home',day:0,ci:0,coins:0,stars:[],tries:0,n:1,slices:[],order:null,who:0,mood:'wait',hello:0,tool:'haw',labels:false,feedback:null,hard:false,tmax:0,timeLeft:0};
+let hover=null,justCut=false;
+
+function newCustomer(){
+  RNG=S.code?mulberry(hashStr(S.code+'|'+S.day+'|'+S.ci)()):Math.random;
+  S.order=genOrder(S.day);S.who=S.code?rnd(PEOPLE.length):(S.who+1+rnd(PEOPLE.length-1))%PEOPLE.length;
+  S.n=1;S.slices=[];S.tries=0;S.mood='wait';S.hello=rnd(HELLO.length);RNG=Math.random;S.feedback=null;S.tool=S.order.items[0].t;
+  S.tmax=35+10*S.order.items.length+(S.day>=3?10:0)+(S.order.items.some(it=>it.w||it.rest)?10:0);S.timeLeft=S.tmax;
+}
+function startDay(d){S.view='play';S.day=d;S.ci=0;S.coins=0;S.stars=[];S.errs=[];S.hard=!!store.hard;S.code=store.code||'';S.labels=!S.hard&&d<2;newCustomer();render(true)}
+
+/* ---------- evaluation ---------- */
+function counts(){const c={};S.slices.forEach(t=>{if(t)c[t]=(c[t]||0)+1});return c}
+function evaluate(){
+  const n=S.n,c=counts(),o=S.order;
+  if(n<2)return{ok:false,kind:'uncut',rows:[],extra:[]};
+  const badCut=o.items.find(it=>(it.p*n)%it.q!==0);
+  const rows=o.items.map(it=>{const need=it.p*n/it.q,have=c[it.t]||0;return{...it,need,have,ok:!badCut&&have===need}});
+  const extra=TKEYS.filter(t=>c[t]&&!o.items.some(it=>it.t===t)).map(t=>({t,have:c[t]}));
+  if(badCut)return{ok:false,kind:'cut',bad:badCut,rows,extra};
+  const wrong=rows.find(r=>!r.ok);
+  if(wrong)return{ok:false,kind:'count',bad:wrong,rows,extra};
+  if(extra.length)return{ok:false,kind:'extra',bad:extra[0],rows,extra};
+  return{ok:true,rows,extra};
+}
+function say(ev){
+  const o=S.order,n=S.n;
+  if(ev.ok){
+    const diff=o.items.some(it=>it.q!==n);
+    if(diff){const it=o.items.find(i=>i.q!==n);return `就是這個！你切成 ${n} 片，${it.p*n/it.q}/${n} 跟 ${it.p}/${it.q} 一樣多，份量剛剛好！`}
+    return '哇，跟我點的一模一樣！謝謝老闆！';
+  }
+  if(ev.kind==='uncut')return '咦？這個披薩還沒切耶…我要怎麼數「幾分之幾」？';
+  if(ev.kind==='cut'){const it=ev.bad;return `嗯…？你切成 ${n} 片，每片是 1/${n} 個。可是我的${TOPS[it.t].n}要${it.rest||it.w?'':' '}${lab(it)}，這樣怎麼數都湊不剛好耶？`}
+  if(ev.kind==='count'){const r=ev.bad;return `我的${TOPS[r.t].n}要${r.rest||r.w?'':' '}${lab(r)}，可是這裡是 ${r.have}/${n}…${r.have>r.need?'太多了吧？':'好像不夠耶？'}`}
+  return `欸？我沒有點${TOPS[ev.bad.t].n}啊…？`;
+}
+function explain(ev){return translate()+explain0(ev)}
+function explain0(ev){
+  const o=S.order,n=S.n;
+  const good=CUTS.filter(c=>o.items.every(it=>(it.p*c)%it.q===0));
+  if(ev.kind==='uncut')return `先按「切幾片」把披薩分成相同大小的片數。這位客人點的分母是 ${[...new Set(o.items.map(i=>i.q))].join('、')}，可以切成 ${good.join('、')} 片。`;
+  if(ev.kind==='cut'){const it=ev.bad;return `分母 ${it.q} 表示把披薩平分成 ${it.q} 片；分子 ${it.p} 表示拿其中 ${it.p} 片。切成 ${n} 片的話，${it.p}/${it.q} 要放 ${(it.p*n/it.q).toFixed(2).replace(/\.?0+$/,'')} 片——不是整數，所以做不到。試試切成 ${good.join('、')} 片！`}
+  if(ev.kind==='count'){const r=ev.bad;return `${r.p}/${r.q} 個披薩，在 ${n} 等分的披薩上就是 ${r.need} 片（${r.need}/${n}）。現在放了 ${r.have} 片，要${r.have>r.need?'拿掉':'再加'} ${Math.abs(r.have-r.need)} 片。`}
+  if(ev.kind==='extra')return `客人沒點${TOPS[ev.bad.t].n}，沒點到的片數要保持「原味」。選橡皮擦把它刷掉吧！`;
+  const it=o.items.find(i=>i.q!==n);
+  return it?`你切成 ${n} 片，${it.p}/${it.q} = ${it.p*n/it.q}/${n}。分子分母同乘一個數，大小不變——這就是「等值分數」！`:`每片都是 1/${n} 個披薩，數一數有幾片，就是幾分之幾。`;
+}
+
+/* ---------- render ---------- */
+function stats(){
+  const el=$('#stats');
+  const snd=`<button class="iconbtn" id="snd" aria-label="${soundOn?'關閉':'打開'}音效">${ICON.sound(soundOn)}</button>`;
+  if(S.view==='home'){el.innerHTML=snd;return}
+  el.innerHTML=`${S.code?`<span class="badge">代碼 <span class="num">${S.code}</span></span>`:''}${S.hard?'<span class="badge">挑戰模式</span>':''}<span class="pill">第 <span class="num">${S.day+1}</span> 天</span><span class="pill" aria-label="客人">${ICON.person}<span class="num">${Math.min(S.ci+1,PER_DAY)}/${PER_DAY}</span></span><span class="pill" aria-label="金幣">${ICON.coin}<span class="num">${S.coins}</span></span>${snd}<button class="iconbtn" id="home">${ICON.house}菜單</button>`;
+}
+function home(){
+  const best=(store.hard?store.bestHard:store.best)||{};
+  $('#app').innerHTML=`<section class="hero"><span class="tape"></span>
+    <div>
+      <h1>切對份數，<br>客人就<span class="mark">笑了</span></h1>
+      <p>客人會點「3/8 個夏威夷、2/8 個起司」。先把披薩平均切好，再把配料放到對的片數上，最後出餐！切錯了？客人會一臉困惑，還會把他點的和你做的並排給你看。</p>
+      <ol class="steps"><li><span class="tok">1</span>切成幾片（分母）</li><li><span class="tok">2</span>放幾片料（分子）</li><li><span class="tok">3</span>出餐！</li></ol>
+      <div class="mode"><button id="hard" class="${store.hard?'on':''}" aria-pressed="${!!store.hard}"><span class="sw"></span>挑戰模式：${store.hard?'開':'關'}</button><small>${store.hard?'不顯示分數、不能開 1/n 標籤，客人有耐心時間，做錯會扣時間。':'練習模式：配料按鈕會即時顯示分數，可以慢慢做。'}</small></div>
+      <div class="codebox"><label for="code">題目代碼</label>
+        <div class="coderow"><input id="code" class="num" maxlength="8" autocomplete="off" spellcheck="false" placeholder="例如 K7QX2" value="${store.code||''}"><button id="codeApply">套用</button><button id="codeNew">產生新代碼</button>${store.code?'<button id="codeClear">清除</button>':''}</div>
+        <small>${store.code?`目前代碼 <b class="num">${store.code}</b>：輸入同一個代碼的人，每一天的客人和訂單都一樣。`:'老師可以產生一個代碼給全班，大家輸入後就會拿到同一組題目；沒有代碼時每次都隨機。'}</small></div>
+      <button class="btn red" id="go0">開店！從第 1 天開始</button>
+    </div>
+    ${pizzaSVG(8,['haw','haw','haw','chs','chs',0,0,0],{attr:'class="bigpizza" aria-hidden="true"'})}
+  </section>
+  <div class="days">${DAYS.map((d,i)=>`<button class="day" data-day="${i}"><span class="dn"><span class="tok">${i+1}</span>第 ${i+1} 天</span><span class="dt">${d.t}</span><span class="dd">${d.d}</span><span class="st" aria-label="${store.hard?'挑戰模式':''}最佳 ${best[i]||0} 顆星">${starsRow(best[i]||0)}</span></button>`).join('')}</div>${statsPanel()}`;
+}
+function ticket(){
+  const o=S.order;
+  return `<div class="ticket"><h3><span class="en">ORDER</span>訂單 · 一個披薩</h3>${o.items.map(it=>`<div class="trow"><span class="ti">${topIcon(it.t)}</span><span class="tn">${TOPS[it.t].n}</span>${it.rest?'<span class="word">剩下的全部</span>':it.w?`<span class="word">${it.w}</span>`:F(it.p,it.q)}</div>`).join('')}
+    ${o.plain?'<div class="rest">其餘的片數：原味（不放料）</div>':'<div class="rest">整個披薩都要有料喔</div>'}
+    ${S.day>=3?'<div class="tip">小提示：份量對就好，切幾片由你決定！</div>':''}</div>`;
+}
+function stepState(){const c=counts(),any=Object.keys(c).length;return S.n<2?0:any?2:1}
+function play(enter){
+  const p=PEOPLE[S.who],c=counts(),st=stepState();
+  const mood=S.mood,bubbleCls=mood==='happy'?'joy':mood==='confused'?'mad':'';
+  const words=S.feedback?(S.feedback.say||'今天謝謝光臨，明天見！'):HELLO[S.hello];
+  $('#app').innerHTML=`<section class="play">
+    <div class="scene" id="scene">
+      <div class="window"></div>
+      <div class="custrow">
+        <div class="cust ${enter?'enter':''}">${person(p,mood)}</div>
+        <div class="bubble ${bubbleCls}" aria-live="polite"><div class="cname">${p.n}</div>${words}</div>
+      </div>
+      <div class="counter"></div>
+      ${S.hard?`<div class="pat" id="pat"><span>耐心</span><div class="pbar"><i id="pfill"></i></div><span class="num" id="psec"></span></div>`:''}
+      ${ticket()}
+    </div>
+    <div class="work">
+      <div class="stepper"><span data-n="1" class="${st===0?'on':'done'}">切披薩</span><i></i><span data-n="2" class="${st===1?'on':st>1?'done':''}">放配料</span><i></i><span data-n="3" class="${st===2?'on':''}">出餐</span></div>
+      <div class="board"><div class="peel" id="peel">${pizzaSVG(S.n,S.slices,{labels:S.labels,hover,anim:justCut,attr:'id="pz" aria-label="披薩，切成 '+S.n+' 片"'})}</div>
+      <p class="hintline" id="hl">${S.n<2?'先選下面「切成幾片」':'點一下或用手指滑過一片片披薩來放料'}</p></div>
+      <div class="tools">
+        <h4><span class="tok">1</span>切成幾片？</h4>
+        <div class="cuts">${CUTS.map(n=>`<button class="cut ${S.n===n?'on':''}" data-cut="${n}" aria-label="切成 ${n} 片">${n}</button>`).join('')}</div>
+        <h4><span class="tok">2</span>選配料，點披薩片放上去</h4>
+        <div class="tops">${TKEYS.map(t=>`<button class="top ${S.tool===t?'on':''}" data-top="${t}" aria-pressed="${S.tool===t}">${topIcon(t)}<span><span class="nm">${TOPS[t].n}</span><span class="ct">${S.hard?'自己數數看':S.n>1?`${c[t]||0} 片 = ${F(c[t]||0,S.n,'sm')}${c[t]&&gcd(c[t],S.n)>1?` = ${F(c[t]/gcd(c[t],S.n),S.n/gcd(c[t],S.n),'sm')}`:''}`:'—'}</span></span></button>`).join('')}
+          <button class="top ${S.tool==='erase'?'on':''}" data-top="erase" aria-pressed="${S.tool==='erase'}">${ICON.eraser}<span><span class="nm">原味</span><span class="ct">刷掉配料</span></span></button>
+        </div>
+        ${S.hard?'':`<label class="toggle"><input type="checkbox" id="lab" ${S.labels?'checked':''}> 在每片上顯示 1/${S.n>1?S.n:'n'}</label>`}
+        <div class="actions"><button class="btn" id="clear">全部清掉</button><button class="btn go" id="serve"><span class="tok">3</span>出餐！</button></div>
+      </div>
+    </div></section>`;
+  justCut=false;
+  bindPizza();drawPatience();
+}
+function render(enter){stats();S.view==='home'?home():play(enter);modal()}
+
+function modal(){
+  document.querySelector('.veil')?.remove();
+  const f=S.feedback;if(!f||!f.open)return;
+  const v=document.createElement('div');v.className='veil';
+  if(f.type==='end'){
+    const best=dayStars();
+    v.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><span class="tape"></span><h2 id="mt">第 ${S.day+1} 天打烊！</h2>
+      <div class="stars" aria-label="${best} 顆星">${starsRow(best)}</div>
+      <p style="text-align:center;font-size:18px">今天服務了 ${PER_DAY} 位客人，賺了 <b class="num" style="font-size:26px">${S.coins}</b> 枚金幣。<br>${best===3?'每位客人都吃得好開心！':'多練習幾次，你會越切越準！'}${S.hard?`<br>有 ${S.stars.filter(x=>!x).length} 位客人等太久走掉了。`:''}${S.code?`<br><span class="codechip">題目代碼 <b class="num">${S.code}</b> · 第 ${S.day+1} 天${S.hard?' · 挑戰模式':''}</span>`:''}</p>
+      <h3 class="eh">今天的錯誤</h3>${(S.errs||[]).length?errBars((S.errs||[]).reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})):'<p class="etip">今天一次都沒錯！</p>'}
+      <div class="actions"><button class="btn" id="again">再玩一次</button>${S.day<DAYS.length-1?`<button class="btn go" id="next">前往第 ${S.day+2} 天</button>`:`<button class="btn go" id="tohome">回菜單</button>`}</div></div>`;
+  }else if(f.type==='left'){
+    const o=S.order,n=S.n,ord=orderSlices();
+    v.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><span class="tape"></span>
+      <div class="mhead"><span class="mface">${person(PEOPLE[S.who],'angry')}</span><div><h2 id="mt">客人等太久，走掉了…</h2><p class="msay">「${f.say}」</p></div></div>
+      <div class="cmp"><figure><figcaption>我點的</figcaption>${pizzaSVG(o.den,ord,{labels:true})}</figure><figure><figcaption>你做到一半的</figcaption>${pizzaSVG(n,S.slices,{labels:n>1})}</figure></div>
+      <div class="explain">${translate()}這位客人點的是 ${o.items.map(it=>`${it.p}/${it.q} 個${TOPS[it.t].n}`).join('、')}，可以切成 ${CUTS.filter(c=>o.items.every(it=>(it.p*c)%it.q===0)).join('、')} 片。小訣竅：先看所有分母，找它們的公倍數來決定切幾片，再數片數放料。</div>
+      <div class="actions"><button class="btn go" id="next">${S.ci+1>=PER_DAY?'打烊結算':'下一位客人'}</button></div></div>`;
+  }else{
+    const ev=f.ev,n=S.n,o=S.order;
+    const ord=orderSlices();
+    const rows=[...ev.rows.map(r=>`<tr><td>${TOPS[r.t].n}</td><td>${r.rest?'剩下的 = ':r.w?`${r.w} = `:''}${F(r.p,r.q,'sm')}</td><td>${n>1?F(r.have,n,'sm'):'沒切'}</td><td>${r.ok?ICON.ok:ICON.bad}</td></tr>`),
+      ...ev.extra.map(e=>`<tr><td>${TOPS[e.t].n}</td><td>沒點</td><td>${F(e.have,n,'sm')}</td><td>${ICON.bad}</td></tr>`)].join('');
+    v.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><span class="tape"></span>
+      <div class="mhead"><span class="mface">${person(PEOPLE[S.who],ev.ok?'happy':'confused')}</span><div><h2 id="mt">${ev.ok?'客人好滿意！':`${PEOPLE[S.who].n}一臉困惑…`}</h2><p class="msay">「${f.say}」</p></div></div>
+      ${ev.ok?`<div class="stars" aria-label="${f.stars} 顆星">${starsRow(f.stars)}</div>`:''}
+      <div class="cmp"><figure><figcaption>我點的</figcaption>${pizzaSVG(o.den,ord,{labels:true})}</figure><figure><figcaption>你做的</figcaption>${pizzaSVG(n,S.slices,{labels:n>1})}</figure></div>
+      ${ev.kind==='uncut'?'':`<table><thead><tr><th>配料</th><th>點的</th><th>你做的</th><th></th></tr></thead><tbody>${rows}</tbody></table>`}
+      <div class="explain">${explain(ev)}</div>
+      <div class="actions">${ev.ok?`<button class="btn go" id="next">${S.ci+1>=PER_DAY?'打烊結算':'下一位客人'}</button>`:`<button class="btn go" id="fix">回去修改披薩</button>`}</div></div>`;
+  }
+  document.body.appendChild(v);
+  v.querySelector('.btn.go')?.focus();
+}
+
+/* ---------- pizza interaction ---------- */
+function sliceAt(e){
+  const svg=$('#pz');if(!svg||S.n<2)return null;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+  if(Math.hypot(q.x,q.y)>102)return null;
+  let a=Math.atan2(q.y,q.x)+Math.PI/2;if(a<0)a+=2*Math.PI;
+  return Math.floor(a/(2*Math.PI/S.n))%S.n;
+}
+let stroke=null;
+function redrawPizza(){
+  const peel=$('#peel');if(!peel)return;
+  peel.innerHTML=pizzaSVG(S.n,S.slices,{labels:S.labels,hover,attr:'id="pz" aria-label="披薩，切成 '+S.n+' 片"'});
+  const c=counts();
+  if(!S.hard)document.querySelectorAll('[data-top]').forEach(b=>{const t=b.dataset.top;if(t==='erase')return;
+    b.querySelector('.ct').innerHTML=`${c[t]||0} 片 = ${F(c[t]||0,S.n,'sm')}${c[t]&&gcd(c[t],S.n)>1?` = ${F(c[t]/gcd(c[t],S.n),S.n/gcd(c[t],S.n),'sm')}`:''}`});
+  const st=stepState();document.querySelectorAll('.stepper span').forEach((s,i)=>s.className=i===st?'on':i<st?'done':'');
+}
+function apply(i){
+  if(i==null||stroke.seen.has(i))return;stroke.seen.add(i);
+  const nv=stroke.mode==='erase'?0:S.tool;
+  if(S.slices[i]===nv)return;
+  S.slices[i]=nv;nv?sfx.plop():sfx.erase();redrawPizza();
+}
+function bindPizza(){
+  const peel=$('#peel');
+  peel.addEventListener('pointerdown',e=>{
+    if(S.n<2){toast('先選「切成幾片」再放料喔！');sfx.huh();return}
+    const i=sliceAt(e);if(i==null)return;
+    peel.setPointerCapture(e.pointerId);
+    stroke={seen:new Set(),mode:(S.tool==='erase'||S.slices[i]===S.tool)?'erase':'paint'};
+    apply(i);e.preventDefault();
+  });
+  peel.addEventListener('pointermove',e=>{
+    const i=sliceAt(e);
+    if(stroke)apply(i);
+    else if(e.pointerType==='mouse'&&i!==hover){hover=i;redrawPizza()}
+  });
+  const end=()=>{stroke=null};
+  peel.addEventListener('pointerup',end);peel.addEventListener('pointercancel',end);
+  peel.addEventListener('pointerleave',()=>{if(hover!=null){hover=null;redrawPizza()}});
+}
+
+function toast(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------- actions ---------- */
+function serve(){
+  S.tries++;
+  const ev=evaluate();
+  S.mood=ev.ok?'happy':'confused';
+  if(ev.ok)logDone(S.tries===1);else logErr(classify(ev));
+  let stars=0;
+  if(ev.ok){stars=S.hard?(S.tries===1?(S.timeLeft>=S.tmax/2?3:2):1):S.tries===1?3:S.tries===2?2:1;S.stars.push(stars);const gain=10+stars*5+(S.hard?Math.ceil(S.timeLeft/5):0);S.coins+=gain;sfx.yay();setTimeout(sfx.coin,450);
+    setTimeout(()=>{const sc=$('#scene');if(sc){const d=document.createElement('div');d.className='coinfly';d.textContent='+'+gain;sc.appendChild(d)}},50)}
+  else{sfx.huh();if(S.hard){S.timeLeft=Math.max(1,S.timeLeft-8);setTimeout(()=>$('#pat')?.classList.add('shake'),30)}}
+  S.feedback={ev,stars,say:say(ev),open:false};
+  render();
+  setTimeout(()=>{if(S.feedback&&S.feedback.ev===ev){S.feedback.open=true;modal()}},ev.ok?900:1100);
+}
+/* ---------- 錯誤統計 ---------- */
+const ERR={
+  uncut:{n:'沒切就出餐',tip:'先把披薩平均切成「分母」那麼多片，才數得出幾分之幾。'},
+  cut:{n:'切的片數不對',tip:'分母代表平分成幾片；訂單有好幾個分母時，要找它們的公倍數來切。'},
+  equiv:{n:'換了切法卻沒換算',tip:'例如 1/2 切成 8 片要放 4 片，不是 1 片：分子分母要同乘一個數（1/2 = 4/8）。'},
+  more:{n:'料放太多（分子太大）',tip:'放之前先算「要幾片」，放完再數一次。'},
+  less:{n:'料放太少（分子太小）',tip:'放之前先算「要幾片」，放完再數一次。'},
+  word:{n:'看錯文字分數',tip:'「四分之三」是 3/4：「分之」前面是分母（切幾片），後面是分子（放幾片）。'},
+  rest:{n:'「剩下的」算錯',tip:'剩下的 = 1 − 其他口味。先把其他口味換成同一個分母再相減。'},
+  extra:{n:'放了客人沒點的料',tip:'沒點到的片數要保持原味，看清楚點餐單上的每一種口味。'},
+  timeout:{n:'等太久客人走掉',tip:'先找分母決定切法，再一口氣滑過要放料的片數，會快很多。'}
+};
+function classify(ev){
+  if(ev.kind==='uncut')return 'uncut';
+  if(ev.kind==='extra')return 'extra';
+  const it=ev.bad;
+  if(ev.kind==='cut')return it.w&&S.n===it.p?'word':'cut';
+  if(it.rest)return 'rest';
+  if(it.w&&(it.have===it.q||S.n===it.p))return 'word';
+  if(S.n!==it.q&&it.have===it.p)return 'equiv';
+  return it.have>it.need?'more':'less';
+}
+const stat=()=>store.stat=store.stat||{served:0,first:0,errs:{}};
+function logErr(k){S.errs=S.errs||[];S.errs.push(k);const t=stat();t.errs[k]=(t.errs[k]||0)+1;save()}
+function logDone(firstTry){const t=stat();t.served++;if(firstTry)t.first++;save()}
+function errBars(counts){
+  const pri=['equiv','word','rest','cut','more','less','extra','uncut','timeout'];  // 次數一樣時，觀念類的錯誤排前面
+  const ks=Object.keys(counts).filter(k=>counts[k]).sort((a,b)=>counts[b]-counts[a]||pri.indexOf(a)-pri.indexOf(b));
+  if(!ks.length)return '';
+  const max=counts[ks[0]];
+  return `<div class="ebars">${ks.map(k=>`<div class="erow"><span class="elab">${ERR[k].n}</span><span class="etrack"><i style="width:${(counts[k]/max*100).toFixed(0)}%"></i></span><b class="num">${counts[k]}</b></div>`).join('')}</div>
+    <div class="etip"><b>最需要加強：${ERR[ks[0]].n}</b><br>${ERR[ks[0]].tip}</div>`;
+}
+function statsPanel(){
+  const t=stat(),tot=Object.values(t.errs).reduce((a,b)=>a+b,0);
+  return `<section class="statp paper" aria-labelledby="sth"><span class="tape"></span>
+    <div class="sthead"><h2 id="sth">錯誤統計</h2><small>這台裝置上所有關卡累計</small>${t.served||tot?`<button id="statReset">${resetArm?'確定要清除？再按一次':'清除統計'}</button>`:''}</div>
+    ${t.served||tot?`<div class="kpis"><div><b class="num">${t.served}</b>位客人</div><div><b class="num">${t.served?Math.round(t.first/t.served*100):0}%</b>第一次就做對</div><div><b class="num">${tot}</b>次出錯</div></div>
+      ${tot?errBars(t.errs):'<p class="etip">到目前為止一次都沒錯，太厲害了！</p>'}`:'<p class="empty">還沒有資料。玩一天之後，這裡會列出最常錯的地方和建議。</p>'}
+  </section>`;
+}
+let resetArm=false;
+function dayStars(){const tot=S.stars.reduce((a,b)=>a+b,0);return tot>=PER_DAY*3-1?3:tot>=PER_DAY*2?2:tot>=PER_DAY?1:0}
+function orderSlices(){const o=S.order,ord=[];o.items.forEach(it=>{for(let i=0;i<it.p*o.den/it.q;i++)ord.push(it.t)});while(ord.length<o.den)ord.push(0);return ord}
+/* ---------- challenge mode: patience timer ---------- */
+function drawPatience(){
+  const fl=$('#pfill');if(!fl)return;
+  const r=Math.max(0,S.timeLeft/S.tmax);
+  fl.style.width=(r*100).toFixed(1)+'%';fl.className=r<.25?'low':r<.5?'mid':'';
+  $('#psec').textContent=Math.ceil(Math.max(0,S.timeLeft));
+}
+function customerLeaves(){
+  S.timeLeft=0;S.mood='angry';S.stars.push(0);sfx.huh();logErr('timeout');logDone(false);
+  S.feedback={type:'left',say:pick(['等太久了啦！我不吃了…','肚子好餓…我去別家買了！','怎麼還沒好？我先走了！']),open:false};
+  render();
+  setTimeout(()=>{if(S.feedback?.type==='left'){S.feedback.open=true;modal()}},1100);
+}
+let last=performance.now();
+setInterval(()=>{
+  const now=performance.now(),dt=(now-last)/1000;last=now;
+  if(S.view!=='play'||!S.hard||S.feedback||document.hidden)return;
+  S.timeLeft-=dt;
+  if(S.timeLeft<=0)customerLeaves();else drawPatience();
+},200);
+function next(){
+  S.ci++;
+  if(S.ci>=PER_DAY){const best=dayStars(),k=S.hard?'bestHard':'best';
+    store[k]=store[k]||{};store[k][S.day]=Math.max(store[k][S.day]||0,best);save();
+    S.feedback={type:'end',open:true};render();return}
+  newCustomer();render(true);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,input');if(!b)return;
+  if(b.id==='snd'){soundOn=!soundOn;store.sound=soundOn;save();stats();return}
+  if(b.id==='home'||b.id==='tohome'){S.view='home';S.feedback=null;render();return}
+  if(b.id==='go0'){startDay(0);return}
+  if(b.id==='hard'){store.hard=!store.hard;save();render();return}
+  if(b.id==='statReset'){if(resetArm){store.stat={served:0,first:0,errs:{}};resetArm=false;save();toast('統計已清除')}else{resetArm=true;setTimeout(()=>{if(resetArm){resetArm=false;if(S.view==='home')render()}},4000)}render();return}
+  if(b.id==='codeApply'){applyCode($('#code').value);return}
+  if(b.id==='codeNew'){applyCode(newCode());return}
+  if(b.id==='codeClear'){applyCode('');return}
+  if(b.dataset.day){startDay(+b.dataset.day);return}
+  if(b.id==='again'){startDay(S.day);return}
+  if(b.id==='next'){if(S.feedback?.type==='end')startDay(S.day+1);else next();return}
+  if(b.id==='fix'){S.feedback=null;S.mood='wait';render();return}
+  if(b.id==='lab'){S.labels=b.checked;redrawPizza();return}
+  if(b.dataset.cut){
+    const n=+b.dataset.cut;if(n===S.n)return;
+    const had=S.slices.some(Boolean);
+    S.n=n;S.slices=Array(n).fill(0);justCut=true;hover=null;sfx.cut();
+    if(S.mood==='confused'){S.mood='wait';S.feedback=null}
+    render();if(had)toast('重新切了，配料也清掉囉');return}
+  if(b.dataset.top){S.tool=b.dataset.top;document.querySelectorAll('[data-top]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});return}
+  if(b.id==='clear'){S.slices=Array(S.n).fill(0);sfx.erase();redrawPizza();return}
+  if(b.id==='serve'){serve();return}
+});
+function applyCode(v){
+  const c=cleanCode(v);
+  if(v&&c.length<3){toast('代碼至少要 3 個英文字母或數字');return}
+  store.code=c;save();
+  try{if(c)location.hash=c;else if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  render();toast(c?`已套用代碼 ${c}`:'已清除代碼，題目會隨機出');
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='code'){applyCode(e.target.value);return}
+  if(e.key==='Escape'&&S.feedback?.open&&S.feedback.ev&&!S.feedback.ev.ok){S.feedback=null;S.mood='wait';render()}
+});
+
+/* ---------- boot (keeps the game across page reloads) ---------- */
+const hot=window.claude?.hot;
+{const h=cleanCode(location.hash.slice(1));if(/^#[A-Za-z0-9]{3,8}$/.test(location.hash)&&h&&!/^(SETTINGS|SIDEBAR|CUSTOMIZE|UPGRADE|DOWNLOADS)$/.test(h)){store.code=h;save()}}
+function boot(d){
+  if(d&&d.S&&d.S.view){S=d.S;if(S.feedback)S.feedback.open=!!S.feedback.ev||S.feedback.type==='end'||S.feedback.type==='left'}
+  render();
+}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
