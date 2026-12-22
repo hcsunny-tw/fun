@@ -33,17 +33,15 @@ button:active,button[aria-pressed=true]{transform:translate(4px,4px);box-shadow:
 button[aria-pressed=true]{background:var(--mus);color:#2b2118}
 button:focus-visible,input:focus-visible,#clk:focus-visible{outline:3px dashed var(--red);outline-offset:4px}
 
-header{padding-block:18px 6px}
-.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px}
+header{padding-block:14px 14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 h1{margin:0;font:400 clamp(36px,6vw,52px)/1.05 var(--d);letter-spacing:.04em;color:var(--red);text-shadow:3px 3px 0 var(--sh)}
 h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;letter-spacing:.18em;color:var(--teal);text-shadow:none;margin-bottom:4px}
 .tabs,.seg{display:flex;flex-wrap:wrap;gap:10px}
 .tabs button{font-size:22px;padding-inline:20px}
-.opts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding-block:14px 16px}
-.opts button{font-size:17px;min-height:42px;padding-inline:12px}
-.opts label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}
-.opts input{appearance:none;width:24px;height:24px;border:3px solid var(--ink);border-radius:5px 3px 6px 2px;background:var(--card);display:grid;place-items:center;margin:0}
-.opts input:checked::after{content:"";width:12px;height:7px;border:solid var(--red);border-width:0 0 4px 4px;transform:rotate(-45deg) translate(1px,-1px)}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}
+.chk input{appearance:none;width:24px;height:24px;border:3px solid var(--ink);border-radius:5px 3px 6px 2px;background:var(--card);display:grid;place-items:center;margin:0}
+.chk input:checked::after{content:"";width:12px;height:7px;border:solid var(--red);border-width:0 0 4px 4px;transform:rotate(-45deg) translate(1px,-1px)}
 
 .scene{line-height:0;border-block:3px solid var(--ink);background:var(--sky)}
 .scene svg{width:100%;height:clamp(120px,min(25vw,22vh),260px);display:block}
@@ -54,7 +52,6 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 
 .game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-block:28px 32px}
 @media(max-width:699px){.game{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:700px) and (max-width:1100px){.game{gap:20px;padding-block:22px 28px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.card{padding:20px 16px 16px}}
 .card{container-type:inline-size;position:relative;background:var(--card);border:3px solid var(--ink);border-radius:var(--wob2);padding:22px 20px 20px;box-shadow:6px 6px 0 var(--sh)}
 .card::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:26px;margin-left:-55px;background:#f2b63288;border:1px solid #c9922066;transform:rotate(-3deg)}
 
@@ -88,9 +85,10 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 .stamp.g{color:var(--ok);border-color:var(--ok)}
 .stamp.pop{animation:stp .35s cubic-bezier(.3,1.6,.5,1)}@keyframes stp{0%{transform:rotate(-10deg) scale(2.4);opacity:0}100%{transform:rotate(-10deg) scale(1);opacity:1}}
 .tools{display:flex;gap:10px;margin-left:auto;align-self:center}
-@media(max-width:1200px){header{padding-top:12px}h1{font-size:clamp(32px,4.6vw,44px)}h1 small{font-size:18px}.tabs button{font-size:20px;padding-inline:14px}.opts{padding-block:10px 12px}}
+@media(max-width:1200px){header{padding-block:10px}h1{font-size:clamp(28px,4.2vw,40px)}h1 small{display:none}.tabs{gap:8px}.tabs button{font-size:19px;padding-inline:12px}}
 .tools button{display:inline-flex;align-items:center;gap:8px;font-size:18px}
-.tools svg{width:22px;height:22px;flex:none}
+.tools svg,#snd svg{width:22px;height:22px;flex:none}
+#snd{display:inline-flex;align-items:center;gap:8px;font-size:18px}
 #snd .off{display:none}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=false] .off{display:inline}
 .rules{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:12px;text-align:left}
 .rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
@@ -121,7 +119,7 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 .panel h2{margin:0 0 4px;font-weight:400;font-size:26px}
 .panel .sub{margin:0 0 14px;color:var(--mute);font-size:17px}
 .clockbox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-#clk{width:min(100%,320px,max(230px,100vh - 500px));aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%}
+#clk{width:min(100%,320px);aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%}
 #clk text{font:400 24px "Bangers",cursive;fill:#2b2118;text-anchor:middle;dominant-baseline:central}
 .readout{font:400 36px/1.1 var(--d);letter-spacing:.05em;min-height:40px}
 .turned{font-size:17px;color:var(--mute);min-height:24px}
@@ -137,24 +135,45 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 .msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px) rotate(-.5deg)}75%{transform:translateX(8px) rotate(.5deg)}}
 
-.teach{padding-block:0 40px;color:var(--mute);font-size:17px}
-.teach h2{color:var(--ink);font-weight:400;font-size:24px;margin:0 0 6px}
-.teach ul{margin:0;padding-left:22px}
+.teach{text-align:left;margin:0 0 16px;color:var(--mute);font-size:16px}
+.teach summary{cursor:pointer;color:var(--ink);font-size:19px;min-height:44px;display:flex;align-items:center}
+.teach ul{margin:4px 0 0;padding-left:22px}
 .over{position:fixed;inset:0;background:#1f1b16cc;display:grid;place-items:center;padding:16px;z-index:9}
 .over .card{max-width:440px;width:100%;text-align:center}
 .over h2{font-weight:400;font-size:28px;margin:4px 0 0}
 .over .big{font:400 52px/1.1 var(--d);color:var(--red);margin:4px 0;text-shadow:3px 3px 0 var(--sh)}
 .over #again{width:100%;background:var(--red);color:#fff;font-size:24px}
 .badge{width:130px;height:130px;margin:4px auto 0;transform:rotate(-8deg)}
-@media(max-height:880px) and (min-width:700px){.clockbox .sub{display:none}.clockbox{gap:8px}.readout{font-size:30px;min-height:34px}}
-@media(min-width:900px) and (max-height:900px){
+
+/* 設定視窗 */
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:10px;border-bottom:2px dashed var(--line);text-align:left}
+.srow>span{width:3em;color:var(--mute)}
+#setD .seg button{font-size:18px;min-height:44px;padding-inline:12px}
+.note{color:var(--mute);font-size:15px;margin:12px 0 14px}
+#setOk{width:100%;background:var(--red);color:#fff;font-size:22px}
+.tools button{min-width:48px}
+@media(max-width:900px){.tools .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tools button{padding-inline:10px}.tools{gap:8px}.bar{gap:10px 14px}}
+.scene.low .stn{transform:scale(.74)}.scene.low .sun{transform:translate(-40px,46px) scale(.7)}
+.fit{transform-origin:0 0}
+
+/* 平板與電腦：整頁剛好一個畫面，不上下捲動 */
+@media(min-width:700px) and (min-height:560px){
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ header,.scene{flex:none}
+ .scene svg{height:clamp(84px,15vh,220px)}
+ .game{flex:1;min-height:0;width:100%;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:20px;padding-block:20px 14px}
+ .game .card{min-height:0;height:100%;padding:18px 16px 14px}
+ .game .card.tight{overflow:auto}
+ .clockbox h2,.clockbox .sub{display:none}
+ .prog{margin-bottom:12px}.story{margin-bottom:14px}.hint{margin-top:14px}
+}
+/* 作答卡夠寬時（橫放）：時鐘在左、撥針按鈕在右 */
+@container (min-width:430px){
  .clockbox{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"c r" "c t" "c n";align-items:center;column-gap:16px;row-gap:6px}
-#clk{grid-area:c;width:clamp(200px,min(100vh - 470px,58cqi),300px)}.readout{grid-area:r}.turned{grid-area:t}
+ #clk{grid-area:c;width:clamp(200px,56cqi,300px)}.readout{grid-area:r}.turned{grid-area:t}
  .nudge{grid-area:n;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:10px}
- .btns{margin-top:14px}.clockbox h2,.clockbox .sub{display:none}}
-@media(min-width:700px) and (max-width:1200px){.clockbox h2,.clockbox .sub,.panel .sh2{display:none}}
-@media(max-width:1200px){.tools .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tools button{min-width:48px;padding-inline:10px}}
-@media(max-height:800px) and (min-width:700px){.scene svg{height:clamp(116px,16vh,140px)}.stn{transform:scale(.74)}.sun{transform:translate(-40px,46px) scale(.7)}.tt td{padding:2px 6px}.tt input{height:42px}.panel .sub{margin-bottom:8px}}
+ .btns{margin-top:14px}
+}
 @media(prefers-reduced-motion:reduce){#train,button{transition:none}.shake,.stamp.pop{animation:none}}
 </style>
 </head>
@@ -171,18 +190,9 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
       <button data-mode="sched">排班次</button>
     </nav>
     <div class="tools">
-      <button id="snd" aria-pressed="true" aria-label="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span class="tl">音效</span></button>
+      <button id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span id="lvTxt">初級</span></button>
       <button id="rulesBtn" aria-label="玩法"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5q0-3 2.7-3t2.6 2.6q0 1.6-2 2.5q-.9.5-.9 2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg><span class="tl">玩法</span></button>
     </div>
-  </div>
-  <div class="wrap opts">
-    <div class="seg" id="lv" role="group" aria-label="難度">
-      <button data-lv="1">初級</button><button data-lv="2">中級</button><button data-lv="3">高級</button>
-    </div>
-    <div class="seg" id="fmt" role="group" aria-label="時制">
-      <button data-h24="0">上午／下午</button><button data-h24="1">24 時制</button>
-    </div>
-    <label><input type="checkbox" id="showDigi"> 顯示電子時間</label>
   </div>
 </header>
 
@@ -233,13 +243,13 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
 </section>
 
 <main class="wrap game">
-  <section class="card">
+  <section class="card"><div class="fit">
     <div class="prog"><span id="shift">1 / 6</span><span class="cars" id="cars"></span><span class="tix" id="tix">車票 0</span></div>
     <p class="story" id="story"></p>
     <div class="bwrap"><div class="board" id="board"></div><div class="stamp" id="stamp" hidden></div></div>
     <div class="hint" id="hint" hidden></div>
-  </section>
-  <section class="card panel" id="panel">
+  </div></section>
+  <section class="card panel" id="panel"><div class="fit">
     <div id="pClock" class="clockbox">
       <h2>撥動時鐘</h2>
       <p class="sub">拖曳長針或短針，或用按鈕往後（＋）、往前（－）撥。</p>
@@ -257,18 +267,25 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
       <button id="goBtn">確認發車</button>
     </div>
     <div class="msg" id="msg" role="status"></div>
-  </section>
+  </div></section>
 </main>
 
-<section class="wrap teach">
-  <h2>給老師與家長</h2>
-  <ul>
-    <li>撥時鐘：從原定時刻出發，把指針往後（誤點）或往前（提早、倒推出發）撥，建立「時間往前走、往回走」的感覺。</li>
-    <li>算一算：求結束時刻、開始時刻與經過時間；提示用「先湊整點」的跳格法拆解。</li>
-    <li>排班次：用固定間隔推算下一班，再加上車程求抵達，練習連續加法。</li>
-    <li>初級不跨整點、5 分一格；中級會跨整點；高級有任意分鐘、超過 1 小時的車程。一班 6 題，第一次就答對得 2 張車票。</li>
-  </ul>
-</section>
+
+<div class="over" id="setD" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="setT">
+    <h2 id="setT">設定</h2>
+    <div class="srow"><span>難度</span><div class="seg" id="lv" role="group" aria-label="難度">
+      <button data-lv="1">初級</button><button data-lv="2">中級</button><button data-lv="3">高級</button>
+    </div></div>
+    <div class="srow"><span>時制</span><div class="seg" id="fmt" role="group" aria-label="時制">
+      <button data-h24="0">上午／下午</button><button data-h24="1">24 時制</button>
+    </div></div>
+    <div class="srow"><span>時鐘</span><label class="chk"><input type="checkbox" id="showDigi"> 顯示電子時間</label></div>
+    <div class="srow"><span>聲音</span><button id="snd" aria-pressed="true" aria-label="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span>音效</span></button></div>
+    <p class="note">換難度或時制會重新開始這一班。</p>
+    <button id="setOk">好了</button>
+  </div>
+</div>
 
 <div class="over" id="rules" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="ruT">
@@ -279,6 +296,14 @@ h1 small{display:block;font:400 clamp(18px,2.4vw,24px)/1 "Bangers",cursive;lette
       <li><span>3</span><div>答錯會出現跳格提示：先湊到整點，再加減剩下的分鐘。</div></li>
       <li><span>4</span><div>一班 6 題，第一次答對拿 2 張車票。拿到 11 張以上就是金牌站長！</div></li>
     </ol>
+    <details class="teach"><summary>給老師與家長</summary>
+  <ul>
+      <li>撥時鐘：從原定時刻出發，把指針往後（誤點）或往前（提早、倒推出發）撥，建立「時間往前走、往回走」的感覺。</li>
+      <li>算一算：求結束時刻、開始時刻與經過時間；提示用「先湊整點」的跳格法拆解。</li>
+      <li>排班次：用固定間隔推算下一班，再加上車程求抵達，練習連續加法。</li>
+      <li>初級不跨整點、5 分一格；中級會跨整點；高級有任意分鐘、超過 1 小時的車程。一班 6 題，第一次就答對得 2 張車票。</li>
+    </ul>
+    </details>
     <button id="go1">開始值班</button>
   </div>
 </div>
@@ -442,6 +467,7 @@ function render(){
   $$('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lv===S.lv));
   $$('#fmt button').forEach(b=>b.setAttribute('aria-pressed',!!+b.dataset.h24===S.h24));
   $('#showDigi').checked=S.digi;
+  $('#lvTxt').textContent=['','初級','中級','高級'][S.lv]+(S.h24?'・24 時':'');
   $('#shift').textContent=`${Math.min(S.n+1,PER)} / ${PER}`;
   $('#cars').innerHTML=Array.from({length:PER},(_,i)=>`<i class="${i<S.log.length?'g'+S.log[i]:i===S.n?'now':''}">${i+1}</i>`).join('');
   $('#tix').textContent='車票 '+S.tickets;
@@ -455,7 +481,7 @@ function render(){
   $('#goBtn').textContent=S.done?(S.n+1>=PER?'看值班成績':'下一班車'):'確認發車';
   $('#hintBtn').hidden=S.done;
   $('#msg').textContent=S.msg;$('#msg').className='msg '+S.mcls;
-  drawClock();save()}
+  drawClock();save();fitSoon()}
 
 /* ---------- 時鐘 ---------- */
 const clk=$('#clk');
@@ -565,7 +591,30 @@ $('#snd').addEventListener('click',()=>{cfg.snd=cfg.snd===false;$('#snd').setAtt
 const openRules=()=>{$('#rules').hidden=false;$('#go1').focus()};
 $('#rulesBtn').addEventListener('click',openRules);
 $('#go1').addEventListener('click',()=>{$('#rules').hidden=true;cfg.seen=1;saveCfg();$('#goBtn').focus()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#rules').hidden)$('#go1').click();else if(!$('#over').hidden)$('#again').click()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#setD').hidden)$('#setOk').click();else if(!$('#rules').hidden)$('#go1').click();else if(!$('#over').hidden)$('#again').click()});
+$('#setBtn').addEventListener('click',()=>{$('#setD').hidden=false;$('#setOk').focus()});
+$('#setOk').addEventListener('click',()=>{$('#setD').hidden=true;$('#goBtn').focus()});
+
+/* 平板與電腦：卡片內容超出卡片時，整張縮小到放得下（不捲動） */
+const shell=matchMedia('(min-width:700px) and (min-height:560px)');
+let fitQ=0;
+function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fit()})}
+function fit(){
+  const sc=$('.scene'),sv=sc.querySelector('svg');
+  sc.classList.toggle('low',sv.clientHeight/sv.clientWidth*1600<205);
+  for(const c of $$('.game .card')){
+    const w=c.querySelector('.fit');w.style.transform='';w.style.width='';c.classList.remove('tight');
+    if(!shell.matches)continue;
+    const cs=getComputedStyle(c),av=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    let f=1;
+    for(let i=0;i<4;i++){const h=w.offsetHeight;if(h*f<=av+.5)break;f=Math.min(f,av/h);w.style.width=100/f+'%';}
+    const h=w.offsetHeight;if(h*f>av+.5)f=av/h;
+    if(f<.6){f=.6;c.classList.add('tight')}
+    if(f<1){w.style.width=100/f+'%';w.style.transform='scale('+f+')'}
+  }}
+new ResizeObserver(fitSoon).observe(document.body);
+shell.addEventListener?.('change',fitSoon);
+document.fonts?.ready.then(fitSoon);
 
 function save(){saveCfg()}
 function start(d){$('#snd').setAttribute('aria-pressed',cfg.snd!==false);
