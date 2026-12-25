@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溶解魔藥舖</title>
+<meta name="claude:search" content="給國小學生的溶解科學遊戲。客人來買魔藥，先猜哪些材料會溶解，再倒進玻璃鍋攪拌；還有攪拌和熱水的比快、加到溶不完、溶解後還在不在的實驗，最後選詞完成發現並收進圖鑑。有平板個人模式和大屏全班投票模式，牛皮紙剪紙手繪風。Dissolving science game: predict, test, conclude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3a2c28;--kraft:#dcb887;--paper:#fff9ec;--wall:#8fb9a8;--red:#d93f2b;--blue:#2b5fa8;--sun:#f5c443;
+--wob:255px 18px 225px 18px/18px 225px 18px 255px;
+--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .5 -.14'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--kraft) var(--tex);color:var(--ink);font:1.0625rem/1.55 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2;font-weight:400}
+svg{display:block;overflow:visible}
+button{font:inherit;color:inherit;min-height:46px;padding:.45em 1.1em;border:3px solid var(--ink);border-radius:var(--wob);background:var(--paper);cursor:pointer;touch-action:manipulation;box-shadow:2px 4px 0 #3a2c2855}
+button:active{transform:translate(1px,3px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);color:#fff;font-size:1.2em}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+[hidden]{display:none!important}
+@media(min-width:1300px){html.class{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home .sky{position:relative;background:#8fb9a8;overflow:hidden;border-bottom:4px solid var(--ink)}
+#scene{width:100%;height:clamp(300px,50vh,520px)}
+#home h1{position:absolute;left:max(5vw,18px);top:clamp(16px,4vh,44px);font-size:clamp(40px,7vw,76px);line-height:1.05}
+#home .sub{position:absolute;left:max(5vw,18px);top:calc(clamp(16px,4vh,44px) + clamp(48px,8vw,90px));font-size:clamp(17px,2vw,22px);max-width:12em}
+.wrap{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 28px}
+html.class .wrap{max-width:1560px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:18px}
+.seg{display:flex}.seg button{box-shadow:none;border-radius:14px 4px 4px 16px}.seg button+button{border-radius:4px 16px 14px 4px;border-left:0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bar .r{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.bar label{display:flex;align-items:center;gap:8px}
+input[type=number]{font:inherit;width:4.2em;min-height:46px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:inherit;text-align:center}
+#lvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#lvs button{padding:0;overflow:hidden;border-radius:26px 18px 30px 16px;text-align:left;display:grid;grid-template-columns:124px 1fr;position:relative;min-height:118px}
+#lvs .w{display:grid;place-items:center;border-right:3px solid var(--ink)}#lvs .w svg{width:88px;height:88px}
+#lvs div{padding:12px 14px}#lvs h3{font-size:1.25rem;padding-right:2.6em}#lvs p{line-height:1.4;font-size:1rem}
+.stars{position:absolute;right:10px;top:12px;display:flex;gap:2px}.stars svg{width:20px;height:20px}
+footer{padding:18px 0 4px;font-size:.95rem}footer a{color:inherit}
+@media(max-width:1000px){#lvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#lvs{grid-template-columns:1fr}#lvs button{grid-template-columns:104px 1fr;min-height:100px}.bar .r{margin-left:0}#scene{margin-top:64px}#home .sub{display:none}}
+</style>
+<main id="home">
+  <div class="sky"><svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+    <h1>溶解魔藥舖</h1><p class="sub">先猜一猜，再攪一攪。</p></div>
+  <div class="wrap">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="玩法"><button id="mSolo">平板自己玩</button><button id="mClass">大屏全班玩</button></div>
+      <label id="sizeBox">全班 <input id="size" type="number" min="2" max="40" inputmode="numeric"> 人</label>
+      <div class="r"><button id="openDex"></button><button class="snd"></button></div>
+    </div>
+    <div id="lvs"></div>
+    <footer>做真的實驗時，實驗的水和材料都不可以喝、不可以吃；要用熱水或火，請大人幫忙。<br>© 彭彭老師　發現錯誤請來信：<a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a>　v1.0.0</footer>
+  </div>
+</main>
+
+<style>
+#play{height:100vh;height:100dvh;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#top{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+#top h2{font-size:1.4rem}#prog{margin:0 0 0 auto;padding:3px 14px;border:2.5px solid var(--ink);border-radius:var(--wob);background:var(--sun)}
+#main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr);gap:16px;padding:0 16px 16px;min-height:0}
+#box{position:relative;border:4px solid var(--ink);border-radius:34px 22px 38px 20px;overflow:hidden;background:var(--wall);min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#panel{background:var(--paper);border:4px solid var(--ink);border-radius:20px 34px 22px 36px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.cat{display:flex;gap:10px;align-items:center}.cat svg{width:74px;height:74px;flex:none}
+.cat p{flex:1;background:#fbe6b8;border:2.5px solid var(--ink);border-radius:18px 14px 20px 4px;padding:8px 12px;line-height:1.45}
+#shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.card{padding:6px 2px;display:grid;justify-items:center;line-height:1.25;border-radius:14px 10px 16px 9px}
+.card svg{width:58px;height:58px;pointer-events:none}.card small{font-size:.86rem}
+.card.sel{background:var(--sun)}
+.big{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.big svg{width:96px;height:96px;grid-row:1/3}.big h3{font-size:1.4rem;align-self:end}.big p{align-self:start;line-height:1.4}
+.opts{display:grid;gap:10px}.opts button{font-size:1.12em}.y{background:#cfe6b8}.n{background:#f8c9bb}.m{background:#c4daf0}
+.vote{display:grid;grid-template-columns:auto minmax(0,1fr) 2.4em;gap:10px;align-items:center}
+input[type=range]{width:100%;height:46px;accent-color:var(--red)}.vote b{font-size:1.4em;text-align:right;font-weight:400}
+.fair{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}.fair li{border:2px solid var(--ink);border-radius:10px;padding:1px 9px;font-size:.98rem;background:#fff}.fair li.d{background:var(--sun)}
+.step{display:flex;gap:14px;align-items:center;justify-content:center}.step b{font-size:2.4em;font-weight:400;min-width:1.6em;text-align:center;line-height:1}.step button{font-size:1.5em;min-width:60px;padding:0}
+.setg{display:grid;gap:8px}.setg div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.setg span{width:3.2em}.setg button{padding:.3em .8em;box-shadow:none}.setg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.foot{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:-16px;background:var(--paper);padding:8px 0 2px;text-align:center}
+.draw{display:flex;gap:12px;align-items:center}.draw b{font-size:2em;color:var(--red);font-weight:400;line-height:1}
+.hit{background:var(--sun)}.new{background:var(--blue);color:#fff}
+#play.conc{height:auto;min-height:100%}
+#conc{max-width:1160px;width:100%;margin:0 auto;padding:4px 16px 24px;display:grid;gap:16px;align-content:start}#conc .cat p{font-size:1.1rem}
+#pool,.tray div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#pool .card,.tray .card{width:112px;touch-action:none;user-select:none;-webkit-user-select:none}
+.trays{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tray{border:4px dashed var(--ink);border-radius:26px 18px 28px 16px;padding:12px;min-height:160px;cursor:pointer}.tray h3{font-size:1.25rem;text-align:center;margin-bottom:8px}
+.tray .card{width:92px;border:2px solid var(--ink);background:var(--paper)}.tray .card svg{width:46px;height:46px}
+#conc .sent{background:var(--paper);border:4px solid var(--ink);border-radius:20px 30px 18px 34px;padding:20px}
+.sent{font:700 clamp(20px,2.5vw,30px)/1.95 "LXGW WenKai TC","BiauKai","DFKai-SB",Huninn,serif;text-align:left}
+.sent button{font:inherit;line-height:1.25;min-width:3.6em;padding:.1em .5em;margin:0 .15em;box-shadow:none;border-style:dashed}
+.sent button.on{background:var(--sun);border-style:solid}
+.sent.done{line-height:1.7}.sent u{text-decoration-color:var(--red);text-decoration-thickness:4px;text-underline-offset:6px}
+.words button{font-size:1.15em}
+.score{font-size:1.25rem;text-align:center}.score b{font-size:1.9em;color:var(--red);font-weight:400}
+@media(max-width:760px){#play{height:auto}#main{grid-template-columns:1fr;padding-inline:10px;grid-template-rows:auto auto}#box{height:min(92vw,46vh);min-height:290px}#panel{overflow:visible}.foot{position:static}#top{padding:8px 10px}#top .snd{display:none}#top h2{font-size:1.2rem}.trays{gap:8px}.tray{padding:8px 4px}#pool .card{width:98px}}
+</style>
+<main id="play" hidden>
+  <div id="top"><button id="back">回店門口</button><h2 id="pname"></h2><span id="prog"></span><button class="snd"></button></div>
+  <div id="main"><div id="box"><canvas id="cv" role="img" aria-label="魔藥鍋"></canvas></div><section id="panel" aria-live="polite"></section></div>
+  <div id="conc" hidden></div>
+</main>
+
+<style>
+#dex h2{font-size:clamp(30px,4vw,44px)}#dex h3.t{font-size:1.5rem;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.dx{background:var(--paper);border:3px solid var(--ink);border-radius:20px 14px 22px 12px;overflow:hidden}
+.dx .w{display:grid;place-items:center;height:122px;border-bottom:3px solid var(--ink)}.dx .w svg{width:104px;height:104px}
+.dx h3{font-size:1.2rem;padding:10px 14px 0}.dx p{padding:2px 14px 0;line-height:1.45}.dx p:last-child{padding-bottom:12px}
+.dx.no .w{background:#b99a70!important}.dx.no svg{opacity:.35}
+#finds{display:grid;gap:10px}#finds p{background:var(--paper);border:3px solid var(--ink);border-radius:16px 22px 14px 24px;padding:12px 16px;font:700 1.2rem/1.6 "LXGW WenKai TC",serif}
+</style>
+<main id="dex" hidden><div class="wrap">
+  <div class="bar"><button id="dexBack">回店門口</button><h2>魔藥圖鑑</h2><span id="cnt"></span></div>
+  <div id="cards"></div><div id="finds"></div>
+  <div class="row" style="justify-content:flex-start;margin-top:22px"><button id="wipe">清除全部紀錄</button><span id="sure" hidden class="row"><span>圖鑑和發現都會不見，確定嗎？</span><button id="yes" class="go">確定清除</button><button id="no">先不要</button></span></div>
+</div></main>
+
+<script>
+{
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,I='#3a2c28',ri=n=>Math.random()*n|0;
+/* ---------- 剪紙圖案（-54~54） ---------- */
+const jar=(f,lab,top='#d9773a')=>`<path d="M-26 -26C-40 -18 -40 -8 -40 4V30Q-40 42 -28 42H28Q40 42 40 30V4C40 -8 40 -18 26 -26Z" fill="#eef7f5"/><path d="M-37 2H37V30Q37 39 28 39H-28Q-37 39 -37 30Z" fill="${f}" stroke="none"/><path d="M-26 -26C-40 -18 -40 -8 -40 4V30Q-40 42 -28 42H28Q40 42 40 30V4C40 -8 40 -18 26 -26Z"/><path d="M-30 -42H30V-26H-30Z" fill="${top}"/>${lab}`;
+const dots=(c,w=4.5)=>`<path d="M-24 14h.1M-10 22h.1M4 12h.1M18 22h.1M28 12h.1M-28 30h.1M-4 32h.1M12 32h.1M26 32h.1" stroke="${c}" stroke-width="${w}"/>`;
+const A={
+sugar:jar('#fffdf6','<path d="M-20 10l10 -4l8 6l-10 5ZM2 24l10 -4l8 6l-10 5ZM-24 28l9 -3l7 5l-9 4Z" fill="#fff" stroke-width="2.4"/>','#e88aa0'),
+salt:jar('#f4f7fa',dots('#9fb4c4'),'#58a7c9'),
+soda:jar('#fbf3e2','<path d="M-37 14C-20 4 -8 18 6 10S30 6 37 12" stroke="#cdbb95"/><path d="M-22 26h.1M0 24h.1M20 28h.1" stroke="#cdbb95"/>','#7cb05a'),
+brown:jar('#a4602f','<path d="M-22 12l12 -4l8 8l-12 5ZM4 24l12 -4l8 7l-12 5Z" fill="#7d431c" stroke-width="2.4"/>','#8a5a30'),
+sand:jar('#e2b566','<path d="M-37 14C-20 4 -8 18 6 10S30 6 37 12" stroke="#b98a3c"/>'+dots('#b98a3c',4),'#c98d4c'),
+flour:jar('#fff','<path d="M-37 6C-22 -8 -6 6 4 -2S28 -6 37 6" fill="#fff"/><path d="M-10 34V14M-10 22l-8 -6M-10 22l8 -6M-10 30l-8 -6M-10 30l8 -6" stroke="#c99f4a"/>','#f5c443'),
+pepper:jar('#d9cfc4',dots('#4a3b34',6),'#3a2c28'),
+oil:'<path d="M-10 -48H10V-26C10 -18 26 -14 26 2V38Q26 46 18 46H-18Q-26 46 -26 38V2C-26 -14 -10 -18 -10 -26Z" fill="#f5cf4a"/><path d="M-13 -50H13V-38H-13Z" fill="#7cb05a"/><path d="M0 6C-10 18 -8 28 0 28S10 18 0 6Z" fill="#fff3b8"/><path d="M-17 4V30" stroke="#fff3c0" stroke-width="5"/>',
+spoon:'<path d="M-6 -8L30 -46" stroke-width="13"/><path d="M-6 -8L30 -46" stroke="#c98d4c" stroke-width="6"/><ellipse cx="-18" cy="14" rx="20" ry="28" transform="rotate(42 -18 14)" fill="#e6b26a"/><path d="M-30 28C-38 14 -20 -4 -8 -2" stroke="#f6d398" stroke-width="5"/>',
+hot:'<path d="M0 38C-30 38 -28 8 -12 -6C-12 4 -6 6 -4 2C-8 -16 4 -30 10 -36C8 -20 28 -6 26 16C25 32 14 38 0 38Z" fill="#e8743f"/><path d="M0 38C-14 38 -14 22 0 10C14 22 14 38 0 38Z" fill="#f5c443"/>',
+full:'<path d="M-34 -36L-28 40H28L34 -36Z" fill="#e3f3f3"/><path d="M-32 -18H32L28 40H-28Z" fill="#8dcbdc"/><path d="M-29 22C-16 10 14 10 29 22L28 40H-28Z" fill="#fff"/><path d="M-34 -36L-28 40H28L34 -36"/>',
+scale:'<path d="M-38 40L-28 6H28L38 40Z" fill="#d93f2b"/><path d="M-42 -2H42V8H-42Z" fill="#dfe5e8"/><path d="M-18 16H18V32H-18Z" fill="#fff9ec"/><path d="M-10 24H10" stroke-width="5"/><path d="M-20 -40L-16 -4H16L20 -40Z" fill="#8dcbdc"/>',
+dry:'<path d="M-44 0H44C44 22 24 26 0 26S-44 22 -44 0Z" fill="#8f9ba2"/><path d="M-20 6l8 -10l8 10ZM0 8l9 -12l9 12Z" fill="#fff"/><path d="M-14 -20q6 -7 0 -14M10 -20q6 -7 0 -14" stroke="#fff"/>',
+same:'<path d="M-30 -40H30V34Q30 42 22 42H-22Q-30 42 -30 34Z" fill="#8dcbdc"/><path d="M-14 -24h.1M10 -26h.1M-2 -10h.1M16 -6h.1M-18 -4h.1M-10 10h.1M10 12h.1M-18 26h.1M2 28h.1M18 28h.1" stroke="#fff" stroke-width="8"/>',
+star:'<path d="M0 -34L10 -12L34 -9L16 8L21 32L0 20L-21 32L-16 8L-34 -9L-10 -12Z" fill="#f5c443"/>',
+};
+/* 客人：四種動物，開心／怪怪的 */
+const AN=[['#f0a65a','<path d="M-34 -10L-38 -42L-14 -30ZM34 -10L38 -42L14 -30Z" fill="C"/>'],['#fff','<path d="M-26 -22C-40 -56 -14 -62 -8 -30ZM26 -22C40 -56 14 -62 8 -30Z" fill="C"/><path d="M-22 -30C-28 -48 -16 -50 -14 -32M22 -30C28 -48 16 -50 14 -32" stroke="#f0a0a0" stroke-width="5"/>'],['#b67f4b','<circle cx="-28" cy="-26" r="13" fill="C"/><circle cx="28" cy="-26" r="13" fill="C"/>'],['#8fc46a','<circle cx="-18" cy="-32" r="14" fill="#fff"/><circle cx="18" cy="-32" r="14" fill="#fff"/>']];
+AN.forEach(([c,e],i)=>{const f=i==3,eye=f?'<path d="M-18 -34v4M18 -34v4" stroke-width="8"/>':'<path d="M-14 -6v5M14 -6v5" stroke-width="7"/>';
+ const body=(col,face)=>`${e.replaceAll('"C"','"'+col+'"')}<path d="M-38 2C-38 -24 -22 -32 0 -32S38 -24 38 2C38 28 22 40 0 40S-38 28 -38 2Z" fill="${col}"/>${face}`;
+ A['c'+i]=body(c,eye+'<path d="M-6 8q6 6 12 0" /><path d="M-26 8h6M20 8h6" stroke="#f08a78" stroke-width="6"/>');
+ A['c'+i+'h']=body(c,(f?eye:'<path d="M-20 -3q6 -8 12 0M8 -3q6 -8 12 0"/>')+'<path d="M-12 8H12C12 26 -12 26 -12 8Z" fill="#d93f2b"/><path d="M-28 8h6M22 8h6" stroke="#f08a78" stroke-width="6"/>');
+ A['c'+i+'y']=body('#b9b87a',(f?'<path d="M-24 -38l12 12M-12 -38l-12 12M12 -38l12 12M24 -38l-12 12"/>':'<path d="M-20 -10l12 10M-8 -10l-12 10M8 -10l12 10M20 -10l-12 10"/>')+'<path d="M-16 18q5 -8 10 0t10 0t10 0"/><path d="M6 20C6 34 18 34 16 20Z" fill="#8a6fb0"/><path d="M-4 -44q-8 -8 0 -14M10 -44q-8 -8 0 -14" stroke="#7c9a4a"/>')});
+const inner=k=>`<g stroke="${I}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none">${A[k]}</g>`;
+const edge=k=>`<g stroke="#fffaf0" fill="#fffaf0" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">${A[k].replace(/ (stroke|fill|stroke-width)="[^"]*"/g,'')}</g>`;
+const icon=k=>`<svg viewBox="-62 -62 124 124" aria-hidden="true">${edge(k)+inner(k)}</svg>`;
+const IMG={};for(const k in A){const m=new Image();m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="372" height="372" viewBox="-62 -62 124 124">${edge(k)+inner(k)}</svg>`);IMG[k]=m}
+const CAT=`<g stroke="${I}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M-34 40C-40 66 40 66 34 40Z" fill="#8a6fb0"/><path d="M-34 -2L-38 -30L-16 -20H16L38 -30L34 -2C44 34 22 46 0 46S-44 34 -34 -2Z" fill="#f0a65a"/><path d="M-18 24C-18 12 18 12 18 24C18 40 -18 40 -18 24Z" fill="#fff9ec"/><path d="M-13 8V14M13 8V14" stroke-width="6"/><path d="M-5 20H5L0 25ZM0 25V30M-8 32Q-4 35 0 30Q4 35 8 32M-24 24L-42 20M-24 30L-42 33M24 24L42 20M24 30L42 33" fill="#d93f2b" stroke-width="2.6"/><path d="M-46 -20C-20 -32 20 -32 46 -20C20 -10 -20 -10 -46 -20Z" fill="#8a6fb0"/><path d="M-24 -25L-2 -62L10 -56L24 -25C8 -20 -8 -20 -24 -25Z" fill="#8a6fb0"/><path d="M-21 -31C-8 -26 8 -26 21 -31" stroke="#f5c443" stroke-width="6"/></g>`;
+const cat=t=>`<div class="cat"><svg viewBox="-54 -66 108 128" aria-hidden="true">${CAT}</svg><p>${t}</p></div>`;
+
+/* ---------- 內容 ---------- */
+const M={
+sugar:{n:'砂糖',ok:1,c:'#fff',clue:'一顆一顆，亮晶晶的。',f:'糖溶解了，水還是透明的。'},
+salt:{n:'鹽',ok:1,c:'#fff',clue:'細細的，煮菜會用到。',f:'鹽溶解了，水還是透明的。'},
+soda:{n:'小蘇打',ok:1,c:'#fdf6e6',clue:'白白的細粉，和麵粉長得很像。',f:'看起來像麵粉，可是小蘇打會溶解。加太多一樣會溶不完。'},
+brown:{n:'黑糖',ok:1,c:'#8a4a20',tint:'#b8682c',clue:'咖啡色，聞起來香香的。',f:'水變成咖啡色，可是還看得到後面的星星。有顏色也可以是透明的。'},
+sand:{n:'沙子',ok:0,c:'#d9a34a',clue:'粗粗的，海邊有很多。',f:'沙子不會溶解，停下來就沉到鍋底。'},
+flour:{n:'麵粉',ok:0,c:'#fff',clue:'白白的，摸起來很細。',f:'麵粉只是散開，沒有溶解。水變得白白濁濁，看不到後面的星星。'},
+pepper:{n:'胡椒粉',ok:0,c:'#4a3b34',clue:'黑黑的小顆粒，聞了想打噴嚏。',f:'胡椒粉不會溶解，黑點還是看得到。'},
+oil:{n:'沙拉油',ok:0,c:'#f5cf4a',clue:'黃黃的，滑滑的。',f:'油不會溶解在水裡，停下來就浮到水面上。'}};
+const EX={stir:['攪拌','spoon','攪拌可以讓糖溶解得比較快。'],hot:['熱水','hot','糖在熱水裡，溶解得比冷水快。'],full:['加到滿','full','100 毫升的水大約可以溶解 7 匙鹽（一匙 5 克），再多就會沉在底下。'],more:['熱水裝得多','hot','糖在熱水裡可以溶解得比較多。鹽就差不多，熱水只多溶一點點。'],scale:['秤重量','scale','100 克的水加 10 克的糖，溶解以後還是 110 克。'],dry:['曬乾鹽水','dry','水蒸發了，鹽留下來。海邊的鹽田就是這樣曬鹽的。'],same:['每一口都一樣','same','完全溶解以後，糖均勻的散在水裡，上面和下面一樣甜。']};
+const LV=[
+{n:'開店營業',d:'客人要透明魔藥，哪些材料會溶解？',i:'sugar',c:'#f3b9c4',say:['會溶解的東西放進水裡攪拌，會散開到',0,'顆粒，水還是',1,'的。'],ans:['看不見','透明'],bank:['透明','看得見','混濁','看不見'],hint:'想想糖水和麵粉水，哪一鍋看得到後面的星星？'},
+{n:'比快擂臺',d:'兩鍋一起比，哪一鍋的糖先溶完？',i:'spoon',c:'#f5d77a',say:['想讓糖溶解得快一點，可以',0,'，也可以換成',1,'。'],ans:['攪拌','熱水'],swap:1,bank:['冷水','攪拌','多加糖','熱水'],hint:'剛剛比了兩次，每次贏的是哪一鍋？'},
+{n:'加到滿',d:'一匙又一匙，可以一直溶下去嗎？',i:'full',c:'#a9d6e6',say:['一杯水能溶解的東西是',0,'的，加太多就會',1,'。糖在',2,'水裡可以溶得比較多。'],ans:['有限','沉在底下','熱'],bank:['熱','無限','沉在底下','冷','有限'],hint:'加到第八匙鹽的時候，發生了什麼事？'},
+{n:'消失的糖',d:'糖看不見了，它跑到哪裡去？',i:'scale',c:'#e8a07c',say:['糖和鹽溶解以後看不見，但是',0,'水裡，總重量',1,'。'],ans:['還在','不變'],bank:['變輕','還在','不變','離開'],hint:'鹽水曬乾以後，鍋子裡剩下什麼？'},
+{n:'魔藥大師',d:'自己選材料、水溫和攪拌，完成特別訂單！',i:'star',c:'#c9b6e0',say:['調魔藥要選',0,'的材料，而且不能',1,'，水才會透明又沒有顆粒。'],ans:['會溶解','加太多'],bank:['加太多','白色','會溶解','攪拌'],hint:'麵粉也是白色的，可是發生了什麼事？'}];
+
+/* ---------- 存檔、音效 ---------- */
+const KEY='potion-shop-v1';let S={mode:'solo',size:24,snd:true,dex:{},ex:{},done:{},best:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let AC;const tone=(f,t=0,d=.12,type='sine',v=.14,to=0)=>{if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}};
+const sfx={tap:()=>tone(520,0,.07,'triangle'),pour:()=>{for(let i=0;i<6;i++)tone(700+ri(500),i*.05,.06,'triangle',.07)},swish:()=>tone(300,0,.18,'sine',.07,460),good:()=>[659,880,1175].forEach((f,i)=>tone(f,i*.08,.2,'triangle')),odd:()=>{tone(220,0,.3,'sawtooth',.06,120);tone(300,.18,.35,'sine',.14,90)},bad:()=>tone(210,0,.2,'triangle',.2),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.25,'triangle'))};
+const sndUI=()=>document.querySelectorAll('.snd').forEach(b=>b.textContent=S.snd?'聲音：開':'聲音：關');
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{S.snd=!S.snd;save();sndUI();sfx.tap()});sndUI();
+
+/* ---------- 首頁 ---------- */
+const show=id=>{for(const x of['home','play','dex'])$(x).hidden=x!=id;scrollTo(0,0)};
+const g3=(k,x,y,s,r=0)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${r})"><g opacity=".25" transform="translate(4 7)">${edge(k).replaceAll('#fffaf0',I)}</g>${edge(k)+inner(k)}</g>`;
+$('scene').innerHTML=`<rect width="1200" height="520" fill="#8fb9a8"/><path d="M0 0H1200V24H0Z" fill="#6d9686"/>
+<g stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M790 222H1180V238H790Z" fill="#c98d4c"/><path d="M830 238V256M1140 238V256" stroke-width="9"/>
+<path d="M-10 400H1210V430H-10Z" fill="#f6d398"/><path d="M-10 430H1210V540H-10Z" fill="#c98d4c"/><path d="M200 430V540M520 430V540M860 430V540"/></g>
+${g3('sugar',846,176,.8)}${g3('salt',936,176,.8)}${g3('brown',1032,176,.8)}${g3('flour',1126,176,.8)}
+<g transform="translate(610 300)"><g opacity=".25" transform="translate(6 9)"><path d="M-104 -60C-150 40 -90 104 0 104S150 40 104 -60Z" fill="${I}"/></g><path d="M-104 -60C-150 40 -90 104 0 104S150 40 104 -60Z" stroke="#fffaf0" stroke-width="18" fill="#e8f5f2"/><g transform="scale(1.1)">${inner('star')}</g><path d="M-114 -24C-134 50 -84 100 0 100S134 50 114 -24C70 -12 40 -36 0 -24S-70 -12 -114 -24Z" fill="#6fc0d6" opacity=".62"/><g stroke="${I}" stroke-width="5" fill="none" stroke-linecap="round"><path d="M-104 -60C-150 40 -90 104 0 104S150 40 104 -60"/><path d="M-116 -62H116" stroke-width="12"/><path d="M-116 -62H116" stroke="#dfe5e8" stroke-width="5"/><path d="M-98 10C-96 46 -76 68 -54 78" stroke="#fff" stroke-width="8"/></g></g>
+<g stroke-linecap="round"><path d="M650 260L735 126" stroke="${I}" stroke-width="20"/><path d="M650 260L735 126" stroke="#e6b26a" stroke-width="11"/></g>
+<g transform="translate(870 334) scale(1.35)">${CAT}</g>${g3('c1h',1030,344,1.15)}${g3('c3',1140,352,1)}${g3('c2h',380,352,1.05)}`;
+const DN=()=>Object.keys(S.dex).length+Object.keys(S.ex).length;
+const home=()=>{halt();show('home');document.documentElement.classList.toggle('class',S.mode=='class');
+ $('mSolo').setAttribute('aria-pressed',S.mode=='solo');$('mClass').setAttribute('aria-pressed',S.mode=='class');$('sizeBox').hidden=S.mode!='class';$('size').value=S.size;$('openDex').textContent=`圖鑑 ${DN()}／15`;
+ $('lvs').innerHTML=LV.map((l,i)=>`<button data-i="${i}"><span class="w" style="background:${l.c}">${icon(l.i)}</span><div><h3>${i+1}. ${l.n}</h3><p>${l.d}</p></div>${S.done[i]?`<span class="stars" aria-label="完成">${icon('star')}</span>`:''}</button>`).join('')};
+$('lvs').onclick=e=>{const b=e.target.closest('button');if(b){sfx.tap();start(+b.dataset.i)}};
+$('mSolo').onclick=()=>{S.mode='solo';save();home()};$('mClass').onclick=()=>{S.mode='class';save();home()};
+$('size').onchange=e=>{S.size=Math.min(40,Math.max(2,Math.round(+e.target.value)||24));e.target.value=S.size;save()};
+$('back').onclick=()=>home();
+
+/* ---------- 鍋子：und＝還沒溶的匙數，dis＝已溶的匙數 ---------- */
+const cv=$('cv'),X=cv.getContext('2d');let VW=800,VH=560,dpr=1,raf=0,last=0,time=0,tickCb=null,pots=[],cust=null,note='';
+const pot=(o={})=>({mat:'sugar',hot:0,cap:99,sp:1,und:0,dis:0,gr:[],murk:0,oil:0,e:0,ang:0,work:0,auto:0,lv:1,lab:'',can:1,x:0,y:0,R:100,...o});
+const add=(p,n=1,mat)=>{if(mat)p.mat=mat;p.und+=n;const k=Math.min(46,Math.max(10,Math.round(46*n)));for(let i=0;i<k;i++)p.gr.push({x:(Math.random()-.5)*.5,y:-1.5-Math.random()*.7,vx:0,vy:0,r:Math.random(),lay:Math.random(),in:0});sfx.pour()};
+const RATE=.03;
+const simPot=(p,dt)=>{const m=M[p.mat];if(p.auto>0){p.auto-=dt;p.e=Math.min(1,p.e+dt*4);p.ang+=dt*7}else p.e=Math.max(0,p.e-dt*.9);if(p.e>.25&&p.und+p.dis>0&&!p.gr.some(g=>!g.in))p.work+=dt;
+ const inWater=p.gr.some(g=>g.in);
+ if(m.ok&&inWater&&p.und>0){const d=Math.min(p.und,Math.max(0,p.cap-p.dis),RATE*(1+7*p.e)*(p.hot?3:1)*p.sp*dt);p.und-=d;p.dis+=d;if(p.und<.012){p.und=0}
+  const want=p.und==0?0:Math.max(3,Math.min(170,Math.round(p.und*46)));while(p.gr.length>want){let i=ri(p.gr.length);p.gr.splice(i,1)}}
+ if(p.mat=='flour'&&inWater){const t=p.e>.2?.96:.62;p.murk+=(t-p.murk)*dt*(p.e>.2?1.5:.25)}
+ if(p.mat=='oil'&&inWater)p.oil=Math.max(0,Math.min(1,p.oil+dt*(p.e>.2?-1.2:.8)));
+ const wl=wlev(p);
+ for(const g of p.gr){const depth=g.y>wl;if(!g.in){g.vy+=6*dt;g.y+=g.vy*dt;if(depth){g.in=1;g.vy=.4}continue}
+  const s=p.e,flo=p.mat=='oil'||(p.mat=='pepper'&&g.r<.55),th=p.ang*.45+g.r*6.28,rad=.2+.62*g.lay;
+  if(s>.12){const tx=Math.cos(th)*rad,ty=wl+(.95-wl)*(.12+.8*((g.r*7.3+Math.sin(p.ang*.4+g.r*9)*.12)%1));g.x+=(tx-g.x)*Math.min(1,dt*4.5*s);g.y+=(ty-g.y)*Math.min(1,dt*2.6*s)}
+  else if(p.mat=='flour'){g.y+=dt*.05}
+  else if(flo){g.y+=(wl+.03+.05*g.lay-g.y)*Math.min(1,dt*1.6)}
+  else g.y+=dt*.75;
+  const pile=Math.min(.36,.012*Math.sqrt(p.gr.length)*2.2),fl=bot(g.x)-g.lay*pile*(1-g.x*g.x);if(g.y>fl)g.y=fl;const mx=side(g.y);if(Math.abs(g.x)>mx)g.x=Math.sign(g.x)*mx}
+};
+const bot=x=>Math.sqrt(Math.max(.02,1-x*x*.92))*.93;const side=y=>Math.sqrt(Math.max(.05,1-y*y))*.96;
+const wlev=p=>.86-1.28*p.lv;// 水面：-0.42 是裝滿
+const ease=dt=>pots.forEach(p=>simPot(p,dt));
+const lay=()=>{const r=$('box').getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;VW=r.width;VH=r.height;place()};
+const place=()=>{const n=pots.length;const c=cust&&n==1,R=Math.min(VH*.29,n==2?VW*.19:c?VW*.27:VW*.3);pots.forEach((p,i)=>{p.R=R;p.x=n==2?VW*(i?.74:.26):c?VW*.35:VW*.5;p.y=VH*.8-R*1.0})};
+new ResizeObserver(lay).observe($('box'));
+const ln=(c,w,...p)=>{X.strokeStyle=c;X.lineWidth=w;X.beginPath();for(let i=0;i<p.length;i+=2)i?X.lineTo(p[i],p[i+1]):X.moveTo(p[i],p[i+1]);X.stroke()};
+const im=(k,x,y,s,r=0)=>{X.save();X.translate(x,y);X.rotate(r);X.drawImage(IMG[k],-s/2,-s/2,s,s);X.restore()};
+const txt=(t,x,y,s,c=I,bg)=>{X.font=`${s}px Huninn,"PingFang TC","Microsoft JhengHei",sans-serif`;X.textAlign='center';X.textBaseline='middle';if(bg){const w=X.measureText(t).width+s*1.1;X.fillStyle=bg;X.strokeStyle=I;X.lineWidth=2.5;X.beginPath();X.roundRect(x-w/2,y-s*.85,w,s*1.7,s*.5);X.fill();X.stroke()}X.fillStyle=c;X.fillText(t,x,y+s*.05)};
+const shape=p=>{X.beginPath();X.arc(p.x,p.y,p.R,-.62,Math.PI+.62);X.closePath()};
+const drawPot=p=>{const{x,y,R}=p,m=M[p.mat],wy=y+wlev(p)*R,tot=p.und+p.dis;
+ X.save();X.globalAlpha=.25;X.translate(5,8);shape(p);X.fillStyle=I;X.fill();X.restore();
+ shape(p);X.strokeStyle='#fffaf0';X.lineWidth=16;X.stroke();X.fillStyle='#e8f5f2';X.fill();
+ X.save();shape(p);X.clip();
+ im('star',x,y+R*.12,R*.98);// 鍋子後面的星星卡
+ const tint=m.tint&&p.dis>0?Math.min(1,p.dis):0;X.globalAlpha=.5;X.fillStyle=p.hot?'#7cc6cf':'#62b4d4';X.beginPath();X.moveTo(x-R*1.1,wy);for(let i=0;i<=20;i++){const q=-1.1+i*.11;X.lineTo(x+q*R,wy+Math.sin(i*.9+time*(2+p.e*8))*(1.5+p.e*5))}X.lineTo(x+R*1.1,y+R*1.1);X.lineTo(x-R*1.1,y+R*1.1);X.closePath();X.fill();if(tint){X.globalAlpha=.5*tint;X.fillStyle=m.tint;X.fill()}if(p.murk>.01){X.globalAlpha=p.murk;X.fillStyle='#f4eede';X.fill()}X.globalAlpha=1;
+ if(p.oil>.02){X.fillStyle='#f5cf4a';X.globalAlpha=.9*p.oil;X.fillRect(x-R,wy-2,R*2,R*.1);X.globalAlpha=1;ln('#c99f1e',2.5,x-R,wy+R*.1,x+R,wy+R*.1)}
+ const gs=R*({sand:.026,pepper:.026,flour:.022,oil:.05,brown:.03}[p.mat]||.024);X.strokeStyle='#5c7f90';X.lineWidth=1.1;X.fillStyle=m.c;
+ for(const g of p.gr){if(!g.in)continue;const gx=x+g.x*R,gy=y+g.y*R;X.globalAlpha=p.mat=='oil'?1-p.oil*.95:1;X.beginPath();if(p.mat=='oil'||p.mat=='pepper')X.arc(gx,gy,gs*(.7+g.r*.8),0,7);else{const q=gs*(.8+g.r*.7);X.rect(gx-q,gy-q,q*2,q*2)}X.fill();if(p.mat!='flour'&&p.mat!='pepper')X.stroke()}X.globalAlpha=1;
+ if(p.salt){X.fillStyle='#fff';X.strokeStyle='#7e98a6';X.lineWidth=1.5;for(let i=0;i<p.salt*60;i++){const q=Math.sin(i*7.7)*.62,s=R*.035*(1+(i%3)*.3),h=y+bot(q)*R-s-(i%4)*R*.03;X.beginPath();X.rect(x+q*R-s,h-s,s*2,s*2);X.fill();X.stroke()}}
+ X.restore();
+ X.lineCap='round';X.lineJoin='round';X.strokeStyle=I;X.lineWidth=5;X.beginPath();X.arc(x,y,R,-.62,Math.PI+.62);X.stroke();const rx=Math.cos(.62)*R,ry=y-Math.sin(.62)*R;ln(I,13,x-rx-8,ry,x+rx+8,ry);ln('#dfe5e8',6,x-rx-8,ry,x+rx+8,ry);
+ X.strokeStyle='#ffffffcc';X.lineWidth=6;X.beginPath();X.arc(x,y,R*.84,2.5,3.2);X.stroke();
+ for(const g of p.gr)if(!g.in){X.fillStyle=m.c;X.strokeStyle=I;X.lineWidth=1.2;X.beginPath();X.arc(x+g.x*R,y+g.y*R,gs*1.1,0,7);X.fill();X.stroke()}
+ if(p.e>.05||p.auto>0){const sx=x+Math.cos(p.ang)*R*.42,sy=y+R*.3+Math.sin(p.ang)*R*.1;ln(I,15,sx,sy,sx+R*.35,ry-R*.55);ln('#e6b26a',8,sx,sy,sx+R*.35,ry-R*.55);X.fillStyle='#e6b26a';X.strokeStyle=I;X.lineWidth=3.5;X.beginPath();X.ellipse(sx,sy,R*.13,R*.1,0,0,7);X.fill();X.stroke()}
+ if(p.hot&&p.lv>.05){for(let i=0;i<3;i++){const q=(i-1)*R*.42,u=RM?0:Math.sin(time*2+i)*5;X.strokeStyle='#fff';X.lineWidth=5;X.beginPath();X.moveTo(x+q,ry-14);X.bezierCurveTo(x+q+12+u,ry-26,x+q-12+u,ry-36,x+q+u,ry-50);X.stroke()}}
+ const fs=Math.max(16,Math.min(26,R*.17));if(p.lab)txt(p.lab,x,VH*.8+fs*1.9,fs,I,'#fff9ec');if(p.tag)txt(p.tag,x,ry-R*(p.hot?.62:.3),fs*1.05,I,'#f5c443')};
+const draw=()=>{X.setTransform(dpr,0,0,dpr,0,0);X.fillStyle='#8fb9a8';X.fillRect(0,0,VW,VH);
+ const sy=VH*.2,s=Math.min(74,VH*.14);X.globalAlpha=.42;['salt','brown','oil','flour','soda','sand','pepper','sugar'].forEach((k,i)=>{const x=(i+.6)*Math.max(s*1.5,VW/8.2);if(x<VW-10)im(k,x,sy-s*.4,s)});X.globalAlpha=1;X.fillStyle='#a87844';X.fillRect(0,sy,VW,10);ln(I,3,0,sy,VW,sy);ln(I,3,0,sy+10,VW,sy+10);
+ const cy=VH*.8;if(cust){const s2=Math.min(VW*.27,VH*.42),hop=cust.m=='h'&&!RM?Math.abs(Math.sin(time*7))*10:0;im('c'+cust.k+(cust.m||''),VW*.82,cy-s2*.3-hop,s2,cust.m=='y'&&!RM?Math.sin(time*9)*.07:0)}
+ X.fillStyle='#f6d398';X.fillRect(0,cy,VW,16);X.fillStyle='#c98d4c';X.fillRect(0,cy+16,VW,VH);ln(I,4,0,cy,VW,cy);ln(I,3,0,cy+16,VW,cy+16);
+ pots.forEach(p=>{if(p.fire){im('hot',p.x-p.R*.3,cy+4,p.R*.5);im('hot',p.x+p.R*.3,cy+4,p.R*.5)}if(p.g!=null){X.fillStyle='#d93f2b';X.strokeStyle=I;X.lineWidth=4;X.beginPath();X.roundRect(p.x-p.R*.75,cy-4,p.R*1.5,p.R*.42,10);X.fill();X.stroke()}drawPot(p);if(p.g!=null)txt(p.g+' 克',p.x,cy+p.R*.19,Math.max(18,p.R*.2),I,'#fff9ec')});
+ if(note)txt(note,VW/2,VH-Math.max(20,VH*.045),Math.max(15,Math.min(22,VW*.03)),'#fff9ec')};
+const loop=now=>{raf=requestAnimationFrame(loop);let dt=Math.min(.06,(now-last)/1000);last=now;time+=dt;ease(dt);tickCb&&tickCb(dt);draw()};
+const go=()=>{cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)};const halt=()=>{cancelAnimationFrame(raf);raf=0;tickCb=null};
+/* 攪拌：在鍋子裡繞圈 */
+let dr=null;const near=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,p:pots.find(p=>p.can&&Math.hypot(x-p.x,y-p.y)<p.R*1.35)}};
+cv.onpointerdown=e=>{const q=near(e);if(q.p&&q.p.und+q.p.dis>0){dr={p:q.p,x:q.x,y:q.y,s:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
+cv.onpointermove=e=>{if(!dr)return;const q=near(e),d=Math.hypot(q.x-dr.x,q.y-dr.y),p=dr.p;if(!p.can)return;p.e=Math.min(1,p.e+d/p.R*.5);p.ang+=d/p.R*1.1;dr.s+=d;if(dr.s>p.R*2.5){dr.s=0;sfx.swish()}dr.x=q.x;dr.y=q.y};
+cv.onpointerup=cv.onpointercancel=()=>dr=null;
+
+/* ---------- 共用面板 ---------- */
+let lv=0,G={},used=[],seat=0;
+const P=h=>{$('panel').innerHTML=h;$('panel').scrollTop=0};
+const prog=t=>$('prog').textContent=t;
+const drawSeat=()=>S.mode=='class'?`<div class="draw"><button id="seat">抽一位來操作</button>${seat?`<b>${seat}</b><span>號，請上臺</span>`:''}</div>`:'';
+const bindSeat=()=>{const b=$('seat');if(b)b.onclick=()=>{let a=Array.from({length:S.size},(_,i)=>i+1).filter(x=>!used.includes(x));if(!a.length){used=[];a=Array.from({length:S.size},(_,i)=>i+1)}seat=a[ri(a.length)];used.push(seat);sfx.tap();b.parentNode.outerHTML=drawSeat();bindSeat()}};
+/* 預測：自己玩＝按按鈕；全班＝舉手記人數。cb(選擇, 每個選項的人數) */
+const ask=(el,opts,cb)=>{const cls=['y','n','m'],od=opts.map((_,i)=>i);if(opts.length>2)od.sort(()=>Math.random()-.5);if(S.mode!='class'){el.innerHTML=`<div class="opts">${od.map((i,k)=>`<button class="${cls[k]}" data-g="${i}">${opts[i]}</button>`).join('')}</div>`;el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{sfx.tap();cb(+b.dataset.g,null)});return}
+ el.innerHTML=`<div class="opts">${od.map(i=>`<div class="vote"><label for="v${i}">${opts[i]}</label><input id="v${i}" type="range" min="0" max="${S.size}" value="0"><b>0</b></div>`).join('')}<button id="ok" class="go">記下全班的預測</button><p id="vw" style="text-align:center"></p></div>`;
+ const rs=[...el.querySelectorAll('input')];rs.forEach(r=>r.oninput=()=>{const sum=()=>rs.reduce((a,x)=>a+ +x.value,0);if(rs.length==2)rs.find(x=>x!=r).value=S.size-r.value;else for(const q of[...rs].reverse())if(q!=r&&sum()>S.size)q.value=Math.max(0,q.value-(sum()-S.size));rs.forEach(x=>x.parentNode.lastElementChild.textContent=x.value)});
+ $('ok').onclick=()=>{const v=opts.map((_,i)=>+$('v'+i).value);if(!v.some(x=>x)){sfx.bad();$('vw').textContent='先請大家舉手，再拉滑桿記下人數。';return}sfx.tap();cb(v.indexOf(Math.max(...v)),v)}};
+const verdict=(g,v,a)=>{const ok=g==a;G.tot++;if(ok)G.hit++;return v?`全班有 ${v[a]} 人猜中。`:ok?'你猜中了！':'跟你猜的不一樣，這就是新發現！'};
+const stirBtn=(p,s=1.6)=>{p.auto=Math.max(p.auto,s);sfx.swish()};
+const start=i=>{lv=i;G={hit:0,tot:0};used=[];seat=0;show('play');$('conc').innerHTML='';document.documentElement.classList.toggle('class',S.mode=='class');$('play').classList.remove('conc');$('main').hidden=false;$('conc').hidden=true;$('prog').hidden=false;$('pname').textContent=LV[i].n;cust=null;note='';pots=[];tickCb=null;lay();go();[shop,race,sat,gone,master][i]()};
+const setup=(ps,c=null)=>{pots=ps;cust=c;dr=null;lay()};
+
+/* ---------- 1 開店營業 ---------- */
+const shop=()=>{G.left=Object.keys(M).sort(()=>Math.random()-.5);G.sort={};G.cu=ri(4);order()};
+const order=msg=>{const L=G.left;tickCb=null;note='鍋子後面有一張星星卡，看得到星星，就是透明';if(!L.length)return conclude();
+ const cl=L.filter(k=>M[k].ok).length,so=L.length-cl;G.want=G.keep??(cl&&(!so||Math.random()<cl/L.length)?1:0);if(G.want?!cl:!so)G.want=1-G.want;G.keep=null;
+ G.cu=(G.cu+1)%4;prog(`試過 ${8-L.length}／8 種`);setup([pot()],{k:G.cu,m:''});let sel=null;
+ const ui=()=>{P(cat(msg||'客人來了！猜猜看該用哪一種材料？')+`<div class="big">${icon('c'+G.cu)}<h3>${G.want?'「我要一瓶透明魔藥！」':'「我要看得到東西的魔藥！」'}</h3><p>${G.want?'要選會溶解的材料。':'要選不會溶解的材料。'}</p></div>`+drawSeat()+`<div id="shelf">${L.map(k=>`<button class="card ${k==sel?'sel':''}" data-k="${k}">${icon(k)}<span>${M[k].n}</span></button>`).join('')}</div>`+(sel?`<p style="text-align:center">${M[sel].clue}</p>`:'')+`<div class="foot" id="ft">${sel?'':'<p>點一罐材料看看</p>'}</div>`);bindSeat();
+  $('shelf').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;sfx.tap();ui()}};
+  if(sel){if(S.mode=='class')ask($('ft'),['會溶解','不會溶解'],(g,v)=>brew(sel,g,v));else{$('ft').innerHTML='<button id="pour" class="go">就用這個，倒進鍋裡</button>';$('pour').onclick=()=>brew(sel,G.want?0:1,null)}}};ui()};
+const brew=(k,g,v)=>{const p=pots[0],m=M[k];p.sp=1.9;add(p,1,k);note='按住鍋子繞圈圈，攪一攪';
+ P(cat(`${m.n}倒進去了！在鍋子裡繞圈圈攪拌。`)+`<div class="big">${icon(k)}<h3>${m.n}</h3><p>${m.clue}</p></div>`+drawSeat()+'<div class="foot"><p id="st">仔細看：顆粒還在嗎？看得到星星嗎？</p><button id="stir">幫我攪拌</button></div>');bindSeat();$('stir').onclick=()=>stirBtn(p);
+ let calm=0;tickCb=dt=>{if(p.work>2.4&&(!m.ok||p.und==0)){if(!calm)$('st').textContent='停下來，等它安靜一下……',p.can=0,p.auto=0,$('stir').hidden=true;calm+=dt;if(calm>3){tickCb=null;done(k,g,v)}}}};
+const done=(k,g,v)=>{const m=M[k],serve=m.ok==G.want,ok=(g==0)==!!m.ok;note='';G.left=G.left.filter(x=>x!=k);G.tot++;if(ok)G.hit++;if(!S.dex[k]){S.dex[k]={ok};save()}
+ cust.m=serve?'h':'y';serve?sfx.good():sfx.odd();if(!serve)G.keep=G.want;
+ P(cat(`<b>${m.n}${m.ok?'會溶解':'不會溶解'}</b>：${m.f}`)+`<div class="big">${icon('c'+G.cu+(serve?'h':'y'))}<h3>${serve?'「就是這一瓶！」':G.want?'「咦，這是怪湯！」':'「咦，東西不見了？」'}</h3><p>${v?`全班有 ${v[m.ok?0:1]} 人猜中。`:serve?'你猜中了，客人好滿意。':'跟你猜的不一樣，這就是新發現！'}</p></div><div class="foot"><button id="nx" class="go">${G.left.length?(serve?'下一位客人':'再調一瓶'):'整理我的發現'}</button></div>`);
+ prog(`試過 ${8-G.left.length}／8 種`);$('nx').onclick=()=>{sfx.tap();if(!serve)G.cu=(G.cu+3)%4;order(serve?'':'沒關係，換一種材料再試試看。')}};
+
+/* ---------- 2 比快擂臺 ---------- */
+const FA=(a,d)=>`<ul class="fair" aria-label="公平比較">${a.map(x=>`<li>${x}一樣</li>`).join('')}<li class="d">只有${d}不一樣</li></ul>`;
+const race=(r=0)=>{const R=[{ex:'stir',q:'兩鍋都是冷水，各加一匙糖。左邊攪拌，右邊不攪拌。',f:FA(['水量','糖','水溫'],'攪拌'),L:['攪拌','不攪拌']},{ex:'hot',q:'這次兩支湯匙攪得一樣快。左邊熱水，右邊冷水。',f:FA(['水量','糖','攪拌'],'水溫'),L:['熱水','冷水']}][r];
+ if(!R)return conclude();prog(`第 ${r+1}／2 場`);note='';tickCb=null;const a=pot({lab:R.L[0],sp:r?.24:.42,hot:r}),b=pot({lab:R.L[1],sp:r?.24:.42,can:0});a.can=!r;setup([a,b]);
+ P(cat(R.q)+R.f+`<p style="font-size:1.2rem">哪一鍋的糖先溶完？</p><div id="q"></div>`);
+ ask($('q'),[R.L[0]+'的先溶完',R.L[1]+'的先溶完','一樣快'],(g,v)=>{add(a);add(b);let t=0,ended=0;
+  P(cat(r?'比賽開始！看看哪一鍋的糖先看不見。':'比賽開始！在左邊的鍋子裡繞圈圈攪拌，右邊不要碰。')+R.f+drawSeat()+`<div class="foot"><p id="st" style="font-size:1.4rem">0 秒</p>${r?'':'<button id="stir">幫我攪拌左邊</button>'}</div>`);bindSeat();if($('stir'))$('stir').onclick=()=>stirBtn(a,2.4);
+  tickCb=dt=>{if(ended)return;if(r)a.auto=b.auto=.3;t+=dt;$('st').textContent=Math.floor(t)+' 秒';a.tag=a.und?'':'溶完了！';if(!a.und&&t>1){ended=1;a.can=0;const left=Math.round(b.und*100);b.tag=left?'還沒溶完':'溶完了！';if(r)b.auto=0;sfx.good();S.ex[R.ex]=1;save();
+    P(cat(`<b>${R.L[0]}的先溶完！</b>${EX[R.ex][2]}${verdict(g,v,0)}`)+R.f+`<p style="font-size:1.15rem">${R.L[0]}：${Math.floor(t)} 秒就看不到糖了。<br>${R.L[1]}：鍋子裡還有${left>60?'很多':'一些'}糖。</p><div class="foot"><button id="nx" class="go">${r?'整理我的發現':'下一場：熱水和冷水'}</button></div>`);$('nx').onclick=()=>{sfx.tap();race(r+1)}}}})};
+
+/* ---------- 3 加到滿 ---------- */
+const sat=()=>{prog('第 1／2 回');note='';let n=5;const p=pot({mat:'salt',cap:7.05,sp:14,lab:'冷水 100 毫升',can:0});setup([p]);
+ P(cat('一匙鹽會溶解。那兩匙呢？十匙呢？猜猜看，最多可以溶解幾匙？')+`<div class="big">${icon('salt')}<h3>鹽，一匙 5 克</h3><p>每加一匙，湯匙都會自己攪拌。</p></div><div class="step"><button id="mi" aria-label="少一匙">－</button><b id="nn">5</b><button id="pl" aria-label="多一匙">＋</button><span>匙</span></div><div class="foot"><button id="nx" class="go">${S.mode=='class'?'全班決定好了':'我猜好了'}</button></div>`);
+ const u=d=>{n=Math.max(1,Math.min(20,n+d));$('nn').textContent=n;sfx.tap()};$('mi').onclick=()=>u(-1);$('pl').onclick=()=>u(1);
+ $('nx').onclick=()=>{let k=0,wait=0,full=0;const ui=m=>{P(cat(m)+drawSeat()+`<p style="font-size:1.3rem;text-align:center">加了 ${k} 匙　猜最多 ${n} 匙</p><div class="foot">${full?'<button id="st2">再用力攪拌看看</button><button id="nx" class="go">下一回：糖和熱水</button>':'<button id="ad" class="go">加一匙鹽</button>'}</div>`);bindSeat();
+   if(full){$('st2').onclick=()=>{p.auto=3;sfx.swish();P2('攪了好久，底下的鹽還是在。這杯水已經裝不下了。')};$('nx').onclick=()=>{sfx.tap();sat2()}}else $('ad').onclick=()=>{k++;add(p,1,'salt');p.auto=1.9;wait=2.6;$('ad').disabled=true}};
+  const P2=t=>$('panel').querySelector('.cat p').textContent=t;ui('一匙一匙加，看看什麼時候開始溶不完。');
+  tickCb=dt=>{p.tag=k?`${k} 匙`:'';if(wait>0&&(wait-=dt)<=0){if(k==8){full=1;sfx.odd();S.ex.full=1;save();G.tot++;const d=Math.abs(n-7);if(d<=1)G.hit++;ui(`<b>第 8 匙溶不完，沉在底下了！</b>${EX.full[2]}${d==0?'猜得剛剛好！':d==1?'只差一匙，好厲害！':'跟猜的不一樣，這就是新發現！'}`)}else ui(k==7?'都溶解了。還可以再加嗎？':['溶解了，再加一匙。','還是看不到鹽，繼續！','又溶解了！'][k%3])}}}};
+const sat2=()=>{prog('第 2／2 回');tickCb=null;const c=pot({cap:8.02,sp:26,lab:'冷水 20 毫升',can:0}),h=pot({cap:14.03,sp:26,hot:1,lab:'熱水 20 毫升',can:0});setup([h,c]);
+ P(cat('換成糖，兩小杯水一樣多，一杯熱、一杯冷。哪一杯可以溶解比較多糖？')+FA(['水量','糖','攪拌'],'水溫')+'<div id="q"></div>');
+ ask($('q'),['熱水溶得多','冷水溶得多','一樣多'],(g,v)=>{let k=0,wait=0,fast=0;const ps=[h,c];
+  P(cat('兩杯一起加，誰先沉底誰就停。')+drawSeat()+`<p id="kk" style="font-size:1.3rem;text-align:center">加了 0 匙</p><div class="foot"><button id="ad" class="go">各加一匙糖</button><button id="fa">一直加到溶不完</button></div>`);bindSeat();
+  const one=()=>{k++;ps.forEach(p=>{if(!p.stop){p.n=k;add(p);p.auto=.9}});wait=fast?.75:1.25;$('kk').textContent=`加了 ${k} 匙`;$('ad').disabled=true};$('ad').onclick=one;$('fa').onclick=()=>{fast=1;$('fa').disabled=true;if(wait<=0)one()};
+  tickCb=dt=>{if(wait>0&&(wait-=dt)<=0){ps.forEach(p=>{const lim=p.hot?14:8;if(!p.stop&&p.n>lim){p.stop=1;p.tag=`溶了 ${lim} 匙`;sfx.odd();$('panel').querySelector('.cat p').textContent=p.hot?'':'冷水溶不完了，糖沉在底下。熱水還可以繼續！'}else if(!p.stop)p.tag=`${p.n} 匙`});
+    if(ps.every(p=>p.stop)){tickCb=null;S.ex.more=1;save();sfx.good();P(cat(`<b>熱水溶解了 14 匙，冷水只有 8 匙。</b>${EX.more[2]}${verdict(g,v,0)}`)+'<p>熱水也有裝滿的時候，加太多一樣會沉底。</p><div class="foot"><button id="nx" class="go">整理我的發現</button></div>');$('nx').onclick=()=>conclude()}
+    else if(fast)one();else $('ad').disabled=false}}})};
+
+/* ---------- 4 消失的糖 ---------- */
+const next=(t,f)=>{const ft=$('panel').querySelector('.foot');ft.innerHTML=`<button id="nx" class="go">${t}</button>`;$('nx').onclick=()=>{sfx.tap();f()}};
+const gone=()=>{prog('線索 1／3');note='';const p=pot({lab:'',g:100,sp:1.6});setup([p]);
+ P(cat('水重 100 克，再加 10 克的糖。等糖溶解到看不見，秤起來會是多重？')+`<div class="big">${icon('scale')}<h3>線索一：秤重量</h3><p>鍋子的重量已經扣掉了。</p></div><div id="q"></div>`);
+ ask($('q'),['110 克','100 克，糖不見了','比 110 克還重'],(g,v)=>{add(p);let t=0,s=0;P(cat('糖倒進去了，攪到看不見為止。注意看秤上的數字！')+drawSeat()+'<div class="foot"><button id="stir">幫我攪拌</button></div>');bindSeat();$('stir').onclick=()=>stirBtn(p,2);
+  tickCb=dt=>{t+=dt;if(p.gr.every(q=>q.in)&&t>.5)p.g=110;if(!p.und&&t>1&&!s){s=1;p.auto=0;tickCb=null;S.ex.scale=1;save();sfx.good();P(cat(`<b>還是 110 克！</b>糖看不見了，可是重量沒有少。${verdict(g,v,0)}`)+'<div class="foot"></div>');next('下一個線索',gone2)}}})};
+const gone2=()=>{prog('線索 2／3');tickCb=null;const p=pot({mat:'salt',lab:'鹽水',can:0});p.dis=1;setup([p]);
+ P(cat('這鍋鹽水看不到鹽。如果把水全部煮乾，鍋子裡會剩下什麼？')+`<div class="big">${icon('dry')}<h3>線索二：把水弄乾</h3><p>真的要煮的話，一定要請大人來。</p></div><div id="q"></div>`);
+ ask($('q'),['白白的鹽','什麼都沒有','一點點水'],(g,v)=>{P(cat('點火囉！水慢慢變成水蒸氣，看看鍋底。')+'<div class="foot"><p id="st">水越來越少……</p></div>');p.fire=1;p.hot=1;p.lab='';sfx.swish();
+  tickCb=dt=>{p.lv=Math.max(0,p.lv-dt*.2);if(p.lv<.4)p.salt=Math.min(1,(p.salt||0)+dt*.5);if(p.lv==0&&p.salt==1){tickCb=null;p.fire=0;p.hot=0;S.ex.dry=1;save();sfx.good();P(cat(`<b>鹽跑出來了！</b>${EX.dry[2]}${verdict(g,v,0)}`)+'<div class="foot"></div>');next('下一個線索',gone3)}}})};
+const gone3=()=>{prog('線索 3／3');tickCb=null;const p=pot({lab:'攪拌好的糖水',can:0});p.dis=1;setup([p],{k:2,m:''});
+ P(cat('糖已經完全溶解了。用吸管喝喝看，哪裡比較甜？')+`<div class="big">${icon('same')}<h3>線索三：小熊來試喝</h3><p>遊戲裡才可以喝，真的實驗不可以喝喔。</p></div><div id="q"></div>`);
+ ask($('q'),['上面和下面一樣甜','下面比較甜','上面比較甜'],(g,v)=>{const tr={};const ui=()=>{const b=tr.a&&tr.b;P(cat(b?`<b>一樣甜！</b>${EX.same[2]}${G.v3??=verdict(g,v,0)}`:'把吸管放到不同的地方，請小熊喝一口。')+`<div class="opts"><button data-t="a" ${tr.a?'disabled':''}>喝上面的水${tr.a?'：甜度 3 顆星':''}</button><button data-t="b" ${tr.b?'disabled':''}>喝下面的水${tr.b?'：甜度 3 顆星':''}</button></div><div class="foot"></div>`);
+   $('panel').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{tr[x.dataset.t]=1;cust.m='h';sfx.good();if(tr.a&&tr.b){S.ex.same=1;save()}ui()});if(b)next('整理我的發現',conclude)};ui()})};
+
+/* ---------- 5 魔藥大師 ---------- */
+const OR=[{t:'「我要透明、甜甜的，而且我趕時間！」',k:'sugar',n:1,hot:1,stir:1},{t:'「我要透明、鹹鹹的。我怕燙，要冷水，也要快一點。」',k:'salt',n:1,hot:0,stir:1},{t:'「我要一瓶海灘！底下有沙，上面的水清清的。」',k:'sand',n:1},{t:'「我要超級甜！12 匙糖全部溶完，不可以沉底。」',k:'sugar',n:12,hot:1,stir:1}];
+const why=(o,c)=>{if(c.k!=o.k)return M[c.k].ok&&!M[o.k].ok?`${M[c.k].n}溶解了，看不到沙灘。`:!M[c.k].ok?`${M[c.k].n}不會溶解，跟客人要的不一樣。`:`客人要的味道不對，${M[c.k].n}是${c.k=='salt'?'鹹':'甜'}的。`;
+ if(o.k=='sand')return c.n>1?'沙子太多，整瓶都是沙，看不到水了。':'';if(c.n!=o.n)return c.n>o.n?`20 毫升的水裝不下 12 匙${M[c.k].n}，沉在底下了。`:'只有一匙，不夠甜。';if(o.hot!=null&&c.hot!=o.hot)return o.hot?(o.n>1?'冷水只能溶解 8 匙糖，其他的沉在底下了。':'冷水溶得比較慢，客人等不及了。'):'太燙了！客人想要冷水。';if(o.stir&&!c.stir)return'沒有攪拌，溶得太慢，客人等不及了。';return''};
+const master=(q=0)=>{const o=OR[q];if(!o)return conclude();prog(`第 ${q+1}／4 張訂單`);note='';tickCb=null;const c={k:null,hot:null,stir:null,n:null};let first=1;
+ const set=()=>{setup([pot({lab:'一小杯水 20 毫升',can:0})],{k:q,m:''})};set();
+ const ui=m=>{const bt=(f,v,t)=>`<button data-f="${f}" data-v="${v}" aria-pressed="${c[f]===v}">${t}</button>`;
+  P(cat(m||'這是特別訂單，四個選擇都要想清楚。')+`<div class="big">${icon('c'+q)}<h3 style="grid-row:1/3;align-self:center;font-size:1.25rem">${o.t}</h3></div>`+drawSeat()+`<div class="setg"><div><span>材料</span>${['sugar','salt','sand','flour'].map(k=>bt('k',k,M[k].n)).join('')}</div><div><span>水溫</span>${bt('hot',0,'冷水')+bt('hot',1,'熱水')}</div><div><span>攪拌</span>${bt('stir',1,'要攪拌')+bt('stir',0,'不攪拌')}</div><div><span>分量</span>${bt('n',1,'1 匙')+bt('n',12,'12 匙')}</div></div><div class="foot"><button id="nx" class="go" ${Object.values(c).some(x=>x===null)?'disabled':''}>開始調魔藥</button></div>`);bindSeat();
+  $('panel').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f,v=b.dataset.v;c[f]=f=='k'?v:+v;sfx.tap();ui(m)});
+  $('nx').onclick=()=>{set();const p=pots[0];p.hot=c.hot;p.cap=c.k=='salt'?1.44:c.hot?14:8;p.sp=c.n>1?20:1.5;add(p,c.n,c.k);let t=0;P(cat('魔藥調製中，仔細看鍋子。')+'<div class="foot"><p>等一等……</p></div>');
+   tickCb=dt=>{t+=dt;if(c.stir&&t<4)p.auto=.2;if(t>(c.stir?5.8:4.6)){tickCb=null;const w=why(o,c);if(w){if(first){G.tot++;first=0}cust.m='y';sfx.odd();ui(w+'改一改再試一次。')}else{if(first){G.tot++;G.hit++}cust.m='h';sfx.good();P(cat(['熱水加上攪拌，糖一下子就溶完了！','冷水也能溶解鹽，攪一攪就會快一點。','沙子不會溶解，停下來就沉到底下，變成沙灘！','熱水裝得下 12 匙糖，冷水就不行了。'][q])+`<div class="big">${icon('c'+q+'h')}<h3>「就是這一瓶！」</h3><p>${first?'一次就成功！':'改到對為止，這就是科學家的做法。'}</p></div><div class="foot"></div>`);next(q<3?'下一張訂單':'整理我的發現',()=>master(q+1))}}}}};ui()};
+
+/* ---------- 歸納 ---------- */
+let sel=null,fill=[];
+const conclude=()=>{halt();$('panel').innerHTML='';$('main').hidden=true;$('conc').hidden=false;$('play').classList.add('conc');$('prog').hidden=true;fill=[];sel=null;lv==0?sorting():words();scrollTo(0,0)};
+const TR=['會溶解','不會溶解'];
+const trays=()=>`<div class="trays">${TR.map((t,i)=>`<section class="tray ${i?'n':'y'}" data-t="${i}"><h3>${t}</h3><div>${Object.keys(M).filter(k=>G.sort[k]===i).map(k=>`<span class="card">${icon(k)}<span>${M[k].n}</span></span>`).join('')}</div></section>`).join('')}</div>`;
+const sorting=m=>{const left=Object.keys(M).filter(k=>G.sort[k]==null),box=$('conc');if(!left.length)return words('分好了！會溶解的這一邊，水看起來怎麼樣？');
+ box.innerHTML=cat(m||'想想剛剛的實驗結果，把材料拖進盒子。也可以先點材料，再點盒子。')+`<div id="pool">${left.map(k=>`<button class="card ${k==sel?'sel':''}" data-k="${k}">${icon(k)}<span>${M[k].n}</span></button>`).join('')}</div>`+trays();
+ const put=(k,t)=>{if((M[k].ok?0:1)==t){G.sort[k]=t;sel=null;sfx.pour();sorting(`${M[k].n}放對了。`)}else{sfx.bad();sorting(`再想想，剛剛攪拌${M[k].n}的時候，還看得到它嗎？`)}};
+ box.querySelectorAll('#pool .card').forEach(b=>{let sx,sy,on=0,mv=0;
+  b.onpointerdown=e=>{on=1;mv=0;sx=e.clientX;sy=e.clientY;try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  b.onpointermove=e=>{if(!on)return;const x=e.clientX-sx,y=e.clientY-sy;if(mv||Math.hypot(x,y)>8){mv=1;b.style.cssText=`transform:translate(${x}px,${y}px) rotate(4deg);z-index:9;position:relative;pointer-events:none`}};
+  b.onpointerup=e=>{on=0;if(!mv)return;b.style.cssText='pointer-events:none';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tray');b.style.cssText='';if(t)put(b.dataset.k,+t.dataset.t)};
+  b.onpointercancel=()=>{on=mv=0;b.style.cssText=''};
+  b.onclick=()=>{if(mv){mv=0;return}sel=b.dataset.k;sfx.tap();box.querySelectorAll('#pool .card').forEach(x=>x.classList.toggle('sel',x==b))}});
+ box.querySelectorAll('.tray').forEach(t=>t.onclick=()=>sel&&put(sel,+t.dataset.t))};
+const sentence=(l,f)=>l.say.map(x=>typeof x=='string'?x:`<u>${f[x]}</u>`).join('');
+const words=m=>{const l=LV[lv],a=l.ans.findIndex((_,i)=>!fill[i]),box=$('conc');
+ box.innerHTML=cat(m||'選詞填進空格，說出你的發現。')+(lv==0?trays():'')+`<div class="sent">${l.say.map(x=>typeof x=='string'?x:`<button data-b="${x}" class="${x==a?'on':''}" aria-label="空格 ${x+1}">${fill[x]||'　　'}</button>`).join('')}</div><div class="row words">${l.bank.map(w=>`<button data-w="${w}" ${fill.includes(w)?'disabled':''}>${w}</button>`).join('')}</div><div class="row"><button id="chk" class="go" ${a<0?'':'disabled'}>這就是我的發現</button></div>`;
+ box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{fill[+b.dataset.b]=null;sfx.tap();words(m)});box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(a<0)return;fill[a]=b.dataset.w;sfx.tap();words(m)});
+ $('chk').onclick=()=>{const bad=l.ans.map((_,i)=>i).filter(i=>l.swap?!l.ans.includes(fill[i]):fill[i]!=l.ans[i]);if(bad.length){bad.forEach(i=>fill[i]=null);sfx.bad();words('有的詞還不太對。'+l.hint)}else{S.done[lv]=fill.slice();save();sfx.win();finish()}}};
+const finish=()=>{const l=LV[lv],nx=LV[lv+1];$('conc').innerHTML=cat(G.hit==G.tot?'全部猜中，你觀察得很仔細！':'猜錯不要緊，科學家就是這樣找到新發現的。')+`<div class="sent done">${sentence(l,fill)}</div><p class="score">${S.mode=='class'?'多數人':''}猜中 <b>${G.hit}</b> 次　新發現 <b>${G.tot-G.hit}</b> 個</p><div class="row">${nx?`<button id="nx" class="go">下一站：${nx.n}</button>`:'<button id="nx" class="go">回店門口</button>'}<button id="td">看圖鑑</button><button id="ag">再玩一次</button></div>`;
+ $('nx').onclick=()=>nx?start(lv+1):home();$('td').onclick=dex;$('ag').onclick=()=>start(lv);scrollTo(0,0)};
+
+/* ---------- 圖鑑 ---------- */
+const dex=()=>{halt();show('dex');$('sure').hidden=true;$('cnt').textContent=`收集了 ${DN()}／15`;
+ const card=(on,k,n,t,c,x='')=>`<article class="dx ${on?'':'no'}"><div class="w" style="background:${c}">${icon(k)}</div><h3>${on?n:'？'}</h3><p>${on?t:'還沒試過，去魔藥舖做實驗吧。'}</p>${on?x:''}</article>`;
+ const mk=ok=>'<div class="grid">'+Object.keys(M).filter(k=>M[k].ok==ok).map(k=>card(S.dex[k],k,M[k].n,M[k].f,ok?'#a9d6e6':'#f0cf98',S.dex[k]?`<p><span class="${S.dex[k].ok?'hit':'new'}" style="padding:2px 8px;border-radius:8px">${S.dex[k].ok?'第一次就猜中':'我的新發現'}</span></p>`:'')).join('')+'</div>';
+ $('cards').innerHTML='<h3 class="t">會溶解的材料</h3>'+mk(1)+'<h3 class="t">不會溶解的材料</h3>'+mk(0)+'<h3 class="t">實驗發現</h3><div class="grid">'+Object.keys(EX).map(k=>card(S.ex[k],EX[k][1],EX[k][0],EX[k][2],'#c9b6e0')).join('')+'</div>';
+ $('finds').innerHTML=Object.keys(S.done).length?'<h3 class="t">我的發現</h3>'+Object.keys(S.done).map(i=>`<p>${sentence(LV[i],S.done[i]).replace(/<\/?u>/g,'')}</p>`).join(''):''};
+$('openDex').onclick=dex;$('dexBack').onclick=()=>home();
+$('wipe').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;$('yes').onclick=()=>{S.dex={};S.ex={};S.done={};save();dex()};
+home();
+}
+</script>
+</body>
+</html>
