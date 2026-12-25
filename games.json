@@ -1,4 +1,6 @@
 [
+  {"title": "密碼守門員", "image": "https://hcsunny-tw.github.io/fun/img/password-gatekeeper.png", "link": "https://hcsunny-tw.github.io/fun/focus/password-gatekeeper.html", "category": "其他遊戲", "description": "怪獸來攻城！密碼越強城牆越厚，還要識破信鴿送來的假中獎和釣魚連結。", "tags": ["資安", "密碼", "防詐騙"], "date": "2026-12-25", "grade": [3, 4, 5, 6], "featured": false},
+
   {"title": "默契電波", "image": "https://hcsunny-tw.github.io/fun/img/moqi-wave.png", "link": "https://hcsunny-tw.github.io/fun/zh/moqi-wave.html", "category": "國語遊戲", "description": "你說的「有點熱」是多熱？聽提示、和組員討論，轉動旋鈕猜出答案的位置！用大屏全班分組玩。", "tags": ["形容詞", "口語表達", "分組合作"], "date": "2026-12-25", "grade": [3, 4, 5, 6], "featured": false},
 
   {"title": "魔法藥水學院", "image": "https://hcsunny-tw.github.io/fun/img/potion-academy.png", "link": "https://hcsunny-tw.github.io/fun/math/potion-academy.html", "category": "數學遊戲", "description": "2 公升 50 毫升是 250 毫升嗎？估容量、看刻度倒藥水、換算單位，成為滿分藥水師！", "tags": ["數學", "容量", "公升毫升"], "date": "2026-12-22", "grade": [3, 4], "featured": false},
