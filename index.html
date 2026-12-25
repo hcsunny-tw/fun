@@ -175,14 +175,19 @@ header.nav { z-index: 30; } /* 搜尋建議要蓋在主視覺上面 */
 .planet .ball {
   position: absolute; inset: 0; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: inset -8px -12px 0 rgba(0,0,0,.08), 0 16px 28px rgba(0,0,0,.16);
-  transition: box-shadow .3s;
+  box-shadow: 0 16px 28px rgba(0,0,0,.18);
+  transition: box-shadow .3s, transform .3s;
 }
-.planet .ring { position: absolute; left: -22%; top: 40%; width: 144%; height: 22%; border: 5px solid; border-radius: 50%; transform: rotate(-16deg); }
+.planet .art { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; overflow: visible; }
+.planet:hover .ball { transform: scale(1.05) rotate(-3deg); }
+.planet .drift { animation: drift 9s ease-in-out infinite alternate; }
+.planet .flit { animation: flit 3.6s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-9px); } to { transform: translateX(13px); } }
+@keyframes flit { from { transform: translate(0,0); } to { transform: translate(-5px,-7px); } }
 .planet .name { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); white-space: nowrap; font-size: 17px; font-weight: 700; }
-.planet.active .ball { box-shadow: 0 0 0 8px rgba(255,214,107,.6), 0 0 40px rgba(255,214,107,.7), inset -8px -12px 0 rgba(0,0,0,.08); }
+.planet.active .ball { box-shadow: 0 0 0 8px rgba(255,214,107,.6), 0 0 40px rgba(255,214,107,.7); }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-@media (prefers-reduced-motion: reduce) { .planet .bob { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .planet .bob, .planet .drift, .planet .flit { animation: none; } }
 
 /* ===== 所有遊戲 ===== */
 .games { padding-top: 24px; padding-bottom: 56px; }
@@ -352,7 +357,7 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
     <div class="hero-text">
       <span class="hw tape" id="updateTape">最近更新 ✿</span>
       <h1 class="hd">晴光遊樂園</h1>
-      <p>國語、英語、數學、打字……邊玩邊學，<br>點星球，直接看那一科的遊戲</p>
+      <p>國語、英語、數學、自然……邊玩邊學，<br>點星球，直接看那一科的遊戲</p>
       <button type="button" class="hd btn-random" id="randomBtn">抽一個遊戲</button>
       <p class="hw pick-msg" id="pickMsg" aria-live="polite"></p>
     </div>
@@ -421,9 +426,9 @@ footer .links a { display: inline-flex; align-items: center; height: 40px; paddi
 /* ============================================================
    晴光遊樂園（版本號只改這裡 ↓）
    - 遊戲資料讀取 games.json（新增遊戲只要改 JSON）
-   - category 對應：國語遊戲／英語遊戲／數學遊戲／打字遊戲／其他遊戲 → 學生區；工具區 → 老師專區
+   - category 對應：國語遊戲／英語遊戲／數學遊戲／自然遊戲／打字遊戲／其他遊戲 → 學生區；工具區 → 老師專區
    ============================================================ */
-const VERSION = 'v2.3.0'; // 唯一的版本號，頁尾會自動顯示
+const VERSION = 'v2.4.0'; // 唯一的版本號，頁尾會自動顯示
 
 // 人氣統計（GoatCounter，不用 cookie、不蒐集個資）
 // 到 https://www.goatcounter.com 註冊後，把妳取的代碼填進來，例如 'sunshine-arcade'
@@ -436,12 +441,62 @@ const HOT_KEYWORDS = [];
 
 // 科目設定：顏色、星球外觀、在星系中的位置
 const CATS = {
-  '國語遊戲': { key:'zh',    label:'國語', bg:'#FFDCCF', ink:'#B23A1E', base:'#FF9E80', hi:'#FFE3D6', deep:'#D9603F', glyph:'字', size:150, x:4,  y:20,  ring:null },
-  '英語遊戲': { key:'en',    label:'英語', bg:'#D6EBFF', ink:'#1D5B94', base:'#6FB6FF', hi:'#D8ECFF', deep:'#2F78C4', glyph:'Ab', size:110, x:62, y:0,   ring:'#FFD66B' },
-  '數學遊戲': { key:'math',  label:'數學', bg:'#D3F1E2', ink:'#1C6B4A', base:'#5FD3A0', hi:'#CFF5E3', deep:'#23946A', glyph:'×',  size:100, x:42, y:150, ring:null },
-  '打字遊戲': { key:'type',  label:'打字', bg:'#E8DCFB', ink:'#5A3A9C', base:'#B08CF0', hi:'#EDE4FD', deep:'#7650C2', glyph:'ㄅ', size:120, x:68, y:200, ring:'#FFB3C7' },
-  '其他遊戲': { key:'other', label:'其他', bg:'#FFEDB8', ink:'#835400', base:'#FFC94D', hi:'#FFF1C7', deep:'#D99A14', glyph:'玩', size:96,  x:12, y:250, ring:null }
+  '國語遊戲': { key:'zh',    label:'國語', bg:'#FFDCCF', ink:'#B23A1E', base:'#FF9E80', hi:'#FFE3D6', deep:'#D9603F', glyph:'字', size:134, x:2,    y:24,  ring:null },
+  '英語遊戲': { key:'en',    label:'英語', bg:'#D6EBFF', ink:'#1D5B94', base:'#6FB6FF', hi:'#D8ECFF', deep:'#2F78C4', glyph:'Ab', size:108, x:71,   y:10,  ring:'#FFD66B' },
+  '數學遊戲': { key:'math',  label:'數學', bg:'#D3F1E2', ink:'#1C6B4A', base:'#5FD3A0', hi:'#CFF5E3', deep:'#23946A', glyph:'×',  size:98,  x:43,   y:268, ring:null },
+  '自然遊戲': { key:'sci',   label:'自然', bg:'#C9EEF2', ink:'#0B5A66', base:'#4FC0CF', hi:'#D3F6F7', deep:'#1B7F96', glyph:'',   size:126, x:37.5, y:88,  ring:null },
+  '打字遊戲': { key:'type',  label:'打字', bg:'#E8DCFB', ink:'#5A3A9C', base:'#B08CF0', hi:'#EDE4FD', deep:'#7650C2', glyph:'ㄅ', size:112, x:74,   y:196, ring:'#FFB3C7' },
+  '其他遊戲': { key:'other', label:'其他', bg:'#FFEDB8', ink:'#835400', base:'#FFC94D', hi:'#FFF1C7', deep:'#D99A14', glyph:'玩', size:94,  x:8,    y:236, ring:null }
 };
+// 星球插畫：每顆星球是半徑 50 的圓，land 畫在球面上（會被裁成圓形），top 畫在球面外
+const PLANET_ART = {
+  zh: {
+    land: `<path d="M-60 -18C-34 -34 -18 -20 4 -30S40 -44 62 -30V-60H-60Z" fill="#FFB59C"/><path d="M-60 22C-36 12 -22 30 2 24S40 18 62 30V60H-60Z" fill="#EC7C5B"/><path d="M-60 36C-30 28 -14 42 12 36S44 34 62 44V60H-60Z" fill="#D9603F"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"><path d="M-44 -22q8 -7 16 0t14 -2M20 -34q7 -5 13 0M-36 32q7 -5 13 0t13 0M18 34q7 -5 13 0"/></g>`,
+    top: `<g transform="rotate(-7)"><rect x="-22" y="-19" width="46" height="46" rx="5" fill="#8E2F18" opacity=".3"/><rect x="-24" y="-23" width="46" height="46" rx="5" fill="#FFFDF6"/><path d="M-1 -20V20M-21 0H19" stroke="#F0A58F" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="-21" y="-20" width="40" height="40" rx="3" fill="none" stroke="#E9866A" stroke-width="2"/><text class="hd" x="-1" y="12.500" font-size="34" text-anchor="middle" fill="#8E2F18">字</text></g>
+      <g transform="translate(29 -39) rotate(28)"><rect x="-3.500" y="-30" width="7" height="30" rx="3" fill="#A9612F"/><rect x="-1.800" y="-29" width="2" height="26" rx="1" fill="#D79458"/><rect x="-4.500" y="-3" width="9" height="6" rx="2" fill="#F5C74E"/><path d="M-4.500 3H4.500C6 11 2 15 0 20C-2 15 -6 11 -4.500 3Z" fill="#3A2F45"/><path d="M0 -30q-5 -7 0 -8t0 -1" stroke="#C2410C" stroke-width="2" fill="none"/></g>` },
+  en: {
+    land: `<path d="M-60 -34C-30 -44 -20 -24 4 -30S36 -34 60 -26V-60H-60Z" fill="#A5D3FF"/><path d="M-60 18C-40 8 -20 24 6 16S44 14 60 22V60H-60Z" fill="#4C98E6"/><path d="M-60 34C-34 28 -10 40 14 34S46 32 60 40V60H-60Z" fill="#2F78C4"/>
+      <g fill="#fff" opacity=".8"><path d="M-44 -26a6 6 0 0 1 11 -3a5 5 0 0 1 8 4h-19zM22 30a5 5 0 0 1 9 -3a4 4 0 0 1 7 4h-16z"/></g>`,
+    top: `<g transform="translate(-13 -9) rotate(-9)"><rect x="-15" y="-13" width="32" height="32" rx="6" fill="#174A7C" opacity=".35"/><rect x="-17" y="-17" width="32" height="32" rx="6" fill="#FFD66B"/><rect x="-14" y="-14" width="26" height="26" rx="4" fill="#FFF3C9"/><text class="hd" x="-1" y="9" font-size="26" text-anchor="middle" fill="#B4501A">A</text></g>
+      <g transform="translate(16 -7) rotate(10)"><rect x="-10" y="-9" width="25" height="25" rx="5" fill="#174A7C" opacity=".35"/><rect x="-12" y="-13" width="25" height="25" rx="5" fill="#FF9DB5"/><rect x="-9.500" y="-10.500" width="20" height="20" rx="3" fill="#FFEAF0"/><text class="hd" x=".5" y="7" font-size="21" text-anchor="middle" fill="#A32C54">b</text></g>
+      <g transform="translate(22 -46)"><path d="M-17 -9Q-17 -17 -9 -17H13Q21 -17 21 -9V-3Q21 5 13 5H-2L-10 13L-9 5Q-17 5 -17 -3Z" fill="#fff"/><path d="M-17 -5V-3Q-17 5 -9 5L-10 13L-2 5H13Q21 5 21 -3V-5Q20 1 13 1H-9Q-16 1 -17 -5Z" fill="#CFE2F5"/><g fill="#2F78C4"><circle cx="-7" cy="-7" r="2.600"/><circle cx="2" cy="-7" r="2.600"/><circle cx="11" cy="-7" r="2.600"/></g></g>` },
+  math: {
+    land: `<path d="M-60 -20C-30 -34 -10 -18 12 -26S42 -34 60 -22V-60H-60Z" fill="#93E6C2"/><path d="M-60 20C-34 12 -16 28 10 20S42 18 60 26V60H-60Z" fill="#3DB585"/><path d="M-60 34C-30 28 -10 40 14 34S46 34 60 42V60H-60Z" fill="#23946A"/>`,
+    top: `<g transform="translate(-26 -45) rotate(-27)"><path d="M-14 12L14 12L14 -18Z" fill="#FFC94D"/><path d="M2 6H9V-2Z" fill="#8A5A00" opacity=".55"/><path d="M-9 12v-4M-4 12v-4M1 12v-4M6 12v-4" stroke="#8A5A00" stroke-width="1.500"/></g>
+      ${[['+', -16, -12, '#FF9E80', '#7E2A12'], ['−', 17, -14, '#FFD66B', '#6E4600'], ['×', -15, 17, '#8CC6FF', '#174A7C'], ['÷', 17, 16, '#D3BCFA', '#4A2C8C']].map(([t, x, y, f, k]) => `<circle cx="${x + 1.500}" cy="${y + 3.500}" r="14" fill="#0F5B40" opacity=".35"/><circle cx="${x}" cy="${y}" r="14" fill="${f}"/><path d="M${x - 9} ${y - 5}A10.500 10.500 0 0 1 ${x + 2} ${y - 10.500}" stroke="#fff" stroke-opacity=".75" stroke-width="2.600" fill="none" stroke-linecap="round"/><text class="hd" x="${x}" y="${y + 8}" font-size="22" text-anchor="middle" fill="${k}">${t}</text>`).join('')}` },
+  sci: {
+    land: `<path d="M-60 14C-30 8 -10 20 20 14S48 14 60 18V60H-60Z" fill="#33A3B8"/><g fill="#1B7F96"><path d="M-60 36C-30 30 -6 42 20 36S48 36 60 42V60H-60Z"/></g>
+      <path d="M-46 -22C-40 -40 -16 -50 2 -44C14 -40 8 -30 0 -26C-6 -23 4 -16 -4 -9C-12 -3 -16 -10 -22 -6C-28 -2 -24 8 -32 8C-40 8 -52 -4 -46 -22Z" fill="#3E8F4B" transform="translate(1.500 3)"/><path d="M-46 -22C-40 -40 -16 -50 2 -44C14 -40 8 -30 0 -26C-6 -23 4 -16 -4 -9C-12 -3 -16 -10 -22 -6C-28 -2 -24 8 -32 8C-40 8 -52 -4 -46 -22Z" fill="#86CF6E"/>
+      <path d="M6 6C14 -4 30 -6 38 2C44 8 36 14 34 22C32 31 24 40 17 37C9 34 14 25 8 21C1 17 1 12 6 6Z" fill="#3E8F4B" transform="translate(1.500 3)"/><path d="M6 6C14 -4 30 -6 38 2C44 8 36 14 34 22C32 31 24 40 17 37C9 34 14 25 8 21C1 17 1 12 6 6Z" fill="#9BDB7C"/>
+      <path d="M-34 28C-28 23 -18 25 -17 30S-28 38 -34 34S-37 30 -34 28Z" fill="#F5DE9A"/>
+      <g><path d="M-30 -14L-22 -29L-14 -14Z" fill="#B98A5E"/><path d="M-25 -23.500L-22 -29L-19 -23.500L-21 -22L-22.500 -24Z" fill="#fff"/><path d="M-22 -29L-14 -14H-21Z" fill="#8E6440" opacity=".45"/></g>
+      <g fill="#2F7A40"><path d="M16 14l5 -10l5 10zM25 19l4.500 -9l4.500 9z"/></g><g fill="none" stroke="#C8F1F3" stroke-width="2" stroke-linecap="round"><path d="M14 -22q4 -3.500 8 0t8 0M-14 14q4 -3.500 8 0M-12 40q4 -3.500 8 0t8 0"/></g>
+      <g class="drift" fill="#fff"><path d="M-6 -2a6.500 6.500 0 0 1 12 -4a5.500 5.500 0 0 1 9 5a4 4 0 0 1 -1 7h-20a4.500 4.500 0 0 1 0 -8z"/><path d="M-50 18a5 5 0 0 1 9 -3a4.500 4.500 0 0 1 8 4a3 3 0 0 1 -1 5h-15a3.500 3.500 0 0 1 -1 -6z"/></g>`,
+    top: `<g transform="translate(17 -47) rotate(19)"><path d="M0 4C-1 -6 1 -12 0 -20" stroke="#2F7A40" stroke-width="3.600" fill="none" stroke-linecap="round"/><path d="M0 -11C-14 -9 -20 -18 -19 -26C-8 -26 0 -21 0 -11Z" fill="#6FC257"/><path d="M0 -18C0 -30 10 -36 20 -34C20 -23 12 -16 0 -18Z" fill="#9BDB7C"/><path d="M-15 -22L-1 -12M16 -30L2 -19" stroke="#2F7A40" stroke-width="1.400" stroke-linecap="round"/></g>
+      <g class="flit"><g transform="translate(51 -37) rotate(-14)"><path d="M0 0C-4 -12 -15 -11 -13 -3C-12 2 -5 2 0 0C-6 4 -8 10 -4 11S1 5 0 0Z" fill="#FF9E80"/><path d="M0 0C4 -12 15 -11 13 -3C12 2 5 2 0 0C6 4 8 10 4 11S-1 5 0 0Z" fill="#FFC1A8"/><path d="M0 -5V7M0 -5q-3 -5 -5 -6M0 -5q3 -5 5 -6" stroke="#5B2F22" stroke-width="1.800" fill="none" stroke-linecap="round"/></g></g>` },
+  type: {
+    land: `<path d="M-60 -24C-34 -36 -12 -20 10 -28S42 -34 60 -26V-60H-60Z" fill="#CFB6FA"/><path d="M-60 22C-34 14 -14 30 12 22S44 20 60 28V60H-60Z" fill="#9169DD"/><path d="M-60 36C-30 30 -8 42 16 36S48 36 60 44V60H-60Z" fill="#7650C2"/>`,
+    top: `${[['ㄅ', -15, -15, 27, '#fff', '#5A3A9C'], ['A', 14, -19, 23, '#FFD66B', '#6E4600'], ['ㄚ', -15, 33, 16, '#FFB3C7', '#8A2248'], ['1', 4, 32, 16, '#8FE3BF', '#14573B'], ['↵', 22, 26, 15, '#A9D5FF', '#174A7C']].map(([t, x, y, z, f, k]) => `<g transform="translate(${x} ${y}) rotate(${(x + y) % 5})"><rect x="${-z / 2}" y="${-z / 2 + 4}" width="${z}" height="${z}" rx="5" fill="#4A2C8C"/><rect x="${-z / 2}" y="${-z / 2}" width="${z}" height="${z}" rx="5" fill="${f}"/><rect x="${-z / 2 + 2.500}" y="${-z / 2 + 1.500}" width="${z - 5}" height="${z - 7}" rx="3.500" fill="#fff" opacity=".45"/><text class="hd" y="${z * 0.27}" font-size="${z * 0.68}" text-anchor="middle" fill="${k}">${t}</text></g>`).join('')}
+      <g transform="translate(-30 -44) rotate(-24)" fill="none" stroke="#FFD66B" stroke-width="3" stroke-linecap="round"><path d="M-5 -2q5 -6 10 0M-10 -8q10 -11 20 0"/></g>` },
+  other: {
+    land: `<path d="M-60 -22C-34 -34 -12 -18 10 -26S42 -32 60 -24V-60H-60Z" fill="#FFDD86"/><path d="M-60 20C-34 12 -14 28 12 20S44 18 60 26V60H-60Z" fill="#F0B02C"/><path d="M-60 35C-30 29 -8 41 16 35S48 35 60 43V60H-60Z" fill="#D99A14"/>`,
+    top: `<g transform="translate(0 2)"><path d="M-33 5C-33 -13 -22 -17 -12 -15H12C22 -17 33 -13 33 5C33 20 23 22 16 11H-16C-23 22 -33 20 -33 5Z" fill="#7E5200" opacity=".35" transform="translate(1.500 4)"/><path d="M-33 5C-33 -13 -22 -17 -12 -15H12C22 -17 33 -13 33 5C33 20 23 22 16 11H-16C-23 22 -33 20 -33 5Z" fill="#FFFDF6"/><path d="M-33 5C-33 20 -23 22 -16 11H16C23 22 33 20 33 5C32 15 24 15 17 5H-17C-24 15 -32 15 -33 5Z" fill="#EADBB4"/><path d="M-18 -9v12M-24 -3h12" stroke="#5B3A8C" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="1" r="4.200" fill="#FF7F6B"/><circle cx="22" cy="-6" r="4.200" fill="#4FB6E8"/></g>
+      <g transform="translate(-20 -46) rotate(-20)"><path d="M0 6V-20L13 -23V3" stroke="#8A3F9C" stroke-width="3" fill="none" stroke-linejoin="round"/><ellipse cx="-4" cy="6" rx="5" ry="3.800" fill="#B45CC8"/><ellipse cx="9" cy="3" rx="5" ry="3.800" fill="#B45CC8"/></g>
+      <path transform="translate(33 -40) rotate(12)" d="M0 -12L3.500 -4L12 -3.500L5.500 2L7.500 10.500L0 6L-7.500 10.500L-5.500 2L-12 -3.500L-3.500 -4Z" fill="#FF8F70" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>` }
+};
+function planetSVG(c) {
+  const art = PLANET_ART[c.key];
+  if (!art) return `<span class="hd" style="font-size:${Math.round(c.size * 0.34)}px;color:${c.ink}">${c.glyph}</span>`;
+  const id = 'pl-' + c.key;
+  const ring = (front) => c.ring ? `<g transform="rotate(-16)" fill="none"><path d="M-73 0A73 15 0 0 ${front ? 0 : 1} 73 0" stroke="${c.ring}" stroke-width="7"/><path d="M-73 0A73 15 0 0 ${front ? 0 : 1} 73 0" stroke="#fff" stroke-opacity=".65" stroke-width="2"/></g>` : '';
+  return `<svg class="art" viewBox="-60 -60 120 120" aria-hidden="true"><defs>
+    <clipPath id="${id}-c"><circle r="50"/></clipPath>
+    <radialGradient id="${id}-s" cx=".34" cy=".28" r=".82"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="${c.ink}" stop-opacity="0"/><stop offset="1" stop-color="${c.ink}" stop-opacity=".55"/></radialGradient></defs>
+    ${ring(false)}<circle r="50" fill="${c.base}"/><g clip-path="url(#${id}-c)">${art.land}<circle r="50" fill="url(#${id}-s)"/></g>
+    <path d="M-41 -17A44 44 0 0 1 -21 -39" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="-13" cy="-43" r="2.600" fill="#fff" fill-opacity=".8"/>
+    ${art.top}${ring(true)}</svg>`;
+}
 const TEACHER_CAT = '工具區';
 const KEY_TO_CAT = Object.fromEntries(Object.entries(CATS).map(([name, c]) => [c.key, name]));
 const TAPES = ['rgba(168,214,240,.9)', 'rgba(255,214,107,.9)'];
@@ -592,10 +647,7 @@ function renderPlanets() {
     b.style.cssText = `left:${c.x}%;top:${c.y}px;width:${c.size}px;height:${c.size}px`;
     b.innerHTML = `
       <span class="bob" style="animation-delay:${i * 0.9}s">
-        <span class="ball" style="background:radial-gradient(circle at 32% 28%,${c.hi} 0%,${c.base} 48%,${c.deep} 100%)">
-          <span class="hd" style="font-size:${Math.round(c.size * 0.34)}px;color:${c.ink}">${c.glyph}</span>
-        </span>
-        ${c.ring ? `<span class="ring" style="border-color:${c.ring}"></span>` : ''}
+        <span class="ball">${planetSVG(c)}</span>
         <span class="hw name">${c.label}</span>
       </span>`;
     b.addEventListener('click', () => {
