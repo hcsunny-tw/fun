@@ -1,4 +1,6 @@
 [
+  {"title": "空氣砲工坊", "image": "https://hcsunny-tw.github.io/fun/img/air-cannon.png", "link": "https://hcsunny-tw.github.io/fun/science/air-cannon.html", "category": "其他遊戲", "description": "把空氣壓得越擠，紙球就飛得越遠嗎？先猜落點、再發射，看紀錄修正，把紙球投進紙簍！", "tags": ["自然", "空氣", "實驗"], "date": "2026-12-25", "grade": [3, 4], "featured": false},
+
   {"title": "冰塊大逃亡", "image": "https://hcsunny-tw.github.io/fun/img/ice-escape.png", "link": "https://hcsunny-tw.github.io/fun/science/ice-escape.html", "category": "其他遊戲", "description": "冰塊人要逃出廚房！變成水鑽縫隙，變成水蒸氣飄過高牆，再變回冰塊撞破餅乾牆。", "tags": ["自然", "水的三態", "闖關"], "date": "2026-12-25", "grade": [3, 4], "featured": false},
 
   {"title": "溶解魔藥舖", "image": "https://hcsunny-tw.github.io/fun/img/potion-shop.png", "link": "https://hcsunny-tw.github.io/fun/science/potion-shop.html", "category": "其他遊戲", "description": "客人要一瓶透明魔藥！糖、鹽、沙子、麵粉，哪些會溶解？先猜一猜，再倒進鍋裡攪一攪。", "tags": ["自然", "溶解", "實驗"], "date": "2026-12-25", "grade": [3, 4], "featured": false},

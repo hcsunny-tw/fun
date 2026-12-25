@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空氣砲工坊</title>
+<meta name="claude:search" content="國小自然科網頁遊戲。推活塞壓縮筒子裡的空氣，先預測紙球會飛多遠，再發射、看紀錄、修正。有投紙簍、裝水比較、找漏氣、濕紙球等關卡，最後完成空氣可以被壓縮的發現卡。牛皮紙手作風。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--kraft:#d6a868;--paper:#fff9ea;--ink:#2d2521;--red:#d43d2a;--blue:#1d6fa3;--line:3px solid var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--kraft) repeating-linear-gradient(93deg,#0000 0 9px,#a9763a1f 9px 10px,#0000 10px 23px,#fff2 23px 24px);color:var(--ink);font:17px/1.5 Huninn,"jf-openhuninn","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main,header,footer{width:max(min(100%,140vh),min(100%,720px));margin:auto;padding:0 16px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:46px;min-width:46px;padding:4px 14px;background:var(--paper);border:var(--line);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;box-shadow:2px 3px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translate(2px,3px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.go{background:var(--red);color:#fff}
+.card{background:var(--paper);border:var(--line);border-radius:18px 10px 20px 12px/12px 20px 10px 18px;box-shadow:4px 5px 0 #5b3b1a}
+svg{display:block;width:100%;user-select:none;-webkit-user-select:none}
+svg text{font-family:inherit;fill:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:12px 10px}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:400}
+#lv{display:flex;flex-wrap:wrap;gap:7px;margin-left:auto}
+#lv button{padding:0 6px;min-width:44px;line-height:1.05;font-size:18px}
+#lv button small{display:block;font-size:13px;color:#96540a;letter-spacing:-1px}
+#lv button[aria-current=true]{background:var(--ink);color:#fff}
+#lv button[aria-current=true] small{color:#ffd45e}
+</style>
+<header><h1>空氣砲工坊</h1><nav id="lv" aria-label="關卡"></nav><button id="snd" aria-pressed="true">音效：開</button></header>
+
+<main>
+<style>
+#mis{padding:9px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+#mis h2{margin:0;font-size:22px;font-weight:400}
+#task{flex:1 1 300px}
+#range{overflow:hidden;position:relative;background:#a6d9e8}
+#range svg{touch-action:pan-y}
+#range .tk{font-size:20px}
+#msg{background:var(--paper);border-top:var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:62px}
+#msg p{margin:0;flex:1 1 240px}
+@media(max-width:640px){#range .tk{font-size:34px}#range .odd{display:none}}
+</style>
+<section id="mis" class="card"><h2 id="ttl"></h2><span id="task"></span></section>
+
+<section id="range" class="card" aria-label="射場"><svg id="rs" viewBox="0 26 1000 268" role="img" aria-label="射場，地上有 0 到 12 公尺的尺"></svg>
+<div id="msg"><p id="say" aria-live="polite"></p><button id="nxt" class="go" hidden>下一關</button></div></section>
+
+<style>
+#two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin:14px 0}
+@media(max-width:640px){svg #cl{font-size:36px}}
+@media(max-width:820px){#two{grid-template-columns:minmax(0,1fr)}}
+#lab,#note,#find{padding:10px 14px 14px}
+#cl{font-size:27px}#ls{touch-action:pan-y}#pis{cursor:grab;touch-action:none}
+#ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin-top:6px}
+.st{display:flex;align-items:center;gap:8px}
+.st button{font-size:24px;padding:0}
+.st output{min-width:5.6em;text-align:center;font-size:17px}
+#fire{font-size:22px;padding:4px 20px;min-height:50px}
+#note h3,#find h3{margin:0 0 6px;font-size:20px;font-weight:400}
+.row{display:grid;grid-template-columns:4.6em 1fr;align-items:center;gap:8px;margin:1px 0;font-size:16px}
+.bar{position:relative;height:23px;border-bottom:2px dashed #c9b48c}
+.bar i{position:absolute;inset:3px auto 2px 0;background:#5fb0cf;border:2px solid var(--ink);border-radius:2px 8px 6px 2px}
+.wet .bar i{background:#b9a4d6}
+.bar b{position:absolute;top:0;font-weight:400;padding-left:6px;white-space:nowrap}
+.bar u{position:absolute;top:-1px;bottom:-1px;width:4px;background:var(--red);margin-left:-2px}
+#note p{margin:8px 0 0;font-size:15px}
+#ask{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+#find li{margin:0 0 14px;line-height:2.5}
+#find ol{padding-left:1.4em;margin:6px 0}
+#find li button{margin:0 4px;box-shadow:none;padding:0 12px}
+#find button.ok{background:#bfe08f}#find button.no{background:#f3c9bf;text-decoration:line-through}
+</style>
+<div id="two">
+<section id="lab" class="card" aria-label="空氣砲"><svg id="ls" viewBox="0 8 780 205" role="img" aria-label="空氣砲剖面圖，活塞可以往右推"></svg>
+<div id="ask" hidden></div>
+<div id="ctl">
+<div class="st"><button id="pm" aria-label="少壓一些">−</button><output id="po"></output><button id="pp" aria-label="多壓一些">＋</button></div>
+<div class="st" id="fl"><button id="fm" aria-label="旗子往左">◀</button><output id="fo"></output><button id="fp" aria-label="旗子往右">▶</button></div>
+<button id="bal" hidden></button>
+<button id="fire" class="go">發射！</button></div></section>
+<section id="find" class="card" hidden><h3>我的發現卡</h3><ol id="fq"></ol><p id="fe" aria-live="polite"></p></section>
+<section id="note" class="card"><h3 id="nh">試射紀錄</h3><div id="rows"></div><p id="nl"></p></section>
+</div>
+
+<style>details{padding:6px 16px;margin-bottom:14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details p{margin:0 0 10px;max-width:70ch}footer{padding-block:4px 22px;font-size:15px}footer a{color:inherit}</style>
+<details class="card"><summary>給老師的說明</summary>
+<p><strong>核心概念：</strong>空氣占有空間，而且可以被壓縮。被壓縮的空氣體積變小、想恢復原來的體積，會往外推。畫面上的小圓點代表空氣，封好的砲管裡永遠是 30 個，只是變擠了。</p>
+<p><strong>討論可以問：</strong>壓 4 格的距離，剛好是壓 2 格的兩倍嗎？沒試過的格數，怎麼用旁邊的紀錄猜？比較乾紙球和濕紙球時，哪一件事要保持一樣？</p>
+<p><strong>數字從哪來：</strong>飛行距離是電腦用簡化模型算的，每次會有 0.1 公尺左右的小誤差。真的空氣砲會因為材料不同而不一樣。</p>
+<p><strong>動手做時：</strong>不要對著人發射，也不要對著臉。</p>
+<button id="clr">清除全部紀錄和星星</button></details>
+</main>
+<footer>© 彭彭老師　空氣砲工坊 v1.0.0　問題回報：<a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),N='http://www.w3.org/2000/svg',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* 物理模型：等溫壓縮存的能量，加上空氣阻力。m=紙球重量倍數 */
+const dist=(n,m)=>{const w=Math.log(10/(10-n))-n/10;return 4*m*Math.log(1+20*w/(m*m))};
+const r1=v=>Math.round(v*10)/10,f1=v=>v.toFixed(1),DRY=1,WET=4;
+const L=[
+{t:'試射場',k:'rec',need:[2,4,6]},
+{t:'投進紙簍',k:'bas',at:4,x:'紙簍在 {d} 公尺。看看試射紀錄，預測要壓幾格，再發射。'},
+{t:'沒試過的距離',k:'bas',at:5,x:'紙簍在 {d} 公尺，紀錄裡沒有剛好的。要壓幾格？'},
+{t:'再遠一點',k:'bas',at:7,x:'紙簍搬到 {d} 公尺！比試過的都遠，猜猜要壓幾格。'},
+{t:'裝水試試看',k:'wat'},
+{t:'怪怪的空氣砲',k:'bas',at:6,leak:1,x:'紙簍在 {d} 公尺。這支空氣砲好像有點問題，找找看。'},
+{t:'濕紙球',k:'bas',at:5,m:WET,half:0,x:'紙球沾到水，變重了。紙簍在 {d} 公尺，要壓幾格？'},
+{t:'神射手',k:'bas',at:4.5,half:1,tol:.35,x:'紙簍在 {d} 公尺。現在可以壓半格了，要壓多少？'},
+{t:'發現卡',k:'fin'},
+{t:'自由試射',k:'free',half:1}];
+const KEY='air-cannon-v1';let S={star:{},rec:{1:{},4:{}},lv:0,snd:true};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.rec)S={...S,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let lv,n,flag,m,shots,step,busy,taped,leakShown,target,won,guess,run=0;
+
+/* ---------- 聲音 ---------- */
+let ac;const tone=(f,g,t,ty='sine',v=.2)=>{if(!S.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),a=ac.createGain(),c=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,c);o.frequency.exponentialRampToValueAtTime(g,c+t);a.gain.setValueAtTime(v,c);a.gain.exponentialRampToValueAtTime(.001,c+t);o.connect(a).connect(ac.destination);o.start();o.stop(c+t)}catch(e){}};
+const win=()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,f,.25,'triangle'),i*120));
+
+/* ---------- 圖 ---------- */
+const ball=(id,r)=>`<g id="${id}"><g class="sp"><path d="M-${r} -${r*.1}L-${r*.72} -${r*.72}L-${r*.1} -${r}L${r*.6} -${r*.82}L${r} -${r*.2}L${r*.86} ${r*.55}L${r*.25} ${r}L-${r*.55} ${r*.86}Z" fill="#fffdf5" stroke="#2d2521" stroke-width="3" stroke-linejoin="round" class="bf"/><path d="M-${r*.72} -${r*.72}L-${r*.2} -${r*.45}L${r*.6} -${r*.82}M-${r*.55} ${r*.86}L-${r*.05} ${r*.6}L${r*.86} ${r*.55}" fill="none" stroke="#b5a88f" stroke-width="2"/><circle cx="-${r*.25}" cy="0" r="${r*.13}" fill="#2d2521"/><circle cx="${r*.4}" cy="0" r="${r*.13}" fill="#2d2521"/><path d="M-${r*.1} ${r*.28}q${r*.18} ${r*.2} ${r*.36} 0" fill="none" stroke="#2d2521" stroke-width="2.5" stroke-linecap="round"/></g></g>`;
+const X0=92,PM=70,GY=236,rx=d=>X0+d*PM;
+$('rs').innerHTML=`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7cc6df"/><stop offset="1" stop-color="#e4f3e6"/></linearGradient></defs><rect width="1000" height="300" fill="url(#sky)"/>
+<circle cx="900" cy="70" r="26" fill="#ffd45e" stroke="#2d2521" stroke-width="3"/>
+<g fill="#fff" stroke="#2d2521" stroke-width="2.5"><path d="M182 74q-4-20 18-20q8-20 30-12q20-10 28 12q20 0 16 20z"/><path d="M640 52q-3-14 13-15q9-15 26-6q17-3 17 21z"/></g>
+<path d="M0 190Q140 128 290 178T620 160T1000 172V240H0Z" fill="#a9cf8d"/>
+<g stroke="#2d2521" stroke-width="2.5" stroke-linejoin="round"><path d="M392 236V136l66-3V104l37-24l38 23v29l70 3v101Z" fill="#f4e3bd"/><path d="M452 106l43-30l45 29Z" fill="#cf6a4c"/><path d="M386 137l72-4M534 132l74 3" stroke-width="6"/><circle cx="495" cy="116" r="10" fill="#fff"/><path d="M495 110v6h5" fill="none"/><path d="M479 236v-38q16-14 33 0v38Z" fill="#9c6b3d"/><g fill="#8ec9dd"><path d="M408 154h25v20h-25zM408 190h25v20h-25zM556 154h25v20h-25zM556 190h25v20h-25zM482 144h26v20h-26z"/></g></g>
+<g stroke="#2d2521" stroke-width="2.5"><path d="M757 236v-44h12v44z" fill="#8a5a33"/><path d="M763 200q-42 2-36-28q-6-30 26-31q24-18 41 8q24 18 5 36q-9 19-36 15Z" fill="#6fae5c"/><path d="M276 236v-30h9v30z" fill="#8a5a33"/><path d="M281 212q-30 0-24-23q0-26 25-24q27 0 24 25q2 22-25 22Z" fill="#7dbb66"/></g>
+<rect y="${GY}" width="1000" height="70" fill="#d98a5a"/><path d="M0 ${GY}H1000" stroke="#2d2521" stroke-width="3"/>
+<g>${[...Array(13)].map((_,i)=>`<path d="M${rx(i)} ${GY}v${i%2?10:18}" stroke="#2d2521" stroke-width="3"/><text class="tk${i%2?' odd':''}" x="${rx(i)}" y="${GY+48}" text-anchor="middle">${i}</text>`).join('')}<text class="tk odd" x="968" y="${GY+48}" text-anchor="middle">公尺</text></g>
+<g id="tr" fill="#fff" stroke="#2d2521" stroke-width="1.5"></g>
+<g id="bk"><path d="M-27 -44L-20 0H20L27 -44Z" fill="#4f93b8" stroke="#2d2521" stroke-width="3" stroke-linejoin="round"/><path d="M-13 -40l3 38M0 -40v38M13 -40l-3 38M-25 -28h50M-22 -14h44" stroke="#2d2521" stroke-width="1.5" fill="none"/></g>
+${ball('rb',15)}
+<path id="bkf" d="M-29 -44h58" stroke="#2d2521" stroke-width="7" stroke-linecap="round"/>
+<g id="fg"><path d="M0 0V-72" stroke="#2d2521" stroke-width="4"/><path d="M1 -72q22 -9 42 5q-20 4-42 24Z" fill="#d43d2a" stroke="#2d2521" stroke-width="3" stroke-linejoin="round"/></g>
+<g stroke="#2d2521" stroke-width="3"><path d="M20 236l16-34h22l14 34Z" fill="#9c6b3d"/><path d="M4 184l70-6l2 28l-70 4Z" fill="#c8935a"/><path d="M66 176l12-1l3 33l-12 1Z" fill="#d43d2a"/></g>`;
+
+const T0=150,C=50,T1=650,Y0=62,Y1=152;
+$('ls').innerHTML=`<path d="M${T0-6} ${Y0-9}L${T1+48} ${Y0-11}V${Y1+10}L${T0-6} ${Y1+9}Z" fill="#c8935a" stroke="#2d2521" stroke-width="3" stroke-linejoin="round"/>
+<rect x="${T0}" y="${Y0}" width="${T1-T0+48}" height="${Y1-Y0}" fill="#fdf3d8"/>
+<rect id="ch" y="${Y0}" height="${Y1-Y0}" fill="#5fb0cf"/>
+<g>${[...Array(11)].map((_,i)=>`<path d="M${T0+i*C} ${Y1+9}v${i%5?9:15}" stroke="#2d2521" stroke-width="2.5"/>`).join('')}</g>
+<g id="ds"></g><path id="wv" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+<rect x="${T0}" y="${Y0}" width="${T1-T0+48}" height="${Y1-Y0}" fill="none" stroke="#2d2521" stroke-width="3"/>
+<g id="ar" fill="#d43d2a" stroke="#2d2521" stroke-width="2"><path id="a1"/><path id="a2"/></g>
+${ball('lb',42)}
+<g id="pin"><path d="M${T1+44} 36V${Y1+4}" stroke="#2d2521" stroke-width="11" stroke-linecap="round"/><path d="M${T1+44} 38V${Y1+2}" stroke="#f1c232" stroke-width="5" stroke-linecap="round"/><circle cx="${T1+44}" cy="26" r="13" fill="none" stroke="#2d2521" stroke-width="5"/></g>
+<g id="hole" role="button" aria-label="砲管上的小洞" style="cursor:pointer"><rect x="535" y="16" width="100" height="70" fill="#0000"/><path d="M572 ${Y0-13}l7 5l6-6l9 5l-3 11l-16 1Z" fill="#2d2521"/><path id="pf" d="M568 40q-12-10-3-22M584 38q-6-14 4-26M598 41q0-14 12-19" fill="none" stroke="#1d6fa3" stroke-width="4" stroke-linecap="round"/></g>
+<path id="tape" d="M556 ${Y0-20}l54 4l-2 21l-54-3Z" fill="#d43d2a" stroke="#2d2521" stroke-width="3"/>
+<g id="pis" tabindex="0" role="slider" aria-label="活塞" aria-valuemin="0" aria-valuemax="8"><rect x="-150" y="30" width="175" height="150" fill="#0000"/><rect x="-118" y="98" width="112" height="18" fill="#a9763a" stroke="#2d2521" stroke-width="3"/><rect x="-140" y="62" width="24" height="90" rx="9" fill="#d43d2a" stroke="#2d2521" stroke-width="3"/><rect x="-15" y="${Y0+2}" width="15" height="${Y1-Y0-4}" fill="#6d4a2a" stroke="#2d2521" stroke-width="3"/></g>
+<text id="cl" y="206" text-anchor="middle"></text>`;
+const dots=[...Array(30)].map((_,i)=>{const c=document.createElementNS(N,'circle');c.setAttribute('r',6);c.setAttribute('fill','#fff');c.setAttribute('stroke','#1d4f73');c.setAttribute('stroke-width',2.5);$('ds').append(c);return{c,u:((i*7)%30+.5)/30,v:((i*11)%5+.5)/5,a:i*2.4}});
+
+/* ---------- 砲管畫面 ---------- */
+let pn=0,ext=0,shake=0,last=0;
+const leaking=()=>L[lv].leak&&!taped,water=()=>L[lv].k==='wat';
+function frame(t){const dt=Math.min(50,t-last)/1000;last=t;
+ const tn=n;pn+=(tn-pn)*(still?1:Math.min(1,dt*16));if(Math.abs(tn-pn)<.01)pn=tn;
+ shake=Math.max(0,shake-dt);const px=T0+pn*C+(shake?Math.sin(t/18)*4:0),end=T1+ext,W=end-px;
+ $('pis').setAttribute('transform',`translate(${px} 0)`);
+ $('ch').setAttribute('x',px);$('ch').setAttribute('width',Math.max(0,Math.min(end,T1+48)-px));
+ $('ch').setAttribute('fill',water()?'#2f86bd':'#5fb0cf');
+ const P=leaking()?1:10/(10-pn);$('ch').setAttribute('opacity',water()?.95:ext?.2:Math.min(.9,.16*P));
+ const keep=leaking()?Math.ceil(30*(10-pn)/10):30;
+ dots.forEach((d,i)=>{if(!still){d.a+=(Math.random()-.5)*dt*9;d.u+=Math.cos(d.a)*dt*46/Math.max(60,W);d.v+=Math.sin(d.a)*dt*.5;if(d.u<0||d.u>1){d.a=Math.PI-d.a;d.u=Math.min(1,Math.max(0,d.u))}if(d.v<0||d.v>1){d.a=-d.a;d.v=Math.min(1,Math.max(0,d.v))}}
+  d.c.setAttribute('cx',px+9+d.u*Math.max(4,W-18));d.c.setAttribute('cy',Y0+10+d.v*(Y1-Y0-20));d.c.style.display=water()||i>=keep?'none':''});
+ $('wv').setAttribute('d',water()?`M${T0+30} 84q20-10 40 0t40 0M${T0+190} 118q20-10 40 0t40 0M${T0+330} 86q20-10 40 0t40 0M${T0+90} 138q20-10 40 0t40 0`:'');
+ const g=!water()&&!ext&&!leaking()&&pn>=1?Math.min(1,(P-1)/4):0;$('ar').style.display=g?'':'none';
+ if(g){const w=16+g*30,h=7+g*15,ay=107,arr=(x,s)=>`M${x} ${ay-h/2}h${s*w*.5}v${-h*.7}l${s*w*.6} ${h*1.2}l${-s*w*.6} ${h*1.2}v${-h*.7}h${-s*w*.5}Z`;$('a2').setAttribute('d',arr(T1-w*1.1-4,1));$('a1').setAttribute('d',arr(px+w*1.1+4,-1))}
+ $('lb').setAttribute('transform',`translate(${T1+45+ext} 107)`);$('lb').style.display=ext>150||water()?'none':'';
+ $('cl').setAttribute('x',Math.min(560,(px+T1)/2));
+ requestAnimationFrame(frame)}
+
+/* ---------- 介面 ---------- */
+const nm=v=>v%1?`${Math.floor(v)} 格半`:`${v} 格`;
+function ui(){const l=L[lv],k=l.k;
+ $('po').textContent='壓 '+nm(n);$('pis').setAttribute('aria-valuenow',n);
+ $('cl').textContent=water()?'水占 10 格':leaking()&&n?'空氣跑掉了':`空氣縮到 ${nm(10-n)}`;if(!n&&!water())$('cl').textContent='空氣占 10 格';
+ $('fo').textContent=flag==null?'還沒插旗':`猜 ${f1(flag)} 公尺`;
+ const F=k==='rec'||k==='free';$('fl').hidden=!F;$('fg').style.display=F&&flag!=null?'':'none';if(flag!=null)$('fg').setAttribute('transform',`translate(${rx(flag)} ${GY})`);
+ $('bal').hidden=k!=='free';$('bal').textContent=m===WET?'濕紙球':'乾紙球';
+ $('fire').hidden=k==='wat';$('fire').disabled=busy||won&&k!=='free'||!n||(F&&flag==null);
+ ['pm','pp','fm','fp','bal'].forEach(i=>$(i).disabled=busy);
+ $('hole').style.display=leaking()?'':'none';$('tape').style.display=l.leak&&taped?'':'none';$('pf').style.display=leaking()&&(n||leakShown)?'':'none';
+ document.querySelectorAll('.bf').forEach(e=>e.setAttribute('fill',m===WET?'#b9a4d6':'#fffdf5'));
+ $('pin').style.display=busy||water()?'none':'';
+ $('lv').innerHTML=L.map((q,i)=>`<button data-l="${i}" aria-current="${i===lv}" aria-label="${q.t}">${q.k==='free'?'自由':q.k==='fin'?'發現':i+1}<small>${q.k==='free'?'試射':S.star[i]?'★'.repeat(S.star[i]):'・'}</small></button>`).join('');
+ notes()}
+function notes(){const R=S.rec[m],h=m===WET;$('note').className='card'+(h?' wet':'');$('nh').textContent=h?'濕紙球的紀錄':'乾紙球的紀錄';
+ const ks=[...new Set([1,2,3,4,5,6,7,8,...Object.keys(R).map(Number)])].sort((a,b)=>a-b);
+ $('rows').innerHTML=ks.map(q=>{const r=R[q];return`<div class="row"><span>壓 ${nm(q)}</span><div class="bar">${r?`<i style="width:${r.d/12*72}%"></i>${r.g!=null?`<u style="left:${r.g/12*72}%"></u>`:''}<b style="left:${Math.max(r.d,r.g||0)/12*72}%">${f1(r.d)} 公尺</b>`:'<b style="left:0;color:#7a6a55">？</b>'}</div></div>`}).join('');
+ $('nl').textContent=Object.values(R).some(r=>r.g!=null)?'紅線是你猜的位置，長條是真的飛的距離。':'發射以後，距離會自動記在這裡。'}
+const say=s=>$('say').textContent=s;
+function task(){const l=L[lv];$('ttl').textContent=(l.k==='free'||l.k==='fin'?'':`第 ${lv+1} 關　`)+l.t;
+ $('task').textContent=l.k==='rec'?(won?'三次試射完成，紀錄做好了！':`第 ${step+1} 次試射：把活塞推進 ${l.need[step]} 格，在地上插旗子，猜紙球會落在哪裡。`):l.k==='bas'?l.x.replace('{d}',f1(target)):l.k==='wat'?'筒子裡的空氣換成滿滿的水。推得動活塞嗎？先猜，再推。':l.k==='fin'?'看著你的紀錄，選出正確的詞，完成發現卡。':'想壓多少就壓多少，先插旗子猜，再發射。'}
+function load(i){run++;lv=i;S.lv=i;save();const l=L[i];n=pn=0;ext=0;flag=null;m=l.m||DRY;shots=0;step=0;busy=false;taped=false;leakShown=false;won=false;guess=null;
+ target=l.k==='bas'?r1(dist(l.at,m)):null;$('tr').innerHTML='';
+ $('bk').style.display=$('bkf').style.display=target?'':'none';if(target)for(const q of['bk','bkf'])$(q).setAttribute('transform',`translate(${rx(target)} ${GY})`);
+ $('rb').style.display='none';$('nxt').hidden=true;
+ $('range').hidden=$('lab').hidden=l.k==='fin';$('find').hidden=l.k!=='fin';$('ask').hidden=true;$('ctl').hidden=false;
+ if(l.k==='wat'){$('ask').hidden=false;$('ctl').hidden=true;$('ask').innerHTML='<button data-g="1">推得動，水會變小</button><button data-g="0">推不動</button>'}
+ if(l.k==='fin')quiz();
+ task();say(l.k==='wat'?'先選一個你的預測。':l.k==='rec'||l.k==='free'?'推活塞，再點地面插上旗子。':'推活塞，壓好就發射。三顆星：一次就投進！');ui()}
+function setN(v){if(busy||L[lv].k==='fin')return;
+ if(water()){if(guess==null){say('先選一個你的預測，再推。');return}
+  shake=.5;tone(120,70,.2,'square',.08);if(!won){won=true;star(3);say((guess?'跟猜的不一樣！':'猜對了！')+'水幾乎壓不動，空氣卻可以壓到很小。這就是空氣和水不同的地方。')}return}
+ const h=L[lv].half?.5:1;v=Math.max(0,Math.min(8,Math.round(v/h)*h));if(v!==n){tone(190+v*45,170+v*45,.08,'triangle',.12);n=v;if(leaking()&&n>=2&&!leakShown)say('嘶——咦，什麼聲音？');ui()}}
+function setF(d){const k=L[lv].k;if(busy||won&&k==='rec'||!(k==='rec'||k==='free'))return;flag=Math.max(0,Math.min(12,Math.round(d*2)/2));ui()}
+function star(s){S.star[lv]=Math.max(S.star[lv]||0,s);save();win();$('nxt').hidden=false;$('nxt').textContent=L[lv+1].k==='fin'?'去寫發現卡':'下一關';ui()}
+const wait=t=>new Promise(r=>setTimeout(r,t));
+const anim=(ms,f)=>new Promise(r=>{const s=performance.now(),id=run,q=t=>{if(id!==run)return r();const p=Math.min(1,Math.max(0,(t-s)/ms));f(p);p<1?requestAnimationFrame(q):r()};requestAnimationFrame(q)});
+
+async function fire(){const l=L[lv];if($('fire').disabled)return;
+ if(l.k==='rec'&&n!==l.need[step]){say(`這次要壓 ${l.need[step]} 格，再調整一下活塞。`);shake=.3;return}
+ const id=run,lk=leaking(),d=lk?.3:Math.max(.1,r1(dist(n,m)+(Math.random()-.5)*.2)),hit=target!=null&&Math.abs(d-target)<=(l.tol||.4);
+ busy=true;shots++;ui();say('咻——');tone(lk?160:420+n*30,60,.25,lk?'sine':'square',.16);
+ await anim(still?1:lk?500:260,p=>{ext=p*(lk?60:180)});if(id!==run)return;
+ const b=$('rb'),x1=hit?target:d,H=lk?6:36+d*13,Y=t=>206+(hit?-24:15)*t-H*4*t*(1-t);b.style.display='';
+ $('tr').innerHTML=lk?'':[...Array(14)].map((_,i)=>{const t=(i+1)/15;return`<circle cx="${rx(-.1+(x1+.1)*t)}" cy="${Y(t)}" r="4" opacity="0"/>`}).join('');const cs=[...$('tr').children];
+ await anim(still?1:500+d*75,t=>{b.setAttribute('transform',`translate(${rx(-.1+(x1+.1)*t)} ${Y(t)}) rotate(${t*d*70})`);cs.forEach((c,i)=>{if((i+1)/15<=t)c.setAttribute('opacity',.85)})});if(id!==run)return;
+ if(hit)await anim(still?1:200,t=>b.setAttribute('transform',`translate(${rx(x1)} ${182+t*34})`));if(id!==run)return;
+ tone(hit?700:150,hit?900:80,.12,'triangle');
+ if(!lk){S.rec[m][n]={d,g:l.k==='rec'||l.k==='free'?flag:null};save()}
+ result(d,hit,lk);
+ await wait(still?0:700);if(id!==run)return;
+ const keep=n;ext=0;n=0;pn=0;busy=false;if(!(l.k==='rec'))n=keep;else flag=null;ui()}
+
+function result(d,hit,lk){const l=L[lv];
+ if(l.k==='rec'||l.k==='free'){const e=r1(Math.abs(d-flag)),s=`壓 ${nm(n)}，飛了 ${f1(d)} 公尺。你猜 ${f1(flag)}，`+(e<=.5?'好準！':`差 ${f1(e)} 公尺。`);
+  if(l.k==='free'){say(s);return}
+  step++;if(step<l.need.length)say(s+` 下一次壓 ${l.need[step]} 格，會比這次遠還是近？`);
+  else{won=true;say(s+' 三筆紀錄完成！壓得越多，飛得越遠嗎？');star(e<=1?3:e<=2.5?2:1)}task();return}
+ if(lk){leakShown=true;shots=0;say('噗……紙球掉在砲口。空氣沒有變擠，它跑去哪裡了？仔細看砲管，點一點怪怪的地方。');return}
+ if(hit){won=true;say(`投進了！壓 ${nm(n)}，飛了 ${f1(d)} 公尺。`+(shots===1?'一次就中，預測得真準！':`試了 ${shots} 次，會看結果修正，很棒！`));star(shots===1?3:shots===2?2:1);return}
+ const e=r1(Math.abs(d-target));say(`飛了 ${f1(d)} 公尺，${d<target?'還差':'超過'} ${f1(e)} 公尺。`+(shots>2?(d<target?'要讓空氣更擠一點。':'空氣太擠了，少壓一些。'):'要壓多一點，還是少一點？'))}
+
+/* ---------- 發現卡 ---------- */
+const Q=[['把活塞往裡推，空氣的體積會',['變小','變大','不變'],0,'。'],['砲管封得好好的，壓縮以後，裡面的空氣',['沒有變少，只是變擠了','變少了'],0,'。'],['空氣壓得越多，往外推的力量越',['小','大'],1,'，紙球就飛得越遠。'],['水和空氣比一比，容易被壓縮的是',['水','空氣'],1,'。'],['砲管有洞，紙球飛不遠，因為',['空氣跑掉了，沒有被壓縮','紙球變重了'],0,'。']];
+function quiz(){let miss=0,done=0;$('fe').textContent='';$('fq').innerHTML=Q.map((q,i)=>`<li>${q[0]}${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}${q[3]}</li>`).join('');
+ $('fq').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=Q[b.dataset.q];if(+b.dataset.o===q[2]){b.className='ok';b.parentNode.querySelectorAll('button').forEach(x=>{x.disabled=true;x.style.opacity=x===b?1:.35});tone(660,880,.15,'triangle');if(++done===Q.length){S.star[lv]=miss?miss<3?2:1:3;save();win();const c=L.reduce((a,_,i)=>a+(S.star[i]||0),0);$('fe').textContent=`完成！你一共拿到 ${c} 顆星（滿分 27 顆）。空氣看不見，但它占有空間，也可以被壓縮。`;ui()}}else{miss++;b.className='no';b.disabled=true;tone(200,140,.2);$('fe').textContent='再想想剛才砲管裡的小圓點。'}}}
+
+/* ---------- 操作 ---------- */
+const pt=(s,e)=>{const p=new DOMPoint(e.clientX,e.clientY);return p.matrixTransform(s.getScreenCTM().inverse())};
+let drag=null;const pis=$('pis');
+pis.onpointerdown=e=>{if(busy)return;drag={x:pt($('ls'),e).x,n};pis.setPointerCapture(e.pointerId);e.preventDefault()};
+pis.onpointermove=e=>{if(!drag)return;const dx=pt($('ls'),e).x-drag.x;if(water()){if(dx>20){setN(1);drag=null}}else setN(drag.n+dx/C)};
+pis.onpointerup=pis.onpointercancel=()=>drag=null;
+const inc=()=>L[lv].half?.5:1;
+pis.onkeydown=e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();setN(n+s*inc())}};
+$('pp').onclick=()=>setN(n+inc());$('pm').onclick=()=>setN(n-inc());
+$('fp').onclick=()=>setF(flag==null?1:flag+.5);$('fm').onclick=()=>setF(flag==null?1:flag-.5);
+let fd=false;const rs=$('rs');rs.onpointerdown=e=>{fd=true;setF((pt(rs,e).x-X0)/PM)};rs.onpointermove=e=>{if(fd)setF((pt(rs,e).x-X0)/PM)};window.addEventListener('pointerup',()=>fd=false);window.addEventListener('pointercancel',()=>fd=false);
+$('fire').onclick=fire;$('nxt').onclick=()=>load(Math.min(L.length-1,lv+1));
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.l)};
+$('hole').onclick=()=>{if(!leaking()||busy)return;taped=true;n=0;shots=0;tone(300,500,.15,'triangle');say('找到破洞，貼好膠帶了！空氣重新裝滿，再壓一次看看。');ui()};
+$('bal').onclick=()=>{m=m===WET?DRY:WET;ui()};
+$('ask').onclick=e=>{const b=e.target.closest('button');if(!b)return;guess=+b.dataset.g;$('ask').hidden=true;$('ctl').hidden=false;say('好，現在推推看活塞！');ui()};
+const sl=()=>{$('snd').textContent='音效：'+(S.snd?'開':'關');$('snd').setAttribute('aria-pressed',S.snd)};$('snd').onclick=()=>{S.snd=!S.snd;save();sl()};sl();
+let ct;$('clr').onclick=e=>{const b=e.target;if(!ct){b.textContent='再按一次，確定清除';ct=setTimeout(()=>{ct=0;b.textContent='清除全部紀錄和星星'},4000);return}clearTimeout(ct);ct=0;b.textContent='清除全部紀錄和星星';S.star={};S.rec={1:{},4:{}};load(0);scrollTo(0,0)};
+load(L[S.lv]?S.lv:0);requestAnimationFrame(frame);
+}
+</script></body></html>
