@@ -1,4 +1,6 @@
 [
+  {"title": "磁鐵釣魚場", "image": "https://hcsunny-tw.github.io/fun/img/magnet-pond.png", "link": "https://hcsunny-tw.github.io/fun/science/magnet-pond.html", "category": "其他遊戲", "description": "亮亮的東西都會被磁鐵吸住嗎？先猜一猜，再放下磁鐵釣釣看，收集滿滿的磁鐵圖鑑！", "tags": ["自然", "磁鐵", "實驗"], "date": "2026-12-25", "grade": [3, 4], "featured": false},
+
   {"title": "密碼守門員", "image": "https://hcsunny-tw.github.io/fun/img/password-gatekeeper.png", "link": "https://hcsunny-tw.github.io/fun/focus/password-gatekeeper.html", "category": "其他遊戲", "description": "怪獸來攻城！密碼越強城牆越厚，還要識破信鴿送來的假中獎和釣魚連結。", "tags": ["資安", "密碼", "防詐騙"], "date": "2026-12-25", "grade": [3, 4, 5, 6], "featured": false},
 
   {"title": "默契電波", "image": "https://hcsunny-tw.github.io/fun/img/moqi-wave.png", "link": "https://hcsunny-tw.github.io/fun/zh/moqi-wave.html", "category": "國語遊戲", "description": "你說的「有點熱」是多熱？聽提示、和組員討論，轉動旋鈕猜出答案的位置！用大屏全班分組玩。", "tags": ["形容詞", "口語表達", "分組合作"], "date": "2026-12-25", "grade": [3, 4, 5, 6], "featured": false},

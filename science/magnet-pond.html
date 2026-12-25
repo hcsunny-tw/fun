@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磁鐵釣魚場</title>
+<meta name="claude:search" content="給國小學生的磁鐵科學遊戲。先預測池塘裡哪些東西會被磁鐵吸住，再拖著釣竿上的磁鐵做實驗，最後分類、選詞完成發現並收進圖鑑。有平板個人模式和大屏全班投票模式，牛皮紙剪紙手繪風。Magnet fishing science game: predict, test, conclude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3a2c28;--kraft:#dcb887;--kraft2:#c99f69;--paper:#fff9ec;--water:#2f8296;--deep:#1f6478;--red:#d93f2b;--blue:#2b5fa8;--sun:#f5c443;
+--wob:255px 18px 225px 18px/18px 225px 18px 255px;
+--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .5 -.14'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--kraft) var(--tex);color:var(--ink);font:1.0625rem/1.55 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2;font-weight:400}
+svg{display:block;overflow:visible}
+.a{stroke:var(--ink);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.back *{fill:#fffaf0!important;stroke:#fffaf0!important;stroke-width:15px!important}
+.shd *{fill:#0f3542!important;stroke:#0f3542!important;stroke-width:15px!important}
+.shd{opacity:.32}
+.back text,.shd text{display:none}
+button{font:inherit;color:inherit;min-height:46px;padding:.45em 1.1em;border:3px solid var(--ink);border-radius:var(--wob);background:var(--paper);cursor:pointer;touch-action:manipulation;box-shadow:2px 4px 0 #3a2c2855}
+button:active{transform:translate(1px,3px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);color:#fff;font-size:1.2em}
+[hidden]{display:none!important}
+@media(min-width:1300px){html.class{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home .sky{position:relative;background:#f3dcae;overflow:hidden;border-bottom:4px solid var(--ink)}
+#scene{width:100%;height:clamp(300px,50vh,520px)}
+#home h1{position:absolute;left:max(5vw,18px);top:clamp(16px,4vh,44px);font-size:clamp(40px,7vw,76px);line-height:1.05}
+#home .sub{position:absolute;left:max(5vw,18px);top:calc(clamp(16px,4vh,44px) + clamp(48px,8vw,90px));font-size:clamp(17px,2vw,22px);max-width:16em}
+.wrap{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 28px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:18px}
+.seg{display:flex}.seg button{box-shadow:none;border-radius:14px 4px 4px 16px}.seg button+button{border-radius:4px 16px 14px 4px;border-left:0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bar .r{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.bar label{display:flex;align-items:center;gap:8px}
+input[type=number]{font:inherit;width:4.2em;min-height:46px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:inherit;text-align:center}
+#ponds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+#ponds button{padding:0 0 12px;overflow:hidden;border-radius:26px 18px 30px 16px;text-align:left;display:flex;flex-direction:column;position:relative}
+#ponds .w{background:var(--water);width:100%;height:120px;display:flex;justify-content:center;align-items:center;border-bottom:3px solid var(--ink)}
+#ponds .w svg{width:46%;height:100px}#ponds .w svg+svg{margin-left:-6%}
+#ponds h3{font-size:1.25rem;padding:10px 14px 2px}#ponds p{padding:0 14px;line-height:1.4;font-size:1rem}
+.stamp{position:absolute;right:8px;top:8px;background:var(--red);color:#fff;border-radius:50%;width:58px;height:58px;display:grid;place-items:center;transform:rotate(12deg);border:3px double #fff}
+footer{padding:18px 0 4px;font-size:.95rem}footer a{color:inherit}
+@media(max-width:900px){#ponds{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+html.class .wrap{max-width:1560px}
+@media(max-width:520px){#scene{margin-top:64px;height:330px}#ponds{grid-template-columns:1fr}#ponds button{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto 1fr;padding:0;min-height:104px}#ponds .w{grid-row:1/3;height:100%;border:0;border-right:3px solid var(--ink)}#ponds p{padding-bottom:10px}.stamp{width:46px;height:46px;font-size:14px}.bar .r{margin-left:0}}
+</style>
+<main id="home">
+  <div class="sky"><svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+    <h1>磁鐵釣魚場</h1><p class="sub">先猜，再試，最後說出你的發現。</p></div>
+  <div class="wrap">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="玩法"><button id="mSolo">平板自己玩</button><button id="mClass">大屏全班玩</button></div>
+      <label id="sizeBox">全班 <input id="size" type="number" min="2" max="40" inputmode="numeric"> 人</label>
+      <button id="resume" class="go" hidden></button>
+      <div class="r"><button id="openDex"></button><button class="snd"></button></div>
+    </div>
+    <div id="ponds"></div>
+    <footer>真的磁鐵不能放進嘴巴，也不要靠近手機、手錶和磁卡。<br>© 彭彭老師　發現錯誤請來信：<a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a>　v1.0.0</footer>
+  </div>
+</main>
+
+<style>
+#play{height:100%;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#top{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+#top h2{font-size:1.45rem}
+#steps{display:flex;gap:6px;margin:0 0 0 auto;padding:0;list-style:none}
+#steps li{padding:4px 14px;border:2.5px solid var(--ink);border-radius:var(--wob);opacity:.5}
+#steps li.on{background:var(--sun);opacity:1}#steps li.ok{opacity:1;background:var(--paper)}
+#main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:16px;padding:0 16px 16px;min-height:0}
+#stageBox{position:relative;border:4px solid var(--ink);border-radius:34px 22px 38px 20px;overflow:hidden;background:var(--kraft2);min-height:0}
+#stage{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+#stage.test{touch-action:none;cursor:grab}
+#stage .lab{font-size:25px;text-anchor:middle;fill:#fff;stroke:#174a59;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
+#stage .it.pick .ring{opacity:1}.ring{opacity:0;fill:#ffffff33;stroke:var(--sun);stroke-width:6;stroke-dasharray:14 10}
+#stage .tag text{font-size:20px;text-anchor:middle}
+.it.held .lab,.it.held .tag{display:none}
+.wig{animation:wig .4s}@keyframes wig{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.bob{animation:bob 3.4s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+#panel{background:var(--paper);border:4px solid var(--ink);border-radius:20px 34px 22px 36px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.cat{display:flex;gap:10px;align-items:center}.cat svg{width:74px;height:74px;flex:none}
+.cat p{flex:1;background:#fbe6b8;border:2.5px solid var(--ink);border-radius:18px 14px 20px 4px;padding:8px 12px;line-height:1.45}
+.big{display:grid;justify-items:center;text-align:center;gap:4px}.big svg{width:min(150px,22vh);height:min(150px,22vh)}.big h3{font-size:1.5rem}
+.opts{display:grid;gap:10px}.opts button{font-size:1.15em}
+.y{background:#f8c9bb}.n{background:#c4daf0}
+.opts button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+.vote{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:10px;align-items:center}
+input[type=range]{width:100%;height:46px;accent-color:var(--red)}
+.vote b{font-size:1.5em;text-align:right;font-weight:400}
+#log{display:grid;gap:2px}
+#log button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:0;border-bottom:2px dashed #c9b28d;border-radius:0;box-shadow:none;background:none;padding:2px 4px;min-height:48px;width:100%}
+#log svg{width:42px;height:42px}#log small{font-size:.9rem;display:block;line-height:1.25}
+#log i{font-style:normal;padding:2px 9px;border-radius:9px;font-size:.95rem}
+.hit{background:var(--sun)}.new{background:var(--blue);color:#fff}
+.draw{display:flex;gap:12px;align-items:center}.draw b{font-size:2em;color:var(--red);font-weight:400;line-height:1}
+.foot{margin-top:auto;display:grid;position:sticky;bottom:-16px;background:var(--paper);padding:8px 0 2px}
+#play.conc{height:auto;min-height:100%}
+#conc{max-width:1160px;width:100%;margin:0 auto;padding:4px 16px 24px;display:grid;gap:16px;align-content:start}
+#conc .cat p{font-size:1.1rem}
+#pool,.tray div{display:flex;flex-wrap:wrap;gap:10px}#pool{justify-content:center;min-height:20px}
+.card{padding:6px 10px;display:grid;justify-items:center;width:112px;line-height:1.25;border-radius:14px 10px 16px 9px;touch-action:none;user-select:none;-webkit-user-select:none}
+.card svg{width:62px;height:62px;pointer-events:none}.card small{font-size:.86rem}
+.card.sel{background:var(--sun)}
+.trays{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tray{border:4px dashed var(--ink);border-radius:26px 18px 28px 16px;padding:12px;min-height:170px;cursor:pointer}
+.tray h3{font-size:1.25rem;text-align:center;margin-bottom:8px}.tray div{justify-content:center}
+.tray .card{width:92px;box-shadow:none;border-width:2px;cursor:default;padding:4px}.tray .card svg{width:46px;height:46px}
+.sent{background:var(--paper);border:4px solid var(--ink);border-radius:20px 30px 18px 34px;padding:22px;font:700 clamp(21px,2.6vw,32px)/2.1 "LXGW WenKai TC","BiauKai","DFKai-SB",Huninn,serif}
+.sent button{font:inherit;line-height:1.3;min-width:3.6em;padding:.1em .5em;margin:0 .15em;box-shadow:none;border-style:dashed}
+.sent button.on{background:var(--sun);border-style:solid}.sent button.bad{background:#f8c9bb}
+.words{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.words button{font-size:1.25em}
+.sent.done{line-height:1.7}.sent.done u{text-decoration-color:var(--red);text-decoration-thickness:4px;text-underline-offset:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.score{font-size:1.25rem;text-align:center}.score b{font-size:1.9em;color:var(--red);font-weight:400}
+@media(max-width:760px){#play{height:auto}#main{grid-template-columns:1fr;padding-inline:10px}#stageBox{height:min(104vw,60vh);min-height:330px}#steps{margin:0;width:100%}#steps li{flex:1;text-align:center;padding:3px}#top{padding:8px 12px}#top h2{font-size:1.25rem}.trays{gap:8px}.tray{padding:8px 4px}.card{width:98px}.big{grid-template-columns:auto 1fr;text-align:left;justify-items:start;column-gap:12px}.big svg{grid-row:1/3;width:100px;height:100px}.big h3{align-self:end}}
+</style>
+<main id="play" hidden>
+  <div id="top"><button id="back">回池塘</button><h2 id="pname"></h2><ol id="steps"><li>預測</li><li>實驗</li><li>歸納</li></ol><button class="snd"></button></div>
+  <div id="main"><div id="stageBox"><svg id="stage" role="img" aria-label="池塘"></svg></div><section id="panel" aria-live="polite"></section></div>
+  <div id="conc" hidden></div>
+</main>
+
+<style>
+#dex .wrap{padding-top:14px}
+#dex h2{font-size:clamp(30px,4vw,44px)}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}#tabs [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.dx{background:var(--paper);border:3px solid var(--ink);border-radius:20px 14px 22px 12px;overflow:hidden;display:flex;flex-direction:column}
+.dx .w{background:var(--water);display:grid;place-items:center;height:128px;border-bottom:3px solid var(--ink)}.dx .w svg{width:112px;height:112px}
+.dx h3{font-size:1.2rem;padding:10px 12px 0}.dx p{padding:2px 12px 0;line-height:1.4;font-size:1rem}.dx p:last-child{padding-bottom:12px;margin-top:auto}
+.dx.no .w{background:#b99a70}.dx.no svg{opacity:.35}.dx.no svg .a *{fill:#3a2c28!important}
+#finds{display:grid;gap:10px;margin:22px 0 8px}#finds p{background:var(--paper);border:3px solid var(--ink);border-radius:16px 22px 14px 24px;padding:12px 16px;font:700 1.2rem/1.6 "LXGW WenKai TC",serif}
+</style>
+<main id="dex" hidden><div class="wrap">
+  <div class="bar"><button id="dexBack">回池塘</button><h2>磁鐵圖鑑</h2><span id="cnt"></span></div>
+  <div id="tabs"></div><div id="grid"></div>
+  <div id="finds"></div>
+  <div class="row" style="justify-content:flex-start;margin-top:18px"><button id="wipe">清除全部紀錄</button><span id="sure" hidden class="row"><span>圖鑑和發現都會不見，確定嗎？</span><button id="yes" class="go">確定清除</button><button id="no">先不要</button></span></div>
+</div></main>
+
+<script>
+{
+const $=i=>document.getElementById(i), RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- 圖案：每個東西畫在 -60~60 的方格裡 ---------- */
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const L=(d,c='#3a2c28',w=2.5)=>`<path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+const W=(d,c,w=5)=>`<path d="${d}" stroke-width="${w+5}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const R=(a,s)=>`<g transform="rotate(${a})">${s}</g>`;
+const T=(x,y,s,t,c='#3a2c28')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${c}" stroke="none">${t}</text>`;
+const ST='#b9c3c9',CLIPD='M-12 -18V20A11 11 0 0 0 10 20V-28A17 17 0 0 0 -24 -28V26A23 23 0 0 0 22 26V-12';
+const coil=c=>W('M-34 6A34 24 0 1 0 34 6A34 24 0 1 0 -34 6',c)+W('M-36 -4A35 24 0 1 0 34 -4A35 24 0 1 0 -36 -4',c)+W('M-34 -14A34 24 0 1 0 34 -14C34 -34 6 -40 -8 -38M34 -4C46 8 50 18 44 34',c);
+const canBody=(h,f)=>P(`M-27 ${-h}V${h}C-24 ${h+13} 24 ${h+13} 27 ${h}V${-h}Z`,f)+`<ellipse cy="${-h}" rx="27" ry="9" fill="#dfe5e8"/>`;
+const HORSE=P('M-32 0V-40A32 32 0 0 1 32 -40V0H12V-40A12 12 0 0 0 -12 -40V0Z','#d93f2b')+P('M-32 -17H-12V0H-32ZM12 -17H32V0H12Z','#dfe5e8')+L('M-24 -44A24 24 0 0 1 -6 -63','#ff9d86',4);
+const BAR=(w,h)=>P(`M${-w} ${-h}H0V${h}H${-w}Z`,'#d93f2b')+P(`M0 ${-h}H${w}V${h}H0Z`,'#2b5fa8')+T(-w*.72,h*.5,h*1.35,'N','#fff')+T(w*.72,h*.5,h*1.35,'S','#fff');
+const mini=(d,s=.55)=>`<g transform="scale(${s})">${W(CLIPD,ST)}</g>`;
+const A={
+clip:R(28,W(CLIPD,ST,5)),
+nail:R(38,P('M-5 -40H5V34L0 50L-5 34Z',ST)+P('M-16 -48H16V-39H-16Z','#8f9ba2')+L('M-2 -30V26','#eef2f4',3)),
+binder:W('M-14 -16C-26 -34 -18 -54 0 -54S26 -34 14 -16',ST,4)+P('M-24 -18H24L42 34C20 40 -20 40 -42 34Z','#3d4654')+L('M-22 -6L-30 24','#8b97a8',4),
+nut:P('M-42 0L-22 -37H21L43 0L22 37H-21Z',ST)+C(0,0,19,'#2f8296')+L('M-29 -4L-16 -28H8','#eef2f4',4)+L('M-12 -8L12 -3M-13 2L13 7'),
+eraser:R(-18,P('M-46 -20H42Q48 -20 48 -14V16Q48 22 42 22H-46Z','#fff')+P('M-48 -21H12V23H-48Z','#58a7c9')+L('M-48 -8H12','#fff',7)+L('M34 -12V14','#d8cfc0',3)),
+block:P('M-40 -18L2 -38L42 -20V24L0 46L-40 26Z','#e6b26a')+P('M-40 -18L2 -38L42 -20L0 2Z','#f6d398')+L('M0 2V46')+L('M-30 0C-20 6 -16 2 -8 12M-30 14C-20 18 -16 18 -10 26M12 12C22 4 26 10 34 0M12 28C22 18 28 24 34 14','#b67f3b'),
+marble:C(0,0,38,'#bfe5e0')+P('M-26 14C-14 -28 16 4 22 -24C32 4 8 26 -26 14Z','#e8743f','stroke="none"')+P('M-14 24C0 -4 20 14 30 2C26 24 4 34 -14 24Z','#f5c443','stroke="none"')+L('M-24 -14A28 28 0 0 1 -8 -28','#fff',5),
+ruler:R(-32,P('M-56 -14H56V16H-56Z','#f8dc62')+L('M-46 -14V0M-36 -14V-5M-26 -14V-5M-16 -14V0M-6 -14V-5M4 -14V-5M14 -14V0M24 -14V-5M34 -14V-5M44 -14V0')),
+can:canBody(38,'#47a783')+P('M-27 -8C-10 -20 8 8 27 -8V14C8 28 -10 2 -27 14Z','#f5c443')+L('M-6 -40H8','#3a2c28',4)+L('M-19 -22V30','#a4dcc6',4),
+tin:`<g transform="scale(1.35 .95)">${canBody(26,'#f3cf57')}${L('M-27 -14C-20 -5 20 -5 27 -14M-27 18C-20 27 20 27 27 18')}</g>`+P('M-8 14C-14 -2 -6 -14 2 -14S16 -2 10 14Z','#f9e88d')+P('M-8 16C-20 10 -20 0 -18 -6C-8 -2 0 8 2 20C6 6 12 0 20 -4C22 8 18 16 4 21Z','#6a9e4a'),
+cu:coil('#d9773a'),wire:coil('#98a5ac'),
+ring:`<circle cy="10" r="31" stroke-width="15"/><circle cy="10" r="31" stroke="#f2bd35" stroke-width="9"/>`+P('M-14 -26L-8 -40H8L14 -26L0 -10Z','#f9e08a')+L('M-24 -2A28 28 0 0 0 -28 14','#fff3c0',4),
+coin:C(0,0,40,'#c9ced1')+C(0,0,32,'#dfe3e4','stroke-width="2"')+T(0,13,36,'10'),
+foil:P('M-36 -12L-20 -36L8 -40L34 -22L40 8L22 34L-8 40L-36 20Z','#d5dde1')+P('M-20 -36L-4 -10L-36 -12ZM34 -22L12 2L40 8ZM-8 40L-4 12L22 34Z','#a9b6bd')+L('M-4 -10L12 2L-4 12ZM-36 20L-4 12M8 -40L-4 -10'),
+wrench:R(42,P('M-9 -20C-24 -28 -24 -48 -12 -56V-38L0 -32L12 -38V-56C24 -48 24 -28 9 -20V32C20 40 18 58 0 58S-20 40 -9 32Z',ST)+C(0,44,6,'#2f8296')+L('M-2 -14V26','#eef2f4',4)),
+scissors:W('M-12 18C-34 18 -40 50 -22 54S0 36 -4 20','#e8743f',8)+W('M12 18C34 18 40 50 22 54S0 36 4 20','#e8743f',8)+P('M-10 20L16 -54C22 -40 14 -8 4 12Z',ST)+P('M10 20L-16 -54C-22 -40 -14 -8 -4 12Z','#dfe5e8')+C(0,4,4,'#3a2c28'),
+sharp:P('M-40 -16L-30 -30H36L42 -16V32H-40Z','#58a7c9')+P('M-40 -16H42V32H-40Z','#79bfdc')+R(-14,P('M-28 -2H26V22H-28Z','#dfe5e8')+C(0,10,5,'#8f9ba2')+L('M-22 17H20','#8f9ba2')),
+pin:R(28,P('M-4 6H4L0 54Z',ST)+P('M-18 -46H18L11 -34V-12C24 -8 26 4 26 8H-26C-26 4 -24 -8 -11 -12V-34Z','#f5c443')+L('M-6 -34V-10','#fff3c0',4)),
+peg:R(20,P('M-18 -54L-3 -46V54H-13L-18 10Z','#e6b26a')+P('M18 -54L3 -46V54H13L18 10Z','#f6d398')+W('M-21 -6H21M-21 3H21M-18 -6L-24 12',ST,4)),
+driver:R(36,P('M-5 -6H5V42L9 56H-9L-5 42Z',ST)+P('M-13 -56C-6 -62 6 -62 13 -56V-14L7 -4H-7L-13 -14Z','#d93f2b')+L('M-5 -50V-18M5 -50V-18','#ff9d86',4)),
+pencil:R(40,P('M-10 -30H10V32L0 56L-10 32Z','#f5c443')+P('M-10 32L0 56L10 32L4 36L0 31L-4 36Z','#f6d9b0')+P('M-3 48L0 56L3 48Z','#3a2c28')+P('M-10 -42H10V-28H-10Z','#cfd6da')+P('M-10 -42C-10 -58 10 -58 10 -42Z','#f0a0a0')+L('M-3 -26V30')),
+thruPaper:P('M-54 -18L-34 -32H56L38 -18Z','#fff')+L('M-26 -26H36M-32 -22H30','#8fb8d0',2),
+thruBoard:P('M-54 -16L-36 -32H56L40 -16V-10H-54Z','#7cc29a')+L('M-54 -16H40')+L('M-22 -26H34','#c8ecd4',3),
+thruWater:P('M-34 -44L-28 50H28L34 -44Z','#e3f3f3')+P('M-32 -20C-14 -28 12 -12 32 -20L28 50H-28Z','#8dcbdc')+L('M-24 -6L-20 36','#fff',4),
+thruBook:P('M-52 -42L-34 -56H56L42 -42V12H-52Z','#c4493a')+P('M-46 -34H42V4H-46Z','#fff9ec')+L('M-46 -26H42M-46 -18H42M-46 -10H42M-46 -3H42','#c9b28d',2)+T(6,-45,0,''),
+endN:BAR(52,17)+`<circle cx="-42" r="24" stroke="#f5c443" stroke-width="7"/>`,mid:BAR(52,17)+`<circle r="24" stroke="#f5c443" stroke-width="7"/>`,endS:BAR(52,17)+`<circle cx="42" r="24" stroke="#f5c443" stroke-width="7"/>`,
+};
+const under=k=>k.startsWith('thru')?`<g class="uc" transform="translate(0 ${k=='thruWater'?34:36}) rotate(80)">${mini()}</g>`:'';
+const cut=k=>`<g class="a shd" transform="translate(4 8)">${A[k]}</g><g class="a back">${A[k]}</g><g class="a">${A[k]}</g>`;
+const icon=k=>`<svg viewBox="-66 -66 132 132" aria-hidden="true">${cut(k)}<g class="a">${under(k)}</g></svg>`;
+const CAT=`<g class="a"><path d="M-34 40C-40 66 40 66 34 40Z" fill="#58a7c9"/><path d="M-34 -2L-38 -30L-16 -20H16L38 -30L34 -2C44 34 22 46 0 46S-44 34 -34 -2Z" fill="#f0a65a"/><path d="M-18 24C-18 12 18 12 18 24C18 40 -18 40 -18 24Z" fill="#fff9ec"/><path d="M-13 8V14M13 8V14" stroke-width="6"/><path d="M-5 20H5L0 25ZM0 25V30M-8 32Q-4 35 0 30Q4 35 8 32M-24 24L-42 20M-24 30L-42 33M24 24L42 20M24 30L42 33" fill="#d93f2b" stroke-width="2.6"/><path d="M-46 -20C-30 -30 -26 -30 -22 -30C-20 -52 20 -52 22 -30C26 -30 30 -30 46 -20C20 -10 -20 -10 -46 -20Z" fill="#f6d78c"/><path d="M-22 -31C-10 -25 10 -25 22 -31" stroke="#d93f2b" stroke-width="5"/></g>`;
+const cat=t=>`<div class="cat"><svg viewBox="-54 -60 108 122" aria-hidden="true">${CAT}</svg><p>${t}</p></div>`;
+
+/* ---------- 內容 ---------- */
+const YN=[['y','吸得起來'],['n','吸不起來']];
+const it=(id,name,mat,a,clue,fact,x={})=>({id,name,mat,a,clue,fact,...x});
+const LV=[
+{name:'小池塘',desc:'文具和小玩具，哪些吸得起來？',opts:YN,trays:['會被吸住','不會被吸住'],
+ intro:'磁鐵放下去，它會被吸起來嗎？',
+ items:[
+ it('clip','迴紋針','鐵','y','亮亮的，可以彎來彎去。','用鐵絲彎成的，所以會被吸住。'),
+ it('eraser','橡皮擦','橡皮','n','軟軟的，可以擦掉鉛筆字。','橡皮做的，不會被吸住。'),
+ it('nail','釘子','鐵','y','硬硬的，尖尖的。','常見的釘子是鐵做的。'),
+ it('block','積木','木頭','n','輕輕的，看得到木紋。','木頭做的，不會被吸住。'),
+ it('marble','彈珠','玻璃','n','圓圓的，光可以透過去。','玻璃很硬，可是不會被吸住。'),
+ it('binder','長尾夾','鐵','y','夾力很強，可以夾住一疊紙。','外面塗了黑漆，裡面還是鐵。'),
+ it('ruler','尺','塑膠','n','可以量長度，有一點彈性。','這把尺是塑膠做的，不會被吸住。'),
+ it('nut','螺帽','鐵','y','重重的，中間有一個洞。','鐵做的，常和螺絲一起用。')],
+ say:['會被磁鐵吸住的東西，都是用',0,'做的；木頭、塑膠和玻璃做的東西',1,'被吸住。'],ans:['鐵','不會'],bank:['不會','木頭','鐵','也會'],hint:'看看左邊盒子裡的東西，材料有什麼一樣的地方？'},
+{name:'金屬潭',desc:'亮亮的就會被吸住嗎？小心陷阱！',opts:YN,trays:['會被吸住','不會被吸住'],
+ intro:'它們都是金屬，磁鐵都吸得起來嗎？',
+ items:[
+ it('can','飲料罐','鋁','n','很輕，用手就捏得扁。','鋁是金屬，可是不會被磁鐵吸住。'),
+ it('tin','玉米罐頭','鐵','y','比較重，很難捏扁。','這個罐頭是鐵做的，所以會被吸住。'),
+ it('cu','橘紅色金屬線','銅','n','橘紅色，電線裡面常看到。','電線裡的銅線不會被吸住。'),
+ it('wire','灰色金屬線','鐵','y','灰灰的，放久了會生鏽。','這是鐵絲。會生紅褐色的鏽，是鐵的線索。'),
+ it('ring','戒指','金','n','金黃色，閃閃發亮。','黃金很亮，可是不會被吸住。'),
+ it('coin','十元硬幣','銅和鎳','n','銀白色，看起來很像鐵。','臺灣的十元硬幣是銅和鎳混合做的，不會被吸住。'),
+ it('foil','鋁箔紙團','鋁','n','薄薄的，一揉就變成一團。','鋁箔紙是鋁做的，不會被吸住。'),
+ it('wrench','扳手','鐵','y','很重，修東西用的工具。','這把扳手是鋼做的，鋼的主要成分是鐵。')],
+ say:['金屬',0,'會被磁鐵吸住。',1,'做的會，',2,'和',3,'做的不會。'],ans:['不一定','鐵','鋁','銅'],swap:[2,3],bank:['銅','一定','鐵','不一定','鋁'],hint:'兩邊的盒子裡都有金屬，它們的材料哪裡不一樣？'},
+{name:'混合灣',desc:'同一樣東西，哪個部分會被吸住？',trays:['會被吸住','不會被吸住'],parts:1,
+ intro:'它是用好幾種材料做的，磁鐵會吸住哪裡？',
+ items:[
+ it('scissors','剪刀','鐵、塑膠','刀片','刀片銀銀的，把手摸起來滑滑的。','刀片是鐵（鋼），把手是塑膠。',{parts:[['刀片','鐵',0,-32],['把手','塑膠',0,44]]}),
+ it('pencil','鉛筆','木頭、鋁','都不會','尾巴有一圈亮亮的金屬。','那圈金屬大多是鋁，所以整枝都吸不起來。',{parts:[['筆桿','木頭',-14,17],['金屬環','鋁',24,-28]]}),
+ it('sharp','削鉛筆器','鐵、塑膠','刀片','小小的，上面鎖著一片刀片。','刀片是鐵（鋼），外殼是塑膠。',{parts:[['刀片','鐵',2,8],['外殼','塑膠',-34,-22]]}),
+ it('pin','圖釘','鐵、塑膠','針','頭是黃色的，針很尖。','針是鐵（鋼），黃色的頭是塑膠。',{parts:[['針','鐵',-14,28],['圓頭','塑膠',12,-24]]}),
+ it('peg','曬衣夾','鐵、木頭','彈簧','兩片木頭中間夾著一圈彈簧。','彈簧是鐵（鋼），夾子是木頭。',{parts:[['彈簧','鐵',0,0],['夾子','木頭',-15,42]]}),
+ it('driver','螺絲起子','鐵、塑膠','長桿','紅色的地方用來握。','長桿是鐵（鋼），握把是塑膠。',{parts:[['長桿','鐵',-22,30],['握把','塑膠',20,-28]]})],
+ say:['一樣東西可能用好幾種材料做成。磁鐵只會吸住',0,'的部分，',1,'和木頭的部分不會被吸住。'],ans:['鐵做的','塑膠'],bank:['彩色','塑膠','鐵做的','最大'],hint:'左邊盒子裡的每個部分，是用什麼材料做的？'},
+{name:'隔空灣',desc:'隔著東西，磁鐵還有力氣嗎？',opts:[['y','隔著也吸得到'],['n','隔著吸不到']],trays:['隔著也吸得到','隔著吸不到'],
+ intro:'迴紋針在下面，磁鐵在上面。隔著它，還吸得到嗎？',
+ items:[
+ it('thruPaper','一張紙','薄薄的紙','y','很薄，手指摸得到另一邊。','磁力可以穿過薄薄的紙。',{thru:1}),
+ it('thruBoard','塑膠墊板','薄薄的塑膠','y','比紙硬一點，還是很薄。','磁力可以穿過薄薄的塑膠。',{thru:1}),
+ it('thruWater','一杯水','玻璃和水','y','迴紋針沉在水裡。','隔著水和玻璃，只要靠得夠近也吸得到。',{thru:1}),
+ it('thruBook','厚厚的字典','很厚的紙','n','比手掌還厚，好多好多頁。','紙擋不住磁力，是字典太厚，離得太遠了。',{thru:1})],
+ say:['磁鐵',0,'隔著薄薄的紙、塑膠和水吸住迴紋針；可是距離',1,'，就吸不到了。'],ans:['可以','太遠'],bank:['太近','不可以','太遠','可以'],hint:'紙和字典都是紙做的，為什麼結果不一樣？'},
+{name:'磁力礁',desc:'磁鐵的哪裡力氣最大？',opts:[['y','吸很多迴紋針'],['n','吸很少迴紋針']],trays:['吸很多','吸很少'],zones:1,
+ intro:'把迴紋針靠近磁鐵的這個地方，會吸住多少？',
+ items:[
+ it('endN','N 極這一端','磁鐵的一端','y','紅色的這一頭。','兩端叫做磁極，磁力最強。',{num:6}),
+ it('mid','正中間','磁鐵的中間','n','紅色和藍色交界的地方。','中間的磁力最弱，幾乎吸不住。',{num:1}),
+ it('endS','S 極這一端','磁鐵的另一端','y','藍色的這一頭。','S 極和 N 極一樣強。',{num:6})],
+ say:['磁鐵的',0,'磁力最強，',1,'的磁力最弱。'],ans:['兩端','中間'],bank:['中間','左邊','兩端'],hint:'剛剛哪裡掛了最多迴紋針？'}];
+const ALL=LV.flatMap((l,i)=>l.items.map(o=>Object.assign(o,{lv:i})));
+const optsOf=(l,o)=>l.parts?[...o.parts.map(p=>[p[0],`${p[0]}會被吸住`]),['都不會','都不會被吸住']]:l.opts;
+const gName=(l,o,g)=>l.parts?g:(optsOf(l,o).find(x=>x[0]==g)||['',''])[1];
+
+/* ---------- 存檔 ---------- */
+const KEY='magnet-pond-v1';let S={mode:'solo',size:24,snd:true,dex:{},done:{},cur:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---------- 音效 ---------- */
+let AC;const tone=(f,t=0,d=.12,type='sine',v=.16)=>{if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}};
+const sfx={tap:()=>tone(520,0,.07,'triangle'),clack:()=>{tone(1900,0,.06,'square',.06);tone(980,.03,.14,'triangle')},dull:()=>{tone(150,0,.14,'triangle',.3)},plop:()=>{tone(420,0,.1);tone(700,.07,.12)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.25,'triangle')),bad:()=>tone(210,0,.2,'triangle',.2)};
+
+/* ---------- 首頁 ---------- */
+const show=id=>{for(const x of['home','play','dex'])$(x).hidden=x!=id;scrollTo(0,0)};
+const sndUI=()=>document.querySelectorAll('.snd').forEach(b=>{b.textContent=S.snd?'聲音：開':'聲音：關'});
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{S.snd=!S.snd;save();sndUI();sfx.tap()});sndUI();
+$('scene').innerHTML=`<rect width="1200" height="520" fill="#f3dcae"/><circle cx="700" cy="110" r="58" fill="#f5c443"/>
+<path d="M0 270C140 190 260 210 380 250S660 170 800 220S1060 170 1200 210V520H0Z" fill="#a9682f" opacity=".25" transform="translate(5 9)"/><path d="M0 270C140 190 260 210 380 250S660 170 800 220S1060 170 1200 210V520H0Z" fill="#dfb478"/>
+<path d="M0 320C200 270 330 300 520 285S900 240 1200 290V520H0Z" fill="#7a4a22" opacity=".3" transform="translate(4 8)"/><path d="M0 320C200 270 330 300 520 285S900 240 1200 290V520H0Z" fill="#8aa65c"/>
+<path d="M0 372C180 340 420 356 640 346S1000 330 1200 356V520H0Z" fill="#fff6e0"/><path d="M0 382C180 350 420 366 640 356S1000 340 1200 366V520H0Z" fill="#2f8296"/>
+<path d="M0 440C160 420 300 452 470 436S820 424 1200 446V520H0Z" fill="#1f6478"/>
+<g stroke="#8dcbdc" stroke-width="5" stroke-linecap="round" fill="none"><path d="M90 410q18 -12 36 0t36 0M420 400q18 -12 36 0t36 0M250 480q18 -12 36 0t36 0M870 486q18 -12 36 0t36 0M620 470q18 -12 36 0t36 0"/></g>
+<g class="a"><path d="M960 386V500M1130 386V500" stroke="#3a2c28" stroke-width="20"/><path d="M930 372H1200V398H930Z" fill="#c98d4c"/><path d="M1010 372V398M1090 372V398"/></g>
+<g transform="translate(1050 302) scale(1.5)">${CAT}</g>
+<g class="a"><path d="M1010 356L770 130" stroke-width="13"/><path d="M1010 356L770 130" stroke="#b67f3b" stroke-width="7"/><path d="M770 130V232" stroke-width="3"/></g>
+<g transform="translate(770 300)">${`<g class="a back">${HORSE}</g><g class="a">${HORSE}</g>`}</g>
+<g transform="translate(748 342) scale(.95)">${cut('clip')}</g><g transform="translate(806 338) scale(.85) rotate(-60)">${cut('nail')}</g>
+<g transform="translate(560 426) rotate(-8)">${cut('can')}</g><g transform="translate(400 452) scale(.9)">${cut('nut')}</g><g transform="translate(690 470) scale(.85)">${cut('marble')}</g><g transform="translate(236 420) scale(.9)">${cut('scissors')}</g><g transform="translate(90 462) scale(.9)">${cut('block')}</g>`;
+const home=()=>{show('home');
+ document.documentElement.classList.toggle('class',S.mode=='class');
+ $('mSolo').setAttribute('aria-pressed',S.mode=='solo');$('mClass').setAttribute('aria-pressed',S.mode=='class');$('sizeBox').hidden=S.mode!='class';$('size').value=S.size;
+ $('openDex').textContent=`圖鑑 ${Object.keys(S.dex).length}／${ALL.length}`;
+ $('resume').hidden=!S.cur;if(S.cur)$('resume').textContent='接著玩：'+LV[S.cur.lv].name;
+ $('ponds').innerHTML=LV.map((l,i)=>`<button data-i="${i}"><span class="w">${icon(l.items[0].a&&l.items[0].id)}${icon(l.items[l.items.length-(i==4?2:1)].id)}</span><h3>${l.name}</h3><p>${l.desc}</p>${S.done[i]?'<span class="stamp">完成</span>':''}</button>`).join('')};
+$('ponds').onclick=e=>{const b=e.target.closest('button');if(b){sfx.tap();start(+b.dataset.i)}};
+$('mSolo').onclick=()=>{S.mode='solo';save();home()};$('mClass').onclick=()=>{S.mode='class';save();home()};
+$('size').onchange=e=>{S.size=Math.min(40,Math.max(2,Math.round(+e.target.value)||24));e.target.value=S.size;save()};
+$('resume').onclick=()=>{S.mode=S.cur.mode;enter()};
+$('back').onclick=()=>{stop();home()};
+
+/* ---------- 一場遊戲：G 可存檔 ---------- */
+let G,V;// G：進度，V：畫面用的暫存
+const start=i=>{S.cur={lv:i,mode:S.mode,step:0,sel:0,g:{},v:{},t:{},sort:{},fill:[],seat:0,used:[]};save();enter()};
+const enter=()=>{G=S.cur;show('play');document.documentElement.classList.toggle('class',G.mode=='class');$('pname').textContent=LV[G.lv].name;step()};
+const step=()=>{[...$('steps').children].forEach((x,i)=>x.className=i==G.step?'on':i<G.step?'ok':'');
+ const c=G.step>1;$('main').hidden=c;$('conc').hidden=!c;$('play').classList.toggle('conc',c);stop();
+ if(c)return conclude();build();G.step?testPanel(G.step==1?'按住水面拖曳，把'+(LV[G.lv].zones?'迴紋針':'磁鐵')+'靠近每一樣東西。放開手就會收竿。':''):guessPanel();if(G.step)run()};
+
+/* ---------- 池塘 ---------- */
+const NS='http://www.w3.org/2000/svg';const svg=$('stage');
+const layout=()=>{const r=svg.getBoundingClientRect(),land=r.width>r.height*1.1,k=(r.width||1)/(r.height||1);
+ const W0=land?1000:700,H0=Math.min(1000,Math.max(560,W0/k));V.W=W0;V.H=H0;svg.setAttribute('viewBox',`0 0 ${W0} ${H0}`);
+ const l=LV[G.lv],n=l.items.length;let cols=land?(n==8?4:n==6?3:n==4?4:3):(n==4?2:3);if(l.zones)cols=3;const rows=Math.ceil(n/cols);
+ V.p=l.items.map((o,i)=>{const c=i%cols,w=Math.floor(i/cols);
+  if(l.zones)return{x:W0/2+(i-1)*W0*.29,y:H0*.5};
+  const j=[8,-10,12,-6,-12,10,-8,6][i%8];
+  return{x:W0*(cols==2?.26+c*.44:cols==3?.17+c*.31:.12+c*.232)+j,y:rows==1?H0*.56+j*2:H0*(rows==3?.27:.35)+w*H0*(rows==3?.255:.38)+j*(rows==3?.4:1)}});
+ V.sc=l.zones?1:l.parts?(land?1.45:1.25):land?1.2:Math.min(1.1,H0/700*1.05);V.bk={x:W0-74,y:H0-62};};
+const build=()=>{V={W:1000,H:680,p:[]};layout();const l=LV[G.lv],{W,H}=V;
+ const blob=(m)=>`M${m} ${H*.3}C${m} ${m+20} ${W*.2} ${m} ${W*.42} ${m+8}S${W-m} ${m-6} ${W-m} ${H*.36}S${W-m+4} ${H-m} ${W*.62} ${H-m}S${m-4} ${H-m+4} ${m} ${H*.3}Z`;
+ svg.setAttribute('class',G.step?'test':'');
+ svg.innerHTML=`<path d="${blob(6)}" fill="#8aa65c"/><path d="${blob(20)}" fill="#0f3542" opacity=".35" transform="translate(3 7)"/><path d="${blob(20)}" fill="#fff6e0"/><path d="${blob(30)}" fill="#2f8296"/><path d="${blob(72)}" fill="#287589"/><path d="${blob(130)}" fill="#1f6478"/>
+ <g stroke="#7fc0d1" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${W*.2} ${H*.17}q16 -11 32 0t32 0M${W*.7} ${H*.2}q16 -11 32 0t32 0M${W*.42} ${H*.93}q16 -11 32 0t32 0"/></g>
+ <g fill="#9cc46a" stroke="#3a2c28" stroke-width="3"><path d="M${W*.06} ${H*.93}a34 20 0 1 1 30 16l-6 -16z"/><path d="M${W*.9} ${H*.12}a30 18 0 1 1 -28 14l10 -13z"/></g>
+ ${l.zones?`<g transform="translate(${W/2} ${H*.5})"><g class="a shd" transform="translate(6 12)">${BAR(W*.37,46)}</g><g class="a back">${BAR(W*.37,46)}</g><g class="a">${BAR(W*.37,46)}</g></g>`:''}
+ <g id="items"></g>
+ <g id="bucket" class="a" transform="translate(${V.bk.x} ${V.bk.y})" ${G.step&&!l.thru&&!l.zones&&!l.items[0].thru?'':'visibility="hidden"'}><path d="M-52 -26C-46 -84 46 -84 52 -26" stroke-width="5"/><path d="M-56 -26H56L44 46C20 54 -20 54 -44 46Z" fill="#c98d4c"/><path d="M-52 -4H52M-48 20H48M-26 -24L-20 48M0 -24V50M26 -24L20 48" stroke-width="2.5"/></g><g id="pile"></g>
+ <g id="rod" class="a" visibility="${G.step?'visible':'hidden'}"><path id="r1" stroke-width="13"/><path id="r2" stroke="#b67f3b" stroke-width="7"/><path id="ln" stroke-width="3"/></g>
+ <g id="tool" visibility="${G.step?'visible':'hidden'}"><g transform="scale(1.15)">${l.zones?`<g class="a"><path d="M-50 0L-42 -34H42L50 0Z" fill="#f6d78c"/></g><g class="a" transform="translate(-18 -30)">${mini(0,.5)}</g><g class="a" transform="translate(4 -32) rotate(30)">${mini(0,.5)}</g><g class="a" transform="translate(24 -28) rotate(-24)">${mini(0,.5)}</g>`:`<g class="a back">${HORSE}</g><g class="a">${HORSE}</g>`}</g></g><g id="fx"></g>`;
+ $('items').innerHTML=l.items.map((o,i)=>`<g class="it" data-i="${i}" style="cursor:pointer"><circle class="ring" r="${l.zones?74:82}"/><g class="sc" transform="scale(${V.sc})"><g class="${G.step?'':'bob'}" style="animation-delay:${-i*.7}s"><g class="art">${l.zones?'':cut(o.id)+`<g class="a">${under(o.id)}</g>`}</g></g></g><text class="lab" y="${l.zones?-84:68*V.sc+18}">${o.name}</text><g class="tag"></g></g>`).join('');
+ V.els=[...$('items').children];V.st=l.items.map((o,i)=>({x:V.p[i].x,y:V.p[i].y,held:false,out:false,t:0,pt:{}}));
+ V.tool={x:V.W/2,y:125,tx:V.W/2,ty:125};V.down=false;
+ l.items.forEach((o,i)=>{place(i);tag(i);if(G.t[o.id]){if(l.zones)cluster(i,o.num);else if(o.a!='n'&&o.a!='都不會'&&!o.thru)bucketed(i);}});pick();drawTool()};
+const place=i=>V.els[i].setAttribute('transform',`translate(${V.st[i].x} ${V.st[i].y})`);
+const pick=()=>V.els.forEach((e,i)=>e.classList.toggle('pick',!G.step&&i==G.sel));
+const tag=i=>{const l=LV[G.lv],o=l.items[i],g=G.g[o.id],t=G.t[o.id];let s='',f;
+ if(t){s=t.ok?'猜中了':'新發現';f=t.ok?'#f5c443':'#fff'}else if(g){s=l.parts?(g=='都不會'?'都不會':'猜'+g):l.zones?(g=='y'?'猜很多':'猜很少'):g=='y'?'猜會':'猜不會';f=g=='n'||g=='都不會'?'#c4daf0':'#f8c9bb'}
+ const w=s.length*20+18,y=l.zones?(t?-134:-134):-62*V.sc-4;
+ V.els[i].querySelector('.tag').innerHTML=s?`<g transform="translate(${l.zones?0:26} ${Math.max(y,20-V.st[i].y)}) rotate(-4)"><rect x="${-w/2}" y="-17" width="${w}" height="33" rx="7" fill="${f}" stroke="#3a2c28" stroke-width="2.5"/><text y="7">${s}</text></g>`:''};
+const bucketed=i=>{const s=V.st[i],n=V.st.filter(x=>x.out).length;s.out=true;V.els[i].remove();
+ $('pile').insertAdjacentHTML('beforeend',`<g transform="translate(${V.bk.x-32+(n%4)*21} ${V.bk.y-34-Math.floor(n/4)*22}) scale(.4) rotate(${n*37%60-30})">${cut(LV[G.lv].items[i].id)}</g>`)};
+const cluster=(i,n)=>{V.els[i].querySelector('.art').innerHTML=Array.from({length:n},(_,k)=>`<g class="a" transform="translate(${n==1?0:(k%3-1)*34} ${62+(k>2?42:0)}) rotate(${n==1?8:(k%3-1)*-16})">${mini(0,.62)}</g>`).join('')};
+const drawTool=()=>{const t=V.tool,tipx=t.x*.7+V.W*.13;$('tool').setAttribute('transform',`translate(${t.x} ${t.y})`);
+ for(const r of['r1','r2'])$(r).setAttribute('d',`M${V.W+30} ${V.H*.2}Q${V.W*.8} 4 ${tipx} 18`);$('ln').setAttribute('d',`M${tipx} 18L${t.x} ${t.y-(LV[G.lv].zones?40:82)}`)};
+const float=(x,y,s)=>{const g=document.createElementNS(NS,'g');g.innerHTML=`<text class="lab" style="font-size:30px">${s}</text>`;$('fx').append(g);x=Math.min(V.W-130,Math.max(130,x));y=Math.max(50,y);let k=0;const f=()=>{k++;g.setAttribute('transform',`translate(${x} ${y-k*.5})`);g.style.opacity=Math.min(1,(80-k)/25);k<80?requestAnimationFrame(f):g.remove()};f()};
+/* 實驗迴圈 */
+let raf=0,last=0,auto=null;
+const stop=()=>{cancelAnimationFrame(raf);raf=0;auto=null};
+const run=()=>{last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+const partPos=(i,p)=>({x:V.st[i].x+p[2]*V.sc,y:V.st[i].y+p[3]*V.sc});
+const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const l=LV[G.lv],t=V.tool,e=1-Math.pow(.00002,dt);
+ if(auto!=null){const o=l.items[auto],s=V.st[auto];if(s.out||(G.t[o.id]&&!s.held)&&now>V.autoEnd){auto=null;reel()}else if(s.held){if(now>V.autoEnd+500){auto=null;reel()}}
+  else{let q={x:s.x,y:s.y};if(l.parts){const p=o.parts.find(p=>!s.pt[p[0]]&&p[1]!='鐵')||o.parts.find(p=>p[1]=='鐵')||o.parts[0];q=partPos(auto,p)}else if(o.thru)q=thruP(auto);t.tx=q.x;t.ty=q.y;if(!G.t[o.id])V.autoEnd=now+900}}
+ t.x+=(t.tx-t.x)*e;t.y+=(t.ty-t.y)*e;drawTool();
+ if(V.down||auto!=null)l.items.forEach((o,i)=>{const s=V.st[i];if(s.out)return;
+  if(s.held){const a=s.hx,b=s.hy;s.x+=(t.x+a-s.x)*.5;s.y+=(t.y+b-s.y)*.5;place(i);return}
+  if(o.thru)return thru(i,o,s,dt);
+  if(l.zones){if(!G.t[o.id]&&Math.hypot(t.x-s.x,(t.y-s.y)*.8)<70){s.t+=dt;if(s.t>.3){cluster(i,o.num);sfx.clack();result(i)}}else s.t=0;return}
+  if(l.parts){for(const p of o.parts){const q=partPos(i,p),d=Math.hypot(t.x-q.x,t.y-q.y);
+    if(p[1]=='鐵'){if(d<44&&!(auto==i&&o.parts.some(z=>z[1]!='鐵'&&!s.pt[z[0]])))return grab(i,-p[2]*V.sc,-p[3]*V.sc)}
+    else if(d<34&&!s.pt[p[0]]){s.pt[p[0]]=(0)||0;s.k=(s.k||0)+dt;if(s.k>.28){s.k=0;s.pt[p[0]]=1;wig(i);sfx.dull();float(q.x,q.y-40,p[0]+'：沒反應');if(o.a=='都不會'&&o.parts.every(z=>s.pt[z[0]]))result(i)}}}return}
+  const d=Math.hypot(t.x-s.x,t.y-s.y);
+  if(o.a=='y'){if(d<120){const k=Math.min(1,dt*(3+(120-d)/8));s.x+=(t.x-s.x)*k;s.y+=(t.y+14-s.y)*k;place(i);if(d<42)grab(i,(V.st.filter(x=>x.held).length%3-1)*26,30)}}
+  else if(d<62){s.t+=dt;if(s.t>.3&&!s.hit){s.hit=1;wig(i);sfx.dull();float(s.x,s.y-70,'沒反應');result(i)}}else{s.t=0;s.hit=0}});
+ raf=requestAnimationFrame(loop)};
+const wig=i=>{const a=V.els[i].querySelector('.art');a.classList.remove('wig');a.getBoundingClientRect();a.classList.add('wig')};
+const grab=(i,hx,hy)=>{const s=V.st[i];V.els[i].classList.add('held');s.held=true;s.hx=hx;s.hy=hy;sfx.clack();V.autoEnd=performance.now();$('items').append(V.els[i]);result(i)};
+const thruP=i=>({x:V.st[i].x,y:V.st[i].y-(LV[G.lv].items[i].id=='thruBook'?58:LV[G.lv].items[i].id=='thruWater'?20:36)*V.sc});
+const thru=(i,o,s,dt)=>{const t=V.tool,q=thruP(i),near=Math.hypot(t.x-q.x,t.y-q.y)<70,u=V.els[i].querySelector('.uc'),w=o.id=='thruWater';
+ let tx=0,ty=w?34:36;if(near&&o.a=='y'){tx=Math.max(-24,Math.min(24,(t.x-s.x)/V.sc));ty=w?4:4}
+ s.ux=(s.ux||0)+(tx-(s.ux||0))*.25;s.uy=(s.uy??ty)+(ty-(s.uy??ty))*.25;u.setAttribute('transform',`translate(${s.ux} ${s.uy}) rotate(80)`);
+ if(near){s.t+=dt;if(s.t>.35&&!s.hit){s.hit=1;o.a=='y'?(sfx.clack(),float(s.x,s.y-120,'吸到了，會跟著動')):(wig(i),sfx.dull(),float(s.x,s.y-130,'太遠了，沒反應'));result(i)}}else{s.t=0;s.hit=0}};
+const reel=()=>{V.down=false;let n=0;V.st.forEach((s,i)=>{if(s.held){s.held=false;n++;fly(i)}else if(LV[G.lv].items[i].thru){V.els[i].querySelector('.uc')?.setAttribute('transform','translate(0 36) rotate(80)');s.ux=0;s.uy=36}});V.tool.tx=V.W/2;V.tool.ty=125;if(n)sfx.plop()};
+const fly=i=>{const s=V.st[i],x=s.x,y=s.y,el=V.els[i],me=V;let k=RM?1:0;s.out=false;s.fly=1;const f=()=>{if(V!=me)return;k=Math.min(1,k+.05);const X=x+(V.bk.x-x)*k,Y=y+(V.bk.y-40-y)*k-Math.sin(k*3.14)*90;el.setAttribute('transform',`translate(${X} ${Y}) scale(${1-.6*k})`);k<1?requestAnimationFrame(f):bucketed(i)};s.held=true;s.out=true;f();s.out=true};
+const pt=e=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return{x:Math.max(20,Math.min(V.W-20,p.x)),y:Math.max(90,Math.min(V.H-10,p.y-(e.pointerType=='touch'?46:0)))}};
+svg.onpointerdown=e=>{if(!G)return;if(!G.step){const g=e.target.closest('.it');if(g){G.sel=+g.dataset.i;sfx.tap();pick();guessPanel()}return}
+ auto=null;V.down=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);V.tool.tx=p.x;V.tool.ty=p.y};
+svg.onpointermove=e=>{if(G&&G.step&&V.down&&auto==null){const p=pt(e);V.tool.tx=p.x;V.tool.ty=p.y}};
+svg.onpointerup=svg.onpointercancel=()=>{if(G&&G.step&&V.down)reel()};
+const result=i=>{const l=LV[G.lv],o=l.items[i];if(G.t[o.id]){return}const ok=G.g[o.id]==o.a;G.t[o.id]={ok};
+ if(!S.dex[o.id])S.dex[o.id]={g:G.g[o.id],ok};save();tag(i);
+ let m=o.fact;if(G.mode=='class'){const n=(G.v[o.id]||{})[o.a]||0;m+=` 全班有 ${n} 人猜中。`}else m+=ok?' 你猜中了！':' 跟你猜的不一樣，這就是新發現！';
+ testPanel(`<b>${o.name}</b>：${m}`)};
+
+/* ---------- 預測面板 ---------- */
+const guessPanel=()=>{const l=LV[G.lv],o=l.items[G.sel],os=optsOf(l,o),n=Object.keys(G.g).length,all=n==l.items.length,cl=G.mode=='class';
+ const v=G.v[o.id]||{};
+ $('panel').innerHTML=cat(all?'全部猜好了！想改的話，點池塘裡的東西就能重猜。':l.intro)+
+ `<div class="big">${icon(o.id)}<h3>${o.name}</h3><p>${o.clue}</p></div>`+
+ (cl?`<div class="opts">${os.map((x,k)=>`<div class="vote"><label for="v${k}">${x[1]}</label><input id="v${k}" data-k="${x[0]}" type="range" min="0" max="${S.size}" value="${v[x[0]]||0}"><b>${v[x[0]]||0}</b></div>`).join('')}<button id="ok" class="${all?'':'go'}">記下全班的預測</button></div>`
+ :`<div class="opts">${os.map(x=>`<button class="${x[0]=='n'||x[0]=='都不會'?'n':'y'}" data-g="${x[0]}" aria-pressed="${G.g[o.id]==x[0]}">${x[1]}</button>`).join('')}</div>`)+
+ `<div class="foot">${all?`<button id="next" class="go">${l.zones?'拿迴紋針試試看':'放下磁鐵試試看'}</button>`:`<p style="text-align:center">已經猜了 ${n}／${l.items.length} 個</p>`}</div>`;
+ const set=g=>{G.g[o.id]=g;sfx.tap();save();tag(G.sel);const k=l.items.findIndex(x=>!G.g[x.id]);if(k>=0)G.sel=k;pick();guessPanel()};
+ $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>set(b.dataset.g));
+ const rs=[...$('panel').querySelectorAll('input')];
+ rs.forEach(r=>r.oninput=()=>{const sum=()=>rs.reduce((a,x)=>a+ +x.value,0);if(rs.length==2)rs.find(x=>x!=r).value=S.size-r.value;else for(const q of [...rs].reverse())if(q!=r&&sum()>S.size)q.value=Math.max(0,q.value-(sum()-S.size));
+  rs.forEach(x=>x.parentNode.lastElementChild.textContent=x.value)});
+ if(cl)$('ok').onclick=()=>{const m={};rs.forEach(r=>m[r.dataset.k]=+r.value);const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];if(!top[1]){sfx.bad();$('panel').querySelector('.cat p').textContent='先請大家舉手，再拉滑桿記下人數。';return}G.v[o.id]=m;set(top[0])};
+ if(all)$('next').onclick=()=>{G.step=1;save();sfx.plop();step()}};
+
+/* ---------- 實驗紀錄 ---------- */
+const testPanel=msg=>{const l=LV[G.lv],n=Object.keys(G.t).length,all=n==l.items.length,old=$('panel').scrollTop;
+ $('panel').innerHTML=cat(msg||'繼續試試看其他東西。')+
+ (G.mode=='class'?`<div class="draw"><button id="seat">抽一位來放</button>${G.seat?`<b>${G.seat}</b><span>號，請上臺</span>`:''}</div>`:'')+
+ `<div id="log">${l.items.map((o,i)=>{const t=G.t[o.id];return`<button data-i="${i}" ${t?'disabled style="opacity:1"':''} aria-label="試${o.name}">${icon(o.id)}<span>${o.name}<small>猜：${gName(l,o,G.g[o.id])}</small></span>${t?`<i class="${t.ok?'hit':'new'}">${t.ok?'猜中':'新發現'}</i>`:'<i>還沒試</i>'}</button>`}).join('')}</div>`+
+ `<div class="foot">${all?'<button id="next" class="go">整理我的發現</button>':`<p style="text-align:center">試了 ${n}／${l.items.length} 個</p>`}</div>`;
+ $('panel').scrollTop=old;
+ $('log').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){V.st.some(s=>s.held&&!s.out)&&reel();V.down=false;auto=+b.dataset.i;V.autoEnd=performance.now()+900}};
+ if($('seat'))$('seat').onclick=()=>{let a=Array.from({length:S.size},(_,i)=>i+1).filter(x=>!G.used.includes(x));if(!a.length){G.used=[];a=Array.from({length:S.size},(_,i)=>i+1)}G.seat=a[Math.random()*a.length|0];G.used.push(G.seat);save();sfx.plop();testPanel(msg)};
+ if(all)$('next').onclick=()=>{G.step=2;save();sfx.plop();step()}};
+
+/* ---------- 歸納 ---------- */
+const cards=l=>l.parts?l.items.flatMap(o=>o.parts.map(p=>({k:o.id+p[0],id:o.id,n:o.name+'的'+p[0],m:p[1],a:p[1]=='鐵'?0:1}))):l.items.map(o=>({k:o.id,id:o.id,n:o.name,m:o.mat,a:o.a=='y'?0:1}));
+let sel=null;
+const conclude=(msg)=>{const l=LV[G.lv],cs=cards(l),left=cs.filter(c=>G.sort[c.k]==null),box=$('conc');
+ if(G.step==3)return finish();
+ const card=(c,on)=>`<${on?'button':'span'} class="card" ${on?`data-k="${c.k}"`:'style="border:2px solid var(--ink);background:var(--paper)"'}>${icon(c.id)}<span>${c.n}</span><small>${c.m}</small></${on?'button':'span'}>`;
+ const trays=`<div class="trays">${l.trays.map((t,i)=>`<section class="tray ${i?'n':'y'}" data-t="${i}"><h3>${t}</h3><div>${cs.filter(c=>G.sort[c.k]===i).map(c=>card(c)).join('')}</div></section>`).join('')}</div>`;
+ if(left.length){box.innerHTML=cat(msg||'想想剛剛的實驗結果，把卡片拖進盒子。也可以先點卡片，再點盒子。')+`<div id="pool">${left.map(c=>card(c,1)).join('')}</div>`+trays;
+  if(!left.some(c=>c.k==sel))sel=null;
+  const put=(k,t)=>{const c=cs.find(x=>x.k==k);if(!c)return;if(c.a==t){G.sort[k]=t;sel=null;save();sfx.clack();conclude(`${c.n}放對了。`)}else{sfx.bad();conclude(`再想想，剛剛試${c.n}的時候，發生了什麼事？`)}};
+  box.querySelectorAll('#pool .card').forEach(b=>{b.classList.toggle('sel',b.dataset.k==sel);let sx,sy,on=0,mv=0;
+   b.onpointerdown=e=>{on=1;mv=0;sx=e.clientX;sy=e.clientY;try{b.setPointerCapture(e.pointerId)}catch(_){}};
+   b.onpointermove=e=>{if(!on)return;const x=e.clientX-sx,y=e.clientY-sy;if(mv||Math.hypot(x,y)>8){mv=1;b.style.cssText=`transform:translate(${x}px,${y}px) rotate(4deg);z-index:9;position:relative;pointer-events:none`}};
+   b.onpointerup=e=>{on=0;if(!mv)return;b.style.cssText='pointer-events:none';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tray');b.style.cssText='';if(t)put(b.dataset.k,+t.dataset.t)};
+   b.onpointercancel=()=>{on=mv=0;b.style.cssText=''};
+   b.onclick=()=>{if(mv){mv=0;return}sel=b.dataset.k;sfx.tap();box.querySelectorAll('#pool .card').forEach(x=>x.classList.toggle('sel',x==b))}});
+  box.querySelectorAll('.tray').forEach(t=>t.onclick=()=>sel&&put(sel,+t.dataset.t));return}
+ let at=l.ans.findIndex((_,i)=>!G.fill[i]);
+ box.innerHTML=cat(msg||'分好了！比一比兩個盒子的材料，選詞完成你的發現。')+trays+`<div class="sent">${l.say.map(x=>typeof x=='string'?x:`<button data-b="${x}" class="${x==at?'on':''}" aria-label="空格 ${x+1}">${G.fill[x]||'　　'}</button>`).join('')}</div><div class="words">${l.bank.map(w=>`<button data-w="${w}" ${G.fill.includes(w)?'disabled':''}>${w}</button>`).join('')}</div><div class="row"><button id="chk" class="go" ${at<0?'':'disabled'}>這就是我的發現</button></div>`;
+ box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{G.fill[+b.dataset.b]=null;save();sfx.tap();conclude(msg)});
+ box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(at<0)return;G.fill[at]=b.dataset.w;save();sfx.tap();conclude(msg)});
+ $('chk').onclick=()=>{const f=G.fill,good=i=>l.swap&&l.swap.includes(i)?l.swap.some(j=>l.ans[j]==f[i]):l.ans[i]==f[i];const bad=l.ans.map((_,i)=>i).filter(i=>!good(i));
+  if(bad.length){bad.forEach(i=>f[i]=null);save();sfx.bad();conclude('有的詞還不太對。'+l.hint);box.querySelectorAll('[data-b]').forEach(b=>bad.includes(+b.dataset.b)&&b.classList.add('bad'))}
+  else{S.done[G.lv]=f.slice();G.step=3;S.cur=null;save();sfx.win();finish()}}};
+const sentence=(l,f)=>l.say.map(x=>typeof x=='string'?x:`<u>${f[x]}</u>`).join('');
+const finish=()=>{const l=LV[G.lv],ts=Object.values(G.t),ok=ts.filter(t=>t.ok).length,nx=LV[G.lv+1];[...$('steps').children].forEach(x=>x.className='ok');
+ $('conc').innerHTML=cat(ok==ts.length?'全部猜中，你觀察得很仔細！':'猜錯不要緊，科學家就是這樣找到新發現的。')+`<div class="sent done">${sentence(l,G.fill)}</div><p class="score">猜中 <b>${ok}</b> 個　新發現 <b>${ts.length-ok}</b> 個</p><div class="row" style="gap:0">${l.items.map(o=>`<span style="width:92px;margin:-4px">${icon(o.id)}</span>`).join('')}</div><div class="row">${nx?`<button id="nx" class="go">去下一站：${nx.name}</button>`:''}<button id="toDex">看圖鑑</button><button id="again">再玩一次</button></div>`;
+ if(nx)$('nx').onclick=()=>start(G.lv+1);$('toDex').onclick=dex;$('again').onclick=()=>start(G.lv);scrollTo(0,0)};
+
+/* ---------- 圖鑑 ---------- */
+const kind=o=>o.lv>2?'x':o.lv==2?(o.a=='都不會'?'n':'p'):o.a;
+const TB=[['','全部'],['y','會被吸住'],['p','一部分會被吸住'],['n','不會被吸住'],['x','磁力實驗']];let tab='';
+const dex=()=>{show('dex');$('sure').hidden=true;$('cnt').textContent=`收集了 ${Object.keys(S.dex).length}／${ALL.length}`;
+ $('tabs').innerHTML=TB.map(t=>`<button data-t="${t[0]}" aria-pressed="${t[0]==tab}">${t[1]}</button>`).join('');
+ const list=ALL.filter(o=>!tab||kind(o)==tab&&S.dex[o.id]);
+ $('grid').innerHTML=list.map(o=>{const d=S.dex[o.id],k=kind(o);return d?`<article class="dx"><div class="w">${icon(o.id)}</div><h3>${o.name}</h3><p>${o.lv>2?'':'材料：'}${o.mat}</p><p>${o.fact}</p><p><span class="${d.ok?'hit':'new'}" style="padding:2px 8px;border-radius:8px">${d.ok?'第一次就猜中':'我的新發現'}</span></p></article>`:`<article class="dx no"><div class="w">${icon(o.id)}</div><h3>？</h3><p>在「${LV[o.lv].name}」等你去試。</p></article>`}).join('')||'<p>這一類還沒有收集到，去池塘試試看。</p>';
+ $('finds').innerHTML=Object.keys(S.done).length?'<h3 style="font-size:1.5rem">我的發現</h3>'+Object.keys(S.done).map(i=>`<p>${sentence(LV[i],S.done[i]).replace(/<\/?u>/g,'')}</p>`).join(''):''};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;sfx.tap();dex()}};
+$('openDex').onclick=dex;$('dexBack').onclick=()=>home();
+$('wipe').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;$('yes').onclick=()=>{S.dex={};S.done={};S.cur=null;save();dex()};
+let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G&&!$('play').hidden&&G.step<2&&!V?.down){const r=svg.getBoundingClientRect();if(r.width&&Math.abs(r.width/r.height-V.W/V.H)>.02){stop();build();if(G.step)run()}}},150)});ro.observe($('stageBox'));
+home();
+}
+</script>
+</body>
+</html>
