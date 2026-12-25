@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動物腳印偵探</title>
+<meta name="claude:search" content="給國小學生的自然推理網頁遊戲。在手繪現場找腳印、食物殘渣和羽毛，用線索排除嫌疑犯，指認是哪一種動物來過，破案後收進動物圖鑑。共 20 案，分校園、淺山、高山溪流、世界四本手帳，可一人玩或分組輪流。鉛筆線稿加水彩的自然觀察手帳風格。又稱動物足跡推理、腳印圖鑑。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+/* 動物腳印偵探 v1.0.0 */
+:root{color-scheme:light;--desk:#2e5e4e;--desk2:#264f42;--paper:#fcfcf6;--ink:#2f3330;--soft:#5b625d;--line:#c9cfc4;--red:#c8402f;--c:#e3a72f}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(16px,.55vw + 10.5px,24px)}
+body{margin:0;background:var(--desk);color:var(--ink);font:1rem/1.55 "LXGW WenKai TC","BiauKai","Kaiti TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--ink);background:#fff;border-radius:.7rem .5rem .8rem .45rem;min-height:44px;padding:.35rem .9rem;touch-action:manipulation}
+button:focus-visible,[role=button]:focus-visible{outline:4px solid #2a7fc1;outline-offset:2px}
+button.go{background:var(--red);color:#fff;border-color:#7d2318;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.1rem,5vw,3.2rem);line-height:1.05}h2{font-size:1.45rem;line-height:1.25}h3{font-size:1.1rem}
+svg{display:block;max-width:100%}[hidden]{display:none!important}
+.wrap{max-width:92rem;margin:auto;padding:clamp(8px,1.4vw,22px)}
+.book{background:var(--paper);border-radius:1rem;box-shadow:0 .5rem 0 var(--desk2);overflow:clip}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.sp{flex:1}
+@keyframes ring{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.z{display:inline-flex;align-items:center;margin-right:.12em}.z i{font-style:normal;font-size:.4em;line-height:1;display:flex;flex-direction:column;align-items:center;margin-left:.15em;font-weight:400}.z u{text-decoration:none;font-size:.55em;width:.5em;align-self:center;margin-top:-.6em;font-weight:400}
+</style></head><body><div class="wrap">
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.hero>div{padding:clamp(1rem,2.6vw,2.4rem);display:flex;flex-direction:column;gap:1rem;justify-content:center}
+.hero svg{width:100%;height:100%;object-fit:cover;min-height:14rem}
+.hero .go{font-size:1.2rem;min-height:3.4rem}
+.chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ch{background:var(--c);padding:1.1rem 1rem 1.3rem}
+.ch p{font-size:.95rem}.ch ul{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.45rem}
+.ch li button{width:100%;text-align:left;display:flex;align-items:center;gap:.5rem;background:var(--paper);padding:.3rem .6rem}
+.ch li span{flex:1;line-height:1.25}.st{color:#a5650a;font-size:.95rem;white-space:nowrap;letter-spacing:-.05em}
+.ch li svg{width:2rem;height:2rem;flex:none;color:#6b5a48}
+@media(max-width:1000px){.chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:470px){.chs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="home" class="book">
+ <section class="hero"><div id="cover" style="padding:0"></div>
+ <div><h1>動物腳印偵探</h1><p>昨晚有誰來過？找腳印、食物殘渣和羽毛，把對不上的嫌疑犯一個一個排除，破案後把牠收進圖鑑。</p>
+ <button class="go" id="bSolo"></button>
+ <div class="row"><button id="bGroup">全班分組輪流</button><button id="bAlbum"></button><button id="bSnd"></button></div>
+ <div id="grpSet" class="row" hidden><span>分成幾組？</span></div></div></section>
+ <section class="chs" id="chs"></section>
+</main>
+
+<style>
+.top{padding:.6rem .9rem;border-bottom:2px dashed var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.pg{padding:.9rem;align-self:start}.pg+.pg{border-left:2px dashed var(--line)}@media(min-width:821px){.pg:first-child{position:sticky;top:0}}
+#scene svg{width:100%;height:auto;border-radius:.8rem;border:2px solid var(--ink);user-select:none;-webkit-user-select:none}
+#scene [role=button]{cursor:pointer;outline-offset:-4px}
+.cover{transition:transform .5s,opacity .5s}.cover.off{transform:translate(46px,-30px) rotate(25deg);opacity:0;pointer-events:none}
+.hint{animation:ring .7s 6}
+#story{margin:.1rem 0 .7rem}
+#tray{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.5rem;margin-top:.7rem}
+#tray button{padding:.3rem;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-size:.88rem;line-height:1.2;min-height:5.6rem}
+#tray svg{height:clamp(3rem,7vw,5.4rem);width:auto}#tray button[aria-pressed=true]{background:#ffe9a8;box-shadow:0 0 0 3px var(--ink)}
+#tray .no{border:2px dashed #9aa396;border-radius:.6rem;display:grid;place-items:center;color:var(--soft);font-size:1.6rem;min-height:5.6rem}
+#clue{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:.9rem;align-items:center;background:#ffe9a8;padding:.7rem .9rem;border-radius:.7rem;min-height:9.2rem}
+#clue svg{width:100%;height:auto}.ruler{border-top:3px solid var(--ink);border-image:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 10px) 6;border-top-width:7px;text-align:center;font-size:.85rem;margin-top:.2rem}
+#sus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:.7rem}
+.s{border:2px solid var(--ink);border-radius:.8rem .5rem .9rem .5rem;padding:.55rem .6rem;position:relative;background:#fff;display:flex;flex-direction:column;gap:.35rem}
+.s header{display:flex;align-items:center;gap:.5rem;font-size:1.15rem}.s header svg{width:4.4rem;height:auto;flex:none}
+.s dl{margin:0;font-size:.9rem;line-height:1.35;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:.15rem .3rem;flex:1}
+.s dt{color:var(--soft)}.s dd{margin:0}.s .on{background:#ffe9a8}
+.s .row{gap:.4rem}.s .row button{flex:1;padding:.2rem .3rem;white-space:nowrap;font-size:.95rem}
+.s.x{background:#eceee8}.s.x>*:not(.stamp){opacity:.38}.stamp{position:absolute;right:.5rem;top:1.1rem;color:var(--red);border:4px double var(--red);border-radius:.4rem;font-weight:700;font-size:1.25rem;padding:0 .45rem;transform:rotate(-12deg);background:#fff}
+#msg{margin-top:.8rem;padding:.8rem 1rem;border-radius:.7rem;background:var(--ink);color:#fff;min-height:4.8rem;font-size:1.1rem}
+@media(max-width:820px){#msg{position:fixed;left:8px;right:8px;bottom:8px;margin:0;z-index:5;min-height:0;font-size:1rem}#case{margin-bottom:5rem}}
+#msg.ok{background:#23683f}#msg.no{background:#9c3022}
+#grp{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem .9rem 0}#grp span{padding:.15rem .8rem;border:2px solid var(--line);border-radius:2rem}#grp .on{background:var(--red);border-color:#7d2318;color:#fff;font-weight:700}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.pg+.pg{border-left:0;border-top:2px dashed var(--line)}}
+@media(max-width:430px){.s header{flex-direction:column;gap:.1rem}.s .row button{flex-basis:100%}#clue{grid-template-columns:5.5rem minmax(0,1fr)}}
+</style>
+<main id="case" class="book" hidden>
+ <div class="top row"><button data-home>回目錄</button><h2 id="ct"></h2><span class="sp"></span><button id="bHint">給我提示</button></div>
+ <div id="grp" hidden></div>
+ <div class="two"><section class="pg"><p id="story"></p><div id="scene"></div><div id="tray"></div><div id="msg" role="status"></div></section>
+ <section class="pg"><div id="clue"></div><div id="sus"></div></section></div>
+</main>
+
+<style>
+#alb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;padding:1rem}
+@media(max-width:900px){#alb{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:560px){#alb{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#alb button{padding:.5rem;display:flex;flex-direction:column;align-items:center;font-size:1.15rem;gap:.3rem;border-radius:.5rem}
+#alb svg{width:100%;height:auto}#alb .q{border:2px dashed #9aa396;border-radius:.5rem;display:grid;place-items:center;color:var(--soft);min-height:9rem;text-align:center;font-size:.95rem}#alb .q svg{width:4rem;margin:auto;color:#b5bcb0}
+#alb h3{grid-column:1/-1;background:var(--c);margin:0 -1rem;padding:.4rem 1rem}
+dialog{border:3px solid var(--ink);border-radius:1rem;background:var(--paper);color:var(--ink);padding:1.2rem;width:min(46rem,94vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#16302acc}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.2rem;align-items:center}.det svg{width:100%;height:auto}
+.det .nm{font-size:2rem}.det dl{display:grid;grid-template-columns:3em minmax(0,1fr);gap:.25rem .4rem;margin:.6rem 0}.det dt{color:var(--soft)}.det dd{margin:0}
+.know{background:#d8ecd0;padding:.6rem .9rem;border-radius:.6rem}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin:1rem 0}.pick button{display:flex;flex-direction:column;align-items:center;line-height:1.25}.pick svg{width:5rem;height:5rem}
+@media(max-width:600px){.det{grid-template-columns:minmax(0,1fr)}.det>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-items:center}}
+footer{color:#e6f0e6;text-align:center;padding:1.2rem .5rem .6rem;font-size:.9rem}footer a{color:#fff}
+</style>
+<main id="album" class="book" hidden>
+ <div class="top row"><button data-home>回目錄</button><h2>動物圖鑑</h2><span id="an"></span><span class="sp"></span><button id="bReset">清除紀錄</button></div>
+ <div id="alb"></div><p style="padding:0 1rem 1rem;color:var(--soft)">腳印大小是大約的數字，年齡、前後腳和地面軟硬都會讓腳印變大或變小。</p>
+</main>
+<dialog id="dlg"></dialog>
+<footer>© 彭彭老師　動物腳印偵探 v1.0.0<br>發現錯誤請來信 <a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a></footer>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i), INK='#34312d';
+/* ---------- 畫筆：水彩色塊故意偏一點，再疊鉛筆線 ---------- */
+const F=(d,f,w=2)=>`<path d="${d}" fill="${f}" transform="translate(2 1.5)"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const L=(d,w=2,c=INK)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const E=(x,y,a,b,f,r=0,w=2)=>{const t=`cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${r} ${x} ${y})"`;return `<g transform="translate(1.6 1.4)"><ellipse ${t} fill="${f}"/></g>`+(w?`<ellipse ${t} fill="none" stroke="${INK}" stroke-width="${w}"/>`:'')};
+const B=(d,f,o=1)=>`<path d="${d}" fill="${f}" opacity="${o}"/>`;
+const M=s=>s+`<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+const eye=(x,y,r=6,c)=>(c?E(x,y,r*1.5,r*1.5,c):'')+`<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x-r*.3}" cy="${y-r*.35}" r="${r*.35}" fill="#fff"/>`;
+const G=(s,t)=>`<g transform="${t}">${s}</g>`;
+const svg=(s,v='0 0 100 100',x='')=>`<svg viewBox="${v}" aria-hidden="true" ${x}>${s}</svg>`;
+
+/* ---------- 腳印（朝上，100×100） ---------- */
+const e=(x,y,a,b,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${r} ${x} ${y})"/>`;
+const p=d=>`<path d="${d}"/>`, sk=(d,w)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const claw=(x,y,r=0)=>`<path d="M-2.6 5L0-6L2.6 5Z" transform="translate(${x} ${y}) rotate(${r})"/>`;
+const catP=e(22,42,9,12,-22)+e(40,25,9,13,-6)+e(61,25,9,13,6)+e(79,42,9,12,22)+p('M50 48C35 48 23 66 27 78C30 89 41 81 50 84C59 81 70 89 73 78C77 66 65 48 50 48Z');
+const hoof=(g,w)=>p(`M${50-g} 16C${50-w} 26 ${46-w} 62 ${52-w} 84C${56-w} 92 ${50-g} 90 ${50-g} 80Z`)+p(`M${50+g} 16C${50+w} 26 ${54+w} 62 ${48+w} 84C${44+w} 92 ${50+g} 90 ${50+g} 80Z`);
+const roo=p('M0 10C7 10 9 30 8 50C8 70 7 88 1 90C-6 90-6 70-6 50C-6 30-6 12 0 10Z')+p('M14 34C19 34 19 50 16 60C13 64 11 58 11 48Z');
+const FP={
+ cat:catP,shihu:catP,
+ lion:e(20,42,10,13,-22)+e(39,24,10,13,-6)+e(62,24,10,13,6)+e(81,42,10,13,22)+p('M50 45C30 45 18 66 23 80C28 92 40 84 50 88C60 84 72 92 77 80C82 66 70 45 50 45Z'),
+ dog:e(26,46,8,13,-14)+e(41,28,8,14,-4)+e(59,28,8,14,4)+e(74,46,8,13,14)+claw(20,27,-14)+claw(39,8,-4)+claw(61,8,4)+claw(80,27,14)+p('M50 54C38 58 27 72 31 82C35 90 44 82 50 83C56 82 65 90 69 82C73 72 62 58 50 54Z'),
+ sparrow:sk('M50 58L50 20M50 58L31 30M50 58L69 30M50 58L50 88',5.5),
+ egret:sk('M50 60L50 6M50 60L18 22M50 60L84 20M50 60L55 96',4)+sk('M50 60L60 42',3),
+ pheasant:sk('M50 66L50 16M50 66L22 34M50 66L78 34',9)+sk('M50 72L57 86',6)+claw(50,8)+claw(17,27,-42)+claw(83,27,42),
+ owl:sk('M50 52L40 14M50 52L70 16M50 52L18 74M50 52L62 90',11)+claw(37,5,-14)+claw(75,7,28)+claw(9,80,-118)+claw(65,99,165),
+ penguin:`<path d="M50 86L18 34Q34 42 50 24Q66 42 82 34Z" opacity=".5"/>`+sk('M50 82L50 24M50 82L22 38M50 82L78 38',11)+claw(50,10)+claw(15,26,-32)+claw(85,26,32),
+ squirrel:e(20,45,4,9,-28)+e(35,29,4,11,-10)+e(50,24,4,11)+e(65,29,4,11,10)+e(80,45,4,9,28)+claw(14,32,-28)+claw(32,13,-10)+claw(50,8)+claw(68,13,10)+claw(86,32,28)+p('M50 46C36 46 30 54 34 64C37 76 42 94 50 94C58 94 63 76 66 64C70 54 64 46 50 46Z'),
+ pangolin:p('M50 48C30 48 24 62 28 76C32 90 68 90 72 76C76 62 70 48 50 48Z')+p('M29 44C24 30 25 16 30 10C33 20 36 32 37 43Z')+p('M44 41C42 22 47 8 51 4C55 12 57 26 56 41Z')+p('M63 43C64 32 68 20 71 11C76 18 76 32 71 45Z')+claw(18,52,-40)+claw(82,52,40),
+ muntjac:hoof(3,22),sambar:hoof(3,29),
+ boar:G(hoof(4,28),'translate(8 -6) scale(.84)')+e(17,82,6,10,35)+e(83,82,6,10,-35),
+ macaque:p('M44 52C32 56 32 78 38 90C44 98 62 98 66 88C70 76 72 58 64 52C58 48 50 50 44 52Z')+e(40,30,5,17,-9)+e(51,24,5,20,-2)+e(62,27,5,19,6)+e(73,38,4.5,15,16)+e(24,60,5.5,14,-48),
+ bear:p('M14 62C16 46 34 42 50 42C68 42 84 46 86 62C88 74 74 72 64 74C56 76 44 76 36 74C26 72 12 74 14 62Z')+e(17,36,7,9,-22)+e(33,27,7.5,9,-10)+e(50,23,8,9)+e(67,27,7.5,9,10)+e(83,36,7,9,22)+claw(12,20,-22)+claw(30,10,-10)+claw(50,6)+claw(70,10,10)+claw(88,20,22)+e(50,87,13,7),
+ mongoose:e(17,52,6,9,-28)+e(32,34,6,10,-12)+e(50,28,6,10)+e(68,34,6,10,12)+e(83,52,6,9,28)+claw(10,37,-28)+claw(28,17,-12)+claw(50,11)+claw(72,17,12)+claw(90,37,28)+p('M50 50C38 50 26 64 30 74C35 82 42 76 50 78C58 76 65 82 70 74C74 64 62 50 50 50Z'),
+ elephant:p('M50 6C76 6 92 28 91 54C90 80 74 95 50 95C26 95 10 80 9 54C8 28 24 6 50 6Z')+`<g stroke="#fff8" fill="none" stroke-width="2"><path d="M24 30L40 42L34 60L50 70M60 24L56 44L74 56L66 78M22 62L34 60M56 44L40 42M50 70L48 88M74 56L88 52"/></g>`+e(28,8,7,4,-28)+e(50,2,7,3)+e(72,8,7,4,28),
+ kangaroo:G(roo,'translate(28 0) scale(-1 1)')+G(roo,'translate(72 0)'),
+ camel:p('M48 18C24 14 6 36 9 62C11 84 30 92 48 86Z')+p('M52 18C76 14 94 36 91 62C89 84 70 92 52 86Z')+p('M36 14L28 4L42 6Z')+p('M64 14L72 4L58 6Z'),
+ shoe:p('M36 58C26 40 30 8 50 6C68 8 72 38 62 58Z')+p('M38 66L61 66C64 82 60 95 50 95C40 95 35 82 38 66Z')+`<g stroke="#fff9" stroke-width="3"><path d="M34 22L66 22M32 34L67 34M34 46L64 46M40 76L60 76M41 85L59 85"/></g>`};
+
+/* ---------- 動物畫像（200×180） ---------- */
+const whisk=M(L('M66 112L30 104M66 118L28 120M67 124L34 134',1.3));
+const nose=(y,c='#d98a86')=>F(`M91 ${y}L109 ${y}L100 ${y+10}Z`,c)+L(`M100 ${y+10}L100 ${y+17}M100 ${y+17}Q90 ${y+25} 82 ${y+18}M100 ${y+17}Q110 ${y+25} 118 ${y+18}`);
+const scale=(()=>{let s='';for(let r=0;r<5;r++)for(let i=0;i<9;i++){const x=48+i*12+(r%2)*6,y=74+r*13+Math.pow((x-98)/50,2)*20;if(x<152)s+=F(`M${x-8} ${y-4}Q${x-8} ${y+10} ${x} ${y+13}Q${x+8} ${y+10} ${x+8} ${y-4}`,r%2?'#a98a63':'#b99a70',1.3)}return s})();
+const ART={
+ cat:M(F('M46 82L44 22L88 48Z','#e8a552')+B('M54 66L53 38L74 50Z','#f2c4b4'))+E(100,98,60,52,'#f0b260')+L('M100 48L100 68M86 50L88 66M114 50L112 66M42 96L58 100M42 110L58 110M158 96L142 100M158 110L142 110',4,'#b8702a')+E(100,122,26,18,'#fff6e8',0,0)+eye(74,94,8,'#cfe08a')+eye(126,94,8,'#cfe08a')+nose(110)+whisk,
+ shihu:M(E(60,50,20,24,'#4a4038',-20)+E(63,54,10,14,'#e8c8b0',-20,0))+E(100,98,60,52,'#c9a878')+M(B('M94 48L90 88L84 88L82 50Z','#fffaf0')+L('M80 50Q80 74 76 84M97 47L96 80',4,'#4c3a2a')+L('M48 108Q58 112 62 122M44 96L54 98M56 76L60 82',5,'#4c3a2a')+B('M60 82Q72 74 84 84L82 88Q70 80 62 88Z','#fffaf0'))+E(100,124,27,17,'#fffaf0',0,0)+eye(74,98,8,'#e3c468')+eye(126,98,8,'#e3c468')+nose(112,'#b0655c')+whisk,
+ dog:F('M60 60Q46 100 58 140Q100 176 142 140Q154 100 140 60Q100 28 60 60Z','#d9a566')+M(F('M64 58Q30 48 28 84Q30 112 46 114Q58 96 64 58Z','#9c6a3a'))+E(100,122,30,28,'#fbf0dc')+B('M92 44L108 44L104 100L96 100Z','#fbf0dc')+eye(78,88,7)+eye(122,88,7)+E(100,108,12,8,'#34312d')+L('M100 116L100 128Q88 138 80 128M100 128Q112 138 120 128')+F('M93 135Q100 158 108 135Z','#e58a8a'),
+ lion:F('M100 8Q124 2 136 20Q162 18 166 44Q188 58 178 84Q192 108 172 124Q170 152 144 152Q128 176 100 166Q72 176 56 152Q30 152 28 124Q8 108 22 84Q12 58 34 44Q38 18 64 20Q76 2 100 8Z','#9a5a2a')+L('M40 60L56 72M30 92L50 96M40 130L56 122M160 60L144 72M170 92L150 96M160 130L144 122M70 28L78 46M130 28L122 46',3,'#6b3c1c')+M(E(62,56,13,13,'#d9a55a'))+E(100,96,48,50,'#e6b465')+E(100,122,28,20,'#fbeccb',0,0)+eye(80,86,6,'#e8c04a')+eye(120,86,6,'#e8c04a')+F('M86 106L114 106L100 120Z','#8a4a3c')+L('M100 120L100 130Q88 140 80 132M100 130Q112 140 120 132'),
+ bear:F('M46 110Q18 136 14 180L186 180Q182 136 154 110Z','#363432')+M(E(52,42,18,18,'#3a3836')+E(54,45,9,9,'#6b5f58',0,0))+E(100,88,62,56,'#413f3d')+B('M50 142Q78 160 100 178Q122 160 150 142L156 152Q126 168 104 180L96 180Q74 168 44 152Z','#fff6da')+E(100,110,30,24,'#c9a57c')+eye(76,82,6)+eye(124,82,6)+`<circle cx="74" cy="80" r="2.4" fill="#fff"/><circle cx="122" cy="80" r="2.4" fill="#fff"/>`+E(100,98,13,9,'#24211f')+L('M100 107L100 118Q90 128 82 120M100 118Q110 128 118 120'),
+ macaque:M(E(40,92,14,18,'#d9a593'))+E(100,88,60,60,'#8f8772')+L('M60 44L66 56M80 32L84 46M100 28L100 44M120 32L116 46M140 44L134 56',2,'#5f5848')+F('M100 66Q70 48 58 78Q52 104 72 128Q86 152 100 152Q114 152 128 128Q148 104 142 78Q130 48 100 66Z','#ecc0aa')+L('M66 78Q78 68 92 80M108 80Q122 68 134 78',3)+eye(80,92,7,'#c98a4a')+eye(120,92,7,'#c98a4a')+L('M95 112L92 118M105 112L108 118',3)+L('M78 130Q100 144 122 130'),
+ muntjac:M(F('M74 66Q34 34 24 58Q32 90 70 84Z','#b8713c')+B('M66 68Q42 50 36 60Q44 78 66 78Z','#f3d8c0')+F('M80 44L72 14Q78 6 82 16L90 44Z','#cbb79a'))+F('M70 54Q100 32 130 54Q138 92 122 128Q112 156 100 156Q88 156 78 128Q62 92 70 54Z','#c98246')+L('M80 46L92 88M120 46L108 88',5,'#55331c')+B('M84 128Q100 118 116 128Q110 152 100 152Q90 152 84 128Z','#fbeedd')+eye(76,92,8)+eye(124,92,8)+E(100,134,10,7,'#34312d')+L('M100 141L100 147M90 148Q100 154 110 148'),
+ sambar:M(F('M82 54Q66 40 60 6L68 6Q72 28 80 34Q70 18 78 6L84 10Q80 26 92 50Z','#b59a72')+F('M62 34L40 10L46 8L68 26Z','#b59a72')+F('M74 72Q34 54 22 74Q36 98 72 90Z','#6b4e38')+B('M66 76Q42 66 34 74Q46 88 66 86Z','#d8bfa8'))+F('M70 62Q100 42 130 62Q140 98 126 134Q116 168 100 168Q84 168 74 134Q60 98 70 62Z','#7d5b42')+B('M80 138Q100 126 120 138Q114 164 100 164Q86 164 80 138Z','#b8987c')+eye(76,100,7)+eye(124,100,7)+E(100,146,13,9,'#2c2724')+L('M90 160Q100 166 110 160M68 112L74 118M132 112L126 118'),
+ boar:M(F('M66 60Q44 26 34 40Q36 74 58 84Z','#5d534c'))+F('M58 66Q100 26 142 66Q156 104 132 138Q100 164 68 138Q44 104 58 66Z','#6f645b')+L('M80 44L84 26M90 40L92 20M100 38L100 18M110 40L108 20M120 44L116 26',3)+E(100,122,32,25,'#a88c80')+E(90,120,6,9,'#34312d',10,0)+E(110,120,6,9,'#34312d',-10,0)+M(F('M70 142Q58 134 60 116Q70 124 78 140Z','#fffbee'))+eye(76,86,5)+eye(124,86,5)+L('M66 76L84 80M134 76L116 80'),
+ mongoose:F('M58 104Q30 130 24 180L176 180Q170 130 142 104Z','#8f8474')+L('M40 150L34 164M60 166L56 178M100 164L100 178M140 166L144 178M160 150L166 164',2.4,'#f3efe6')+M(E(48,82,14,13,'#a89a88'))+F('M100 34Q140 36 150 78Q152 112 124 132Q112 156 100 156Q88 156 76 132Q48 112 50 78Q60 36 100 34Z','#9b9184')+L('M70 52L74 64M84 42L86 56M100 38L100 52M116 42L114 56M130 52L126 64M62 70L68 78M138 70L132 78',2,'#f3efe6')+M(B('M88 134Q66 118 50 112Q44 134 34 158Q52 152 62 134Q74 138 86 144Z','#fffdf6')+L('M88 134Q66 118 50 112M86 144Q74 138 62 134Q52 152 34 158',1.6))+eye(80,90,6,'#b8743a')+eye(120,90,6,'#b8743a')+E(100,136,11,8,'#e39a97')+L('M100 144L100 148M88 148Q100 156 112 148'),
+ elephant:M(F('M66 56Q18 18 8 70Q8 122 42 134Q62 124 68 100Z','#a7a4a2')+B('M58 66Q28 44 22 74Q24 108 44 118Q56 106 58 92Z','#d7b9b2')+F('M82 118Q74 140 60 150Q64 156 74 154Q90 142 94 122Z','#fffbee'))+F('M64 56Q100 22 136 56Q144 96 122 116Q118 140 118 158Q116 174 102 172Q90 170 94 160Q102 160 100 152Q86 140 78 116Q56 96 64 56Z','#b9b6b3')+L('M84 122Q100 128 116 122M88 134Q102 139 117 134M94 146Q104 150 117 146')+eye(76,86,5)+eye(124,86,5),
+ kangaroo:M(F('M82 62Q58 34 64 4Q86 14 96 54Z','#b0683e')+B('M82 50Q70 32 70 16Q82 26 90 50Z','#f0cdb8'))+F('M56 180Q58 132 88 124L112 124Q142 132 144 180Z','#c07a4c')+B('M78 180Q82 144 100 142Q118 144 122 180Z','#f6e6d4')+F('M72 66Q100 42 128 66Q132 92 116 116Q108 134 100 134Q92 134 84 116Q68 92 72 66Z','#c98458')+eye(80,82,7)+eye(120,82,7)+E(100,118,12,9,'#34312d')+L('M100 126L100 130M66 180Q70 154 86 158M134 180Q130 154 114 158'),
+ camel:L('M70 124L66 172M88 126L88 172M128 126L126 172M144 122L148 172',9,'#c99f66')+L('M65 124L61 172M75 126L71 172M84 126L84 172M92 126L92 172M123 126L121 172M133 126L131 172M139 122L143 172M149 120L153 172',1.6)+F('M52 112Q36 100 34 60Q24 62 14 58Q8 48 18 42Q26 30 42 32Q56 36 54 58Q56 84 70 88Q84 86 94 62Q108 34 122 62Q130 84 148 88Q166 98 154 124Q110 142 66 130Q56 124 52 112Z','#ddb47a')+F('M40 32L44 20L50 34Z','#c99f66')+eye(34,44,3.6)+L('M14 54Q22 56 28 52M154 100Q168 116 162 136M98 64Q108 54 118 64')+L('M8 174Q90 168 192 174',2,'#c9a55c'),
+ squirrel:F('M126 150Q186 146 178 84Q172 28 128 26Q102 30 110 52Q132 46 138 72Q142 104 118 122Z','#8f6e4e')+L('M130 40Q160 52 160 90Q158 126 134 138',3,'#5f4630')+F('M78 158Q62 124 82 98Q104 82 122 106Q138 138 122 160Z','#8a7554')+B('M80 156Q68 126 84 106Q98 112 98 156Z','#b5482a')+F('M52 82Q42 72 50 60Q60 46 82 50L86 36Q96 38 96 54Q106 70 94 88Q74 98 52 82Z','#8a7554')+eye(74,66,5)+E(48,70,4,3,'#34312d')+F('M84 116Q66 108 58 114Q60 122 82 126Z','#8a7554')+E(56,114,10,8,'#d8a04a')+F('M74 158Q62 164 58 170L100 170Q100 160 92 156Z','#8a7554'),
+ pangolin:F('M36 128Q34 70 98 58Q160 62 164 130Q176 148 194 150Q196 160 180 162Q150 164 134 146L56 146Q30 156 8 150Q4 144 12 140Q26 138 36 128Z','#b99a70')+scale+F('M46 112Q24 118 8 144Q8 152 18 152Q42 150 56 138Z','#d3b89a')+eye(32,132,3.5)+F('M58 140L52 164L70 164L74 144Z','#a98a63')+F('M126 142L124 164L142 164L144 144Z','#a98a63')+L('M52 164L46 168M58 164L54 170M64 164L62 170M126 164L122 169M134 164L131 170',3)+F('M148 122L170 146L160 152L142 136Z','#a98a63',1.4),
+ sparrow:F('M60 66Q56 32 92 32Q116 34 122 62Q152 78 178 128L150 122Q138 150 100 150Q62 146 60 100Q56 84 60 66Z','#f1e4cf')+F('M60 56Q62 30 92 32Q114 34 118 58Q92 48 60 56Z','#97502a')+E(92,74,8,7,'#34312d',0,0)+B('M60 72L74 76L72 90L62 88Z','#34312d')+F('M104 78Q140 84 176 128L128 126Q104 112 104 78Z','#b07a48')+L('M116 94L150 120M112 104L136 122M122 86L160 122',3,'#5b3a22')+F('M60 60L40 68L60 74Z','#55504a')+eye(74,60,4.5)+L('M92 150L90 170M110 149L112 170M80 172L96 170M102 172L120 170',3,'#b07a5a'),
+ egret:L('M104 126L100 170M116 126L120 170',4)+L('M88 172L112 170M108 172L132 170',5,'#e2b21f')+F('M66 34Q78 24 86 38Q92 54 78 66Q68 78 86 86Q134 76 176 128Q134 142 100 130Q62 116 60 86Q60 70 72 56Q70 46 62 44Z','#ffffff')+L('M84 30Q104 34 114 48M84 32Q100 42 106 56',2)+F('M66 34L22 42L64 44Z','#34312d')+eye(72,38,3)+L('M96 100Q130 100 160 124M100 112Q124 114 144 126',1.5,'#8a9490'),
+ pheasant:F('M112 108Q160 116 198 158L192 166Q144 142 108 134Z','#26262e')+L('M136 118L130 138M150 124L143 144M164 132L156 150M178 143L170 158',4,'#fff')+L('M88 142L84 170M104 142L106 170M72 172L92 170M96 172L114 170',4,'#8a7a5a')+F('M52 50Q58 28 78 34Q92 42 88 64Q92 82 116 96Q132 118 112 138Q80 152 62 128Q48 100 56 70Z','#2c3f74')+L('M96 100Q112 106 118 122M92 112Q106 116 112 130',4,'#fff')+L('M66 92Q74 100 84 96M64 106Q74 114 84 110M68 122Q78 128 88 124',2,'#7f98d6')+E(66,50,11,10,'#cf3a2c')+eye(66,49,3.6)+F('M52 48L34 56L53 60Z','#c9b98a'),
+ owl:M(F('M66 50L38 18L88 34Z','#8a5a2c'))+F('M56 50Q100 14 144 50Q164 110 134 156Q100 172 66 156Q36 110 56 50Z','#c8904e')+L('M70 108L70 124M84 114L84 134M100 112L100 134M116 114L116 134M130 108L130 124M78 142L78 152M92 144L92 156M108 144L108 156M122 142L122 152',4,'#5e3a1c')+M(E(78,66,22,22,'#e6bd80')+E(78,66,13,13,'#f4cf3a')+`<circle cx="79" cy="66" r="7" fill="${INK}"/><circle cx="76" cy="63" r="2.4" fill="#fff"/>`+L('M54 90Q46 124 66 150',2.5)+L('M80 164L76 174M88 166L88 176',4,'#d8c07a'))+F('M92 74L108 74L100 94Z','#55504a')+B('M88 94Q100 104 112 94L108 104L92 104Z','#fffaf0'),
+ penguin:M(F('M62 78Q36 96 30 134Q42 138 66 112Z','#2b2d33')+F('M98 166Q74 160 66 172Q84 180 98 174Z','#e3a79a'))+F('M100 10Q140 12 138 56Q152 90 146 132Q132 170 100 168Q68 170 54 132Q48 90 62 56Q60 12 100 10Z','#2b2d33')+B('M100 70Q134 66 136 122Q128 162 100 162Q72 162 64 122Q66 66 100 70Z','#ffffff')+M(E(82,40,9,9,'#fff',0,0)+`<circle cx="82" cy="40" r="5" fill="#2b2d33"/><circle cx="80.500" cy="38.500" r="1.600" fill="#fff"/>`)+F('M90 50L110 50L100 64Z','#a34a34')};
+const face=id=>svg(`<path d="M22 40Q90 0 172 28Q204 92 176 150Q100 186 26 152Q-4 92 22 40Z" fill="${CH[A[id].r].c}" opacity=".38"/>`+ART[id],'0 0 200 180');
+
+/* ---------- 線索小圖（100×100） ---------- */
+const fur=(c,t)=>{let s='';for(let i=0;i<15;i++){const x=24+i*3.7,k=(i*37%11)-5;s+=L(`M${50+(i-7)*1.6} 88Q${x} 60 ${x+k} ${18+(i*53%17)}`,3.2,c)+(t?L(`M${x+k*.9} ${26+(i*53%17)}L${x+k} ${18+(i*53%17)}`,3.2,t):'')}return s};
+const feather=(c,b,n=0)=>G(F('M50 4Q74 24 68 58Q64 80 50 84Q36 80 32 58Q28 24 50 4Z',c)+Array.from({length:n},(_,i)=>L(`M${36} ${22+i*13}Q50 ${30+i*13} 64 ${22+i*13}`,5,b)).join('')+L('M50 8L50 98',2.4)+L('M38 40L50 50M62 34L50 44M37 62L50 70',1.2),'rotate(32 50 50)');
+const leafF='M50 10Q82 30 74 66Q64 88 50 90Q36 88 26 66Q18 30 50 10Z';
+const bark=F('M26 2L74 2Q70 50 78 98L22 98Q30 50 26 2Z','#a98663')+L('M34 10L32 40M66 14L68 44M36 66L34 92M64 72L66 94',1.5);
+const crab=F('M24 46Q50 22 76 46Q80 66 50 72Q20 66 24 46Z','#d2693f')+L('M50 36L46 50L54 58L50 70',3)+F('M8 22Q22 8 30 24L20 26L26 34Q12 40 8 22Z','#d2693f')+L('M78 70L92 82M70 76L78 92M24 74L12 88',5,'#c25a34');
+const poo=(c)=>F('M22 82Q14 66 32 62Q28 46 46 44Q46 28 62 30Q58 42 70 48Q82 56 72 64Q90 70 78 84Q50 92 22 82Z',c);
+const K={
+ bury:B('M4 86Q20 50 50 48Q80 50 96 86Z','#e3c98c')+L('M4 86Q20 50 50 48Q80 50 96 86')+G(poo('#7c5a3a'),'translate(30 26) scale(.4)')+L('M20 72L28 60M30 78L36 64M70 76L66 62M80 74L72 60',2),
+ bone:G(F('M20 42Q8 36 14 26Q24 20 30 32L70 32Q76 20 86 26Q92 36 80 42Q92 48 86 58Q76 64 70 52L30 52Q24 64 14 58Q8 48 20 42Z','#fbf4e2')+L('M36 34L40 41M44 34L48 41M60 51L56 44M52 51L48 45',3),'rotate(-24 50 50) translate(0 8)'),
+ husk:[[24,30,20],[58,22,-30],[78,48,60],[40,54,-60],[66,72,15],[24,74,45],[48,84,-20]].map(([x,y,r],i)=>E(x,y,5,12,i%3?'#e8cf8c':'#fdf6df',r)).join(''),
+ fish:L('M14 70L74 40',3)+L('M26 52L34 72M38 46L46 66M50 40L58 60M62 36L68 52',2.5)+F('M72 28Q92 24 94 38Q88 52 74 52Z','#b9cdd6')+eye(84,36,3)+F('M14 70L2 58L6 80Z','#b9cdd6')+[[24,88],[40,84],[60,80],[74,74]].map(([x,y])=>E(x,y,6,5,'#dfeaf0')).join(''),
+ cone:F('M50 8Q80 34 74 62Q66 90 50 94Q34 90 26 62Q20 34 50 8Z','#a8713e')+L('M34 36L44 50M44 28L56 46M58 30L66 46M30 56L40 70M46 56L56 74M62 56L68 68M42 78L50 88',3,'#f3dcb4')+L('M50 8Q80 34 74 62Q66 90 50 94Q34 90 26 62Q20 34 50 8Z'),
+ leaf:F('M50 96L50 88Q36 88 26 66Q18 30 40 16Q36 26 46 28Q50 12 58 20Q56 34 68 32Q82 46 74 66Q64 88 50 88','#7fae52')+L('M50 88L50 34M50 66L36 54M50 72L64 58M50 50L40 40',2),
+ beans:[[30,40],[46,34],[62,42],[38,56],[56,58],[72,60],[28,70],[48,76],[66,78]].map(([x,y],i)=>E(x,y,8,6.5,'#4b3d2c',i*40)).join(''),
+ peel:F('M20 60Q14 34 36 24Q46 36 40 52Q54 40 66 48Q56 68 36 72Q26 72 20 60Z','#efb23c')+F('M56 74Q60 58 80 60Q92 70 84 84Q66 92 56 74Z','#f3d27a')+L('M62 74Q66 66 76 68M32 34L30 58',2),
+ twig:L('M12 96Q40 60 46 40',9,'#8a6a48')+L('M46 40L54 34M44 46L36 36M48 42L46 28',3)+G(L('M46 40Q66 40 84 66',6,'#8a6a48')+F('M84 66Q98 72 94 90Q80 88 84 66Z','#7fae52')+F('M66 48Q64 66 54 70Q52 54 66 48Z','#7fae52'),'translate(2 2)'),
+ dig:B('M2 80Q14 48 36 56Q50 36 66 54Q88 48 98 80Q50 96 2 80Z','#9a7048')+L('M2 80Q14 48 36 56Q50 36 66 54Q88 48 98 80Q50 96 2 80Z')+E(50,72,22,9,'#4e3522')+L('M24 40L18 26M50 36L50 20M76 42L84 28',2)+E(20,60,5,4,'#7a5533')+E(82,62,6,4,'#7a5533'),
+ brist:bark+E(50,52,24,30,'#7a5a3a',0,0)+L('M36 40L22 30M40 52L20 50M42 62L24 72M60 44L78 34M62 58L82 60',2.6),
+ ant:F('M8 88Q22 40 50 38Q78 40 92 88Z','#a8703e')+E(52,68,20,15,'#4a2e1a')+[[30,30],[48,22],[70,30],[84,52],[14,58],[62,14]].map(([x,y],i)=>G(e(-5,0,3.4,2.6)+e(0,0,2.2,1.8)+e(5,0,3,2.4)+sk('M-3 -5L3 5M-3 5L3 -5',1),`translate(${x} ${y}) rotate(${i*50})`)).join(''),
+ cam:F('M6 14L94 10L96 88L8 92Z','#fff')+B('M14 22L86 18L88 74L16 78Z','#3d4a48')+G(E(36,60,20,26,'#8f8a78',-14)+E(66,58,20,26,'#8f8a78',14)+E(50,86,40,20,'#7d7866',0,0),'translate(6 2) scale(.86)')+E(38,46,7,10,'#fff',-14,0)+E(62,45,7,10,'#fff',14,0)+B('M14 78L88 74L88 92L8 94Z','#fff'),
+ prey:G(feather('#b98a5a','#6d4a2c',4),'scale(.62)')+G(feather('#d8b98c','#8a6440',3),'translate(42 34) scale(.6)')+L('M12 82l6-6M30 92l4-8M84 24l6-6',4,'#b98a5a'),
+ litter:[[20,60,10],[40,72,80],[66,74,-20],[84,58,40],[76,30,-50],[22,32,70]].map(([x,y,r])=>G(F('M0 -14Q12 0 0 14Q-12 0 0 -14Z','#c98a4a'),`translate(${x} ${y}) rotate(${r})`)).join('')+L('M36 30L44 56M48 26L52 54M60 30L60 52',3,'#6b4a2e'),
+ strip:bark+B('M36 14L64 12Q60 48 66 80L34 82Q40 48 36 14Z','#f0d9ac')+L('M42 24L42 70M50 20L50 74M58 24L58 70',1.6,'#b98a52'),
+ crab,
+ pellet:G(E(50,52,24,38,'#7a7468')+L('M38 34L50 40M56 28L62 40M40 56L52 50M46 74L60 66M58 54L66 60',4,'#f4efe2')+B('M44 60l8 2-4 7z','#d2693f')+B('M54 38l8 2-6 6z','#d2693f'),'rotate(38 50 50)'),
+ clawt:bark+L('M36 18L42 62M46 14L51 62M56 14L60 62M66 20L68 60',4.5,'#5a3a22'),
+ acorn:[[32,42,-20],[66,36,24],[50,72,8]].map(([x,y,r])=>G(F('M-14 -4Q0 -22 14 -4Z','#8a6a42')+F('M-12 -2Q-10 20 0 24L-2 10L4 8L2 24Q10 18 12 -2Z','#d29a4e'),`translate(${x} ${y}) rotate(${r})`)).join(''),
+ dung:E(50,56,40,32,'#8a7038')+L('M20 50L40 44M30 66L54 60M50 38L74 44M60 72L80 62M36 80L58 78M24 58L34 56',3,'#d9c46a'),
+ branch:L('M8 90L48 48L92 14M48 48L78 62M30 68L22 40',8,'#8d7558')+L('M50 50L44 40M54 52L50 60M48 48L60 46',3)+F('M92 14Q96 30 82 30Q80 18 92 14Z','#8fa84a')+F('M22 40Q10 34 16 22Q30 26 22 40Z','#8fa84a'),
+ slide:B('M8 20Q40 40 50 60Q60 80 96 92L98 74Q76 66 68 50Q54 24 20 6Z','#bcd6e6')+L('M8 20Q40 40 50 60Q60 80 96 92M20 6Q54 24 68 50Q76 66 98 74')+L('M24 36L18 42M38 50L30 56M44 18L50 12M66 34L74 30M72 88L68 96',3,'#7fa6bd'),
+ pink:B('M20 40Q30 18 52 26Q80 20 82 46Q98 66 74 76Q50 92 30 76Q6 66 20 40Z','#f0a0a0')+E(40,46,7,4,'#d8706e',30)+E(62,56,7,4,'#d8706e',-20)+E(48,68,5,3,'#fff',0,0),
+ hop:[[22,82],[52,52],[80,20]].map(([x,y])=>G(FP.kangaroo,`translate(${x-13} ${y-15}) rotate(30 13 15) scale(.28)`)).join('')+L('M28 68Q28 50 42 54M58 38Q58 22 70 24',2.4,'#c8402f'),
+ grass:L('M4 88L96 88')+[12,22,34,46,58,70,82].map((x,i)=>L(`M${x} 88L${x-3} ${66-i%3*4}M${x+4} 88L${x+7} ${68-i%2*4}`,4,'#a7a350')).join('')+[12,34,58,82].map(x=>L(`M${x-6} 62L${x+2} 60`,2)).join(''),
+ thorn:L('M10 92Q50 60 84 10',6,'#8d7558')+L('M26 80L18 66M38 68L50 76M48 56L40 42M60 44L74 50M68 32L60 20',3)+[[24,58],[56,78],[80,54]].map(([x,y])=>E(x,y,7,5,'#9bb05a',30)).join('')+L('M54 76L60 72M78 50L84 50',2),
+ shoe:`<g color="#7a6a58" fill="currentColor">${FP.shoe}</g>`};
+const clueArt=k=>{const [t,a,b,n]=k.split(':');return t=='print'?`<g color="#5a4433" fill="currentColor">${FP[a]}</g>`:t=='fur'?fur(a,b):t=='feather'?feather(a,b,+n||0):K[t]};
+
+/* ---------- 動物資料：rows=[腳印,吃的,身上,習慣] ---------- */
+const CH=[
+ {n:'校園手帳',c:'#f2c84b',d:'學校和住家附近的常客'},
+ {n:'淺山手帳',c:'#8fbf6a',d:'臺灣淺山森林裡的鄰居'},
+ {n:'高山溪流手帳',c:'#7cb9d6',d:'臺灣深山和清澈溪邊'},
+ {n:'世界手帳',c:'#e58a5a',d:'草原、沙漠和南極'}];
+const RN=['腳印','吃','身上','習慣'];
+const A={
+ cat:{n:'貓',z:'ㄇㄠ',r:0,cm:3.5,w:['圓圓的，4 個趾印，看不到爪痕','小動物、魚、貓飼料','短短軟軟的毛','上完廁所會用沙土蓋住'],f:'貓走路時會把爪子收起來，所以腳印上通常看不到爪痕。'},
+ dog:{n:'狗',z:'ㄍㄡˇ',r:0,cm:6,w:['4 個趾印，前面有爪痕','肉、魚、骨頭、狗飼料','短毛或長毛','愛到處聞，在地上走走停停'],f:'狗的爪子收不起來，所以每個趾印前面常有一個小點。這是分辨狗和貓的好方法。'},
+ sparrow:{n:'麻雀',z:'ㄇㄚˊ ㄑㄩㄝˋ',r:0,cm:3.5,hop:1,w:['小小的，3 趾向前、1 趾向後，左右並排','種子、穀粒、小蟲','褐色羽毛','在地上雙腳一起跳'],f:'麻雀在地上多半是用跳的，所以左右腳印會並排，一對一對出現。'},
+ egret:{n:'小白鷺',z:'ㄒㄧㄠˇ ㄅㄞˊ ㄌㄨˋ',r:0,cm:10,w:['又大又細長，3 趾向前、1 趾向後','小魚、蝦子、青蛙','白色羽毛','在淺水裡一步一步慢慢走'],f:'小白鷺的腳是黑色的，腳趾卻是黃綠色的。牠會用腳在水裡抖一抖，把小魚嚇出來。'},
+ squirrel:{n:'赤腹松鼠',z:'ㄔˋ ㄈㄨˋ ㄙㄨㄥ ㄕㄨˇ',r:0,cm:4.5,hop:1,w:['後腳 5 個細長趾印，掌印長長的','果實、種子、嫩芽、樹皮','背部灰褐色、肚子鏽紅色的毛','會爬樹，在地上一跳一跳'],f:'松鼠的門牙會一直長，要常常啃硬的東西，才不會變得太長。'},
+ muntjac:{n:'山羌',z:'ㄕㄢ ㄑㄧㄤ',r:1,cm:3,w:['兩瓣小蹄印，尖尖的','嫩葉、嫩芽、掉落的果實','紅褐色短毛','在地面活動，便便是一粒一粒的'],f:'山羌是臺灣最小的鹿。牠受到驚嚇時會大叫，聲音很像狗在叫。'},
+ macaque:{n:'臺灣獼猴',z:'ㄊㄞˊ ㄨㄢ ㄇㄧˊ ㄏㄡˊ',r:1,cm:10,w:['像小朋友的手，有 5 根長指頭','果實、嫩葉、小蟲','灰褐色的毛','成群活動，很會爬樹'],f:'獼猴的臉頰裡有「頰囊」，可以先把食物塞進去，再到安全的地方慢慢吃。請不要餵牠。'},
+ boar:{n:'野豬',z:'ㄧㄝˇ ㄓㄨ',r:1,cm:6.5,w:['兩瓣大蹄印，後面多兩個小點','植物的根、果實、蚯蚓','又粗又硬的黑褐色鬃毛','用鼻子翻土，愛在泥巴裡打滾'],f:'蹄印後面的兩個小點，是野豬的「懸蹄」留下的，地面軟的時候特別清楚。'},
+ pangolin:{n:'穿山甲',z:'ㄔㄨㄢ ㄕㄢ ㄐㄧㄚˇ',r:1,cm:5,w:['圓圓的掌印，前面有 3 道深爪痕','螞蟻、白蟻','全身蓋滿硬硬的鱗片','用前爪挖土挖洞，也會爬樹'],f:'穿山甲沒有牙齒，靠又長又黏的舌頭舔螞蟻。遇到危險時會縮成一顆球。'},
+ shihu:{n:'石虎',z:'ㄕˊ ㄏㄨˇ',r:1,cm:4,w:['圓圓的，4 個趾印，看不到爪痕','老鼠、鳥、其他小動物','有斑點的毛，耳朵背後有白斑','夜晚單獨在森林和田邊活動'],f:'石虎的腳印和貓幾乎一樣，專家也要再看照片等其他線索才能確定。牠是瀕臨絕種的保育類動物。'},
+ pheasant:{n:'帝雉',z:'ㄉㄧˋ ㄓˋ',r:2,cm:8,w:['3 根粗趾向前，後趾印很短','嫩葉、莓果、種子、小蟲','公鳥深藍色，長尾羽有白色橫紋','用腳扒開落葉找食物'],f:'帝雉也叫黑長尾雉，只住在臺灣的中高海拔山區，常在起霧時走到路邊。'},
+ sambar:{n:'臺灣水鹿',z:'ㄊㄞˊ ㄨㄢ ㄕㄨㄟˇ ㄌㄨˋ',r:2,cm:8,w:['兩瓣很大的蹄印','草、樹葉、樹皮','深褐色粗毛','常到水池邊，便便是一粒一粒的'],f:'水鹿是臺灣最大的草食動物。公鹿的角每年會脫落，再長出新的。'},
+ mongoose:{n:'食蟹獴',z:'ㄕˊ ㄒㄧㄝˋ ㄇㄥˇ',r:2,cm:5,w:['5 個趾印，前面有爪痕，約 5 公分','螃蟹、蝦子、小魚、昆蟲','灰褐色蓬鬆的毛，毛尖白白的','白天在溪邊翻找，會扒開落葉'],f:'食蟹獴又叫「棕簑貓」，因為蓬鬆的毛像披著簑衣。其實牠不是貓，是獴。'},
+ owl:{n:'黃魚鴞',z:'ㄏㄨㄤˊ ㄩˊ ㄒㄧㄠ',r:2,cm:10,w:['很粗，2 趾向前、2 趾向後','魚、螃蟹、蟾蜍','黃褐色大羽毛，有深色斑紋','晚上在溪邊等獵物，會吐出食繭'],f:'黃魚鴞是臺灣體型最大的貓頭鷹。消化不掉的骨頭和硬殼，會結成一團「食繭」吐出來。'},
+ bear:{n:'臺灣黑熊',z:'ㄊㄞˊ ㄨㄢ ㄏㄟ ㄒㄩㄥˊ',r:2,cm:15,w:['5 個趾印加長爪痕，掌印很寬很大','橡實、果實、蜂蜜','黑色的毛，胸口有白色 V 字','會爬樹，在樹幹留下爪痕'],f:'秋冬時，黑熊會爬上樹吃橡實，一次吃很多。在山上發現熊的腳印，要慢慢離開。'},
+ elephant:{n:'非洲象',z:'ㄈㄟ ㄓㄡ ㄒㄧㄤˋ',r:3,cm:45,w:['超級大的圓形，上面有裂紋','草、樹葉、樹枝、樹皮','灰色厚皮，毛很少','用鼻子折樹枝'],f:'大象腳底有厚厚的軟墊，所以身體雖然很重，走起路來卻很安靜。'},
+ lion:{n:'獅子',z:'ㄕ ˙ㄗ',r:3,cm:12,w:['圓圓的，4 個趾印，沒有爪痕，非常大','斑馬、牛羚等大型動物','黃褐色短毛，公獅有深色長鬃毛','一群一起生活和打獵'],f:'獅子和貓是親戚，腳印的樣子也很像，只是大了三倍多。'},
+ penguin:{n:'阿德利企鵝',z:'ㄚ ㄉㄜˊ ㄌㄧˋ ㄑㄧˋ ㄜˊ',r:3,cm:8,w:['3 趾向前，中間有蹼','磷蝦、小魚','又短又密的羽毛','會用肚子在雪上滑行'],f:'阿德利企鵝吃很多磷蝦，便便常是粉紅色的。粉紅色多到連衛星都拍得到。'},
+ kangaroo:{n:'紅袋鼠',z:'ㄏㄨㄥˊ ㄉㄞˋ ㄕㄨˇ',r:3,cm:30,hop:1,w:['兩隻又長又窄的腳印並排','草','紅褐色短毛','用兩隻後腳跳著前進'],f:'袋鼠慢慢走的時候，會把尾巴撐在地上，好像多了一隻腳。'},
+ camel:{n:'單峰駱駝',z:'ㄉㄢ ㄈㄥ ㄌㄨㄛˋ ㄊㄨㄛˊ',r:3,cm:19,w:['兩趾相連的寬大軟墊','乾草、帶刺的樹葉和枝條','沙黃色的毛，天氣熱會一團團脫落','能走很遠的沙漠路'],f:'駱駝的腳掌又寬又軟，踩下去會攤開，走在沙子上才不容易陷下去。'}};
+/* ---------- 20 案：q=[圖, 名稱, 觀察, 比對第幾列, 對得上的嫌疑犯] ---------- */
+const ALL='*', shoe=['shoe','登山鞋印','這是人的鞋印，可能是巡山員留下的。',-1,ALL];
+const C=[
+ {a:'cat',t:'沙坑裡的小土堆',b:'yard',s:'早上打掃時，同學發現沙坑被扒過，又蓋了回去。',o:['dog','sparrow','squirrel'],q:[
+  ['print:cat','沙上的腳印','圓圓的，有 4 個趾印。仔細看，前面沒有爪痕。',0,['cat']],['bury','蓋住的便便','便便被沙子仔細蓋了起來。',3,['cat']],['fur:#d99a4a','木框上的毛','短短軟軟的，是毛，不是羽毛。',2,['cat','dog','squirrel']]]},
+ {a:'dog',t:'操場邊的大骨頭',b:'yard',s:'操場旁邊出現一根大骨頭，昨天放學時還沒有。',o:['cat','egret','squirrel'],q:[
+  ['print:dog','泥地腳印','有 4 個趾印，每個趾印前面都有一個小爪痕。',0,['dog']],['bone','啃過的骨頭','大骨頭上有深深的牙印。',1,['dog']],['fur:#b98550','圍籬上的毛','勾在圍籬上，是毛，不是羽毛。',2,['dog','cat','squirrel']]]},
+ {a:'sparrow',t:'穿堂的稻穀小偷',b:'yard',s:'自然課要用的一盤稻穀，只剩下空空的殼。',o:['egret','squirrel','cat'],q:[
+  ['print:sparrow','灰塵上的腳印','很小。3 趾向前、1 趾向後，左右腳並排。',0,['sparrow']],['husk','滿地的穀殼','裡面的米不見了，只剩下殼。',1,['sparrow','squirrel']],['feather:#b58455:#6d4a2c:3','褐色小羽毛','短短一根，褐色，有深色花紋。',2,['sparrow']]]},
+ {a:'egret',t:'水田裡的長腳客',b:'paddy',s:'學校旁邊的水田，泥巴上多了一長串腳印。',o:['sparrow','dog','cat'],q:[
+  ['print:egret','泥巴上的腳印','又大又細長。3 趾向前、1 趾向後，一前一後走成一線。',0,['egret']],['fish','小魚的殘渣','田邊有魚鱗和細細的魚骨頭。',1,['egret','cat','dog']],['feather:#ffffff:#ffffff:0','白色羽毛','輕輕的、全白的羽毛。',2,['egret']]]},
+ {a:'squirrel',t:'大樹下的松果',b:'yard',s:'校園大樹下散落著好幾顆被啃過的松果。',o:['cat','sparrow','dog'],q:[
+  ['print:squirrel','樹下的腳印','有 5 個細長的趾印，後面拖著長長的掌印。',0,['squirrel']],['cone','啃過的松果','上面有一條一條門牙刮過的溝。',1,['squirrel']],['fur:#a5532f:#7d6a4c','樹皮上的毛','有灰褐色也有紅色，是毛，不是羽毛。',2,['squirrel','cat','dog']],['shoe','運動鞋印','這是人的鞋印，可能是昨天來玩的小朋友。',-1,ALL]]},
+ {a:'muntjac',t:'步道旁的小蹄印',b:'hill',s:'清晨的步道旁，矮樹的嫩葉少了一大片。',o:['boar','macaque','shihu'],q:[
+  ['print:muntjac','小小的蹄印','分成兩瓣、尖尖的，只有大約 3 公分。後面沒有小點。',0,['muntjac']],['leaf','咬過的嫩葉','矮樹的嫩葉被咬掉一塊一塊。',1,['muntjac','macaque']],['beans','黑色小顆粒','像黑豆一樣一粒一粒的便便。',3,['muntjac']]]},
+ {a:'macaque',t:'果園裡的手印',b:'hill',s:'果園主人說：「怎麼有人把水果咬一口就丟掉？」',o:['muntjac','boar','pangolin'],q:[
+  ['print:macaque','像手的印子','好像小朋友的手，有 5 根長長的指頭。',0,['macaque']],['peel','吃一半的水果','果皮和果肉丟了一地。',1,['macaque','boar','muntjac']],['twig','高處的斷枝','三公尺高的樹上，樹枝剛剛被折斷。',3,['macaque','pangolin']]]},
+ {a:'boar',t:'被翻過的番薯田',b:'hill',s:'一夜之間，番薯田像被犁過一樣亂七八糟。',o:['muntjac','pangolin','shihu'],q:[
+  ['print:boar','深深的蹄印','有兩瓣大蹄印，後面還有兩個小點。',0,['boar']],['dig','翻開的泥土','土被翻得東一塊、西一塊。',3,['boar','pangolin']],['brist','樹幹上的硬毛','樹幹糊滿泥巴，還黏著又粗又硬的黑毛。',2,['boar']]]},
+ {a:'pangolin',t:'斜坡上的神祕洞口',b:'hill',s:'巡山員在斜坡上發現一個新挖的洞。',o:['boar','macaque','shihu'],q:[
+  ['print:pangolin','洞口的腳印','圓圓的掌印，前面有 3 道很深的爪痕。',0,['pangolin']],['dig','新挖的土','洞口堆著剛挖出來的泥土。',3,['pangolin','boar']],['ant','破掉的蟻窩','蟻窩被挖開，還有一些螞蟻在跑。',1,['pangolin']],shoe]},
+ {a:'shihu',t:'一地的羽毛',b:'hill',s:'森林邊散落著羽毛。是鳥來過，還是發生了別的事？',o:['cat','sparrow','pangolin'],q:[
+  ['print:shihu','圓圓的腳印','有 4 個趾印，前面沒有爪痕。好像不只一種動物會留下它。',0,['shihu','cat']],['prey','咬斷的羽毛','羽毛的根部有咬痕。想一想：羽毛的主人是來吃飯的，還是被吃掉的？',1,['shihu','cat']],['cam','自動相機照片','只拍到背影。身上有斑點，耳朵背後有白斑。',2,['shihu']]]},
+ {a:'pheasant',t:'起霧的林道',b:'peak',s:'霧散了以後，林道上留下一根好長的羽毛。',o:['owl','mongoose','sambar'],q:[
+  ['print:pheasant','林道上的腳印','3 根粗粗的腳趾向前，後面只有一個短印子。',0,['pheasant']],['feather:#2b2b34:#ffffff:5','長長的羽毛','黑色的長羽毛，上面有一條一條白色橫紋。',2,['pheasant']],['litter','扒開的落葉','落葉被扒到兩邊，露出底下的泥土。',3,['pheasant','mongoose']]]},
+ {a:'sambar',t:'水池邊的大蹄印',b:'peak',s:'高山水池旁，有一棵樹的樹皮不見了。',o:['bear','pheasant','muntjac'],q:[
+  ['print:sambar','大大的蹄印','分成兩瓣，大約 8 公分，差不多有大人手掌那麼寬。',0,['sambar']],['strip','被啃掉的樹皮','樹皮被一條一條撕下來吃掉了。',1,['sambar']],['beans','一粒一粒的便便','深褐色，一粒一粒堆在一起。',3,['sambar','muntjac']],shoe]},
+ {a:'mongoose',t:'白天的螃蟹大餐',b:'river',s:'中午時，溪邊的石頭上多了一堆螃蟹殼。',o:['owl','pheasant','bear'],q:[
+  ['print:mongoose','溪邊的腳印','有 5 個趾印，前面有爪痕，大約 5 公分。',0,['mongoose']],['crab','螃蟹殼','硬殼被咬碎，肉已經吃光了。',1,['mongoose','owl']],['fur:#8f8474:#fbf6e8','石縫裡的毛','灰褐色，毛的尖端白白的。',2,['mongoose']]]},
+ {a:'owl',t:'深夜的溪邊大石',b:'river',s:'夜裡有個大影子飛過溪谷，早上大石頭上留下了東西。',o:['mongoose','pheasant','macaque'],q:[
+  ['print:owl','石頭邊的腳印','很粗。2 趾向前、2 趾向後。',0,['owl']],['crab','吃剩的蟹殼','溪邊有破掉的螃蟹殼。',1,['owl','mongoose']],['pellet','一團奇怪的東西','不是便便！裡面包著碎骨頭和硬殼，是從嘴巴吐出來的。',3,['owl']],shoe]},
+ {a:'bear',t:'樹幹上的爪痕',b:'peak',s:'深山的大樹下，滿地都是橡實的碎殼。',o:['sambar','mongoose','boar'],q:[
+  ['print:bear','很寬的腳印','有 5 個趾印和長長的爪痕，整個大約 15 公分。',0,['bear']],['acorn','橡實碎殼','橡實被咬開，裡面吃得乾乾淨淨。',1,['bear','boar']],['clawt','高高的爪痕','爪痕一直往樹上延伸，牠爬上去了！',3,['bear']],['fur:#3a3633','黑色的毛','一撮黑黑的毛，黏在樹皮上。',2,['bear','boar']]]},
+ {a:'elephant',t:'草原上的大圓圈',b:'savanna',s:'非洲草原的水塘旁，出現一個個大圓圈。',o:['lion','camel','kangaroo'],q:[
+  ['print:elephant','巨大的圓印','比臉盆還大，上面有像地圖一樣的裂紋。',0,['elephant']],['dung','一大團便便','裡面都是沒消化完的植物纖維。',1,['elephant','camel','kangaroo']],['branch','折斷的樹枝','樹枝被拉斷，葉子被吃掉了。',1,['elephant','camel']]]},
+ {a:'lion',t:'金合歡樹下的骨頭',b:'savanna',s:'樹蔭下的草被壓平了，旁邊有一根大骨頭。',o:['elephant','camel','dog'],q:[
+  ['print:lion','大大的腳印','有 4 個趾印，沒有爪痕，大約 12 公分。',0,['lion']],['bone','大型動物的骨頭','骨頭上有很深的牙印。',1,['lion','dog']],['fur:#7a4522:#9a5a2a','深褐色長毛','又長又粗，好像從脖子附近掉下來的。',2,['lion']]]},
+ {a:'penguin',t:'雪地上的滑梯',b:'ice',s:'南極的雪地上，腳印走到一半突然變成一條溝。',o:['egret','sparrow','owl'],q:[
+  ['print:penguin','雪上的腳印','3 趾向前，腳趾中間連著蹼。',0,['penguin']],['slide','長長的滑痕','雪上有一條光滑的溝，好像有東西趴著滑過去。',3,['penguin']],['pink','粉紅色便便','顏色粉粉的，裡面是磷蝦的殼。',1,['penguin']],['feather:#3b3f48:#3b3f48:0','短短的羽毛','是羽毛，所以來的是鳥。可是這裡每個嫌疑犯都是鳥。',-1,ALL]]},
+ {a:'kangaroo',t:'紅土上的跳跳印',b:'outback',s:'澳洲的紅土地上，腳印隔了好遠才又出現。',o:['camel','elephant','squirrel'],q:[
+  ['print:kangaroo','並排的長腳印','兩隻又長又窄的腳並排在一起。',0,['kangaroo']],['hop','跳著走的痕跡','一組一組的腳印，中間空了一大段。',3,['kangaroo','squirrel']],['grass','吃短的草','草被咬得短短的。',1,['kangaroo','camel','elephant']]]},
+ {a:'camel',t:'沙丘上的軟墊印',b:'desert',s:'大風剛停，沙丘上還留著一排寬寬的腳印。',o:['kangaroo','elephant','muntjac'],q:[
+  ['print:camel','寬寬的腳印','兩根腳趾連在一片大軟墊上，沒有陷得很深。',0,['camel']],['thorn','帶刺的樹枝','有刺的樹，葉子竟然被吃掉了。',1,['camel','elephant']],['fur:#d8b070','沙黃色的毛團','一大團軟毛，勾在樹枝上。',2,['camel']],['shoe','旅行者的鞋印','這是人的鞋印，可能是路過的旅行者。',-1,ALL]]}];
+
+/* ---------- 現場 ---------- */
+const tree=(x,y,s=1,c='#7aa65a')=>G(F('M-9 0Q-4 -50 -10 -84L12 -84Q6 -50 12 0Z','#a07c58')+F('M-58 -84Q-74 -122 -36 -134Q-28 -172 10 -160Q50 -166 52 -130Q76 -108 50 -84Q0 -66 -58 -84Z',c)+L('M-30 -112q8 -8 16 0M4 -132q8 -8 16 0M16 -100q8 -8 16 0'),`translate(${x} ${y}) scale(${s})`);
+const pine=(x,y,s=1,c='#5f8f72')=>G(F('M-5 0L-4 -24L5 -24L6 0Z','#8a6a4a')+F('M0 -150L24 -104L14 -106L36 -64L20 -66L46 -22L-46 -22L-20 -66L-36 -64L-14 -106L-24 -104Z',c),`translate(${x} ${y}) scale(${s})`);
+const tuft=(x,y,c='#6f9a4c')=>L(`M${x} ${y}l-7 -16M${x+4} ${y}l0 -22M${x+8} ${y}l8 -15`,2.4,c);
+const stone=(x,y,s=1)=>G(F('M-34 0Q-36 -26 -8 -30Q24 -34 34 -8Q38 2 30 4Q0 8 -34 0Z','#b4b6b0')+L('M-14 -20L-6 -10M8 -22L14 -14',1.6),`translate(${x} ${y}) scale(${s})`);
+const gr=(id,a,b)=>`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const cloud=(x,y)=>B(`M${x} ${y}q4-24 32-20q16-24 44-8q32-6 34 24q-50 14-110 4Z`,'#fff',.85);
+let gid=0;/* 每張圖的漸層編號不同，才不會互相影響 */
+const sky=(a,b,g,g2)=>(gid++,`<defs>${gr('sk'+gid,a,b)}${gr('gd'+gid,g,g2)}</defs><rect width="800" height="520" fill="url(#sk${gid})"/>`);
+const ground=d=>`<path d="${d}V520H0Z" fill="url(#gd${gid})"/>`+L(d);
+const tufts=c=>[[60,300],[210,240],[455,262],[580,250],[770,390],[30,480],[200,505],[770,500]].map(([x,y])=>tuft(x,y,c)).join('');
+const BG={
+ yard:()=>sky('#cfe8f4','#fdf6df','#e9d3a0','#d9bb7c')+cloud(90,70)+cloud(560,50)+F('M250 214L250 92L560 92L560 214Z','#f6dcae')+F('M238 92L404 56L572 92Z','#c8694a')+[270,330,440,500].map(x=>F(`M${x} 116h38v34h-38Z`,'#a9d3e0')).join('')+F('M388 214v-58h36v58Z','#8a6a48')+E(404,80,9,9,'#fff')+F('M0 200Q30 186 60 198T130 198T230 200L230 232L0 232Z','#86b066')+F('M590 206Q620 188 660 200T800 196L800 232L590 232Z','#86b066')+ground('M0 226Q200 214 400 222T800 222')+tree(690,250,1.05)+tree(60,252,.9,'#8db860')+tufts('#8a9a4c'),
+ paddy:()=>sky('#c4e4f2','#fbf4d8','#c4a878','#a58658')+cloud(120,60)+cloud(520,80)+F('M0 200Q140 130 260 190Q400 120 540 186Q680 134 800 190V230H0Z','#9fc48a')+ground('M0 220Q400 208 800 220')+B('M0 232Q400 220 800 232L800 268Q400 252 0 270Z','#9ccbd8',.9)+[30,90,150,210,470,530,590,650,710,770].map(x=>G(tuft(x,262,'#5f9a3e')+tuft(x+14,268,'#5f9a3e'),'')).join('')+tufts('#5f9a3e')+B('M560 520Q600 470 800 476V520Z','#9ccbd8',.7),
+ hill:()=>sky('#d8ecd8','#f8f6dc','#c9b184','#a98d5e')+B('M0 170Q150 60 300 150Q470 50 620 140Q720 90 800 130V240H0Z','#b9d6ae')+F('M0 206Q120 130 260 192Q420 120 560 190Q700 140 800 180V240H0Z','#8fbb78',1.5)+ground('M0 232Q200 214 420 226T800 222')+tree(90,250,1.25,'#5f9352')+tree(230,238,.85,'#7aa65a')+tree(600,236,.95,'#6b9c55')+tree(735,254,1.3,'#5b8a4c')+tufts('#5f8a42'),
+ peak:()=>sky('#cfdfec','#f4f2ea','#a99f7c','#86795a')+F('M0 210L130 70L200 140L330 34L460 150L560 70L720 190L800 140V240H0Z','#a7bccb',1.6)+B('M330 34L372 76L340 70L320 88L300 62Z','#fff')+B('M130 70L160 102L132 98L108 96Z','#fff')+B('M0 176Q200 150 420 178T800 168V214Q400 190 0 216Z','#fff',.7)+ground('M0 232Q220 212 420 226T800 224')+pine(70,250,1.2)+pine(150,244,.9,'#6f9c80')+pine(600,240,.95,'#6f9c80')+pine(740,256,1.35)+pine(672,246,.8,'#557f68')+tufts('#6f8a4c'),
+ river:()=>sky('#c8e2e8','#eef3e0','#c9c2a6','#a39b7e')+F('M0 200Q120 90 280 180Q440 90 580 176Q700 110 800 170V240H0Z','#7fae86',1.6)+ground('M0 226Q220 212 420 224T800 220')+B('M0 236Q200 220 420 238Q640 256 800 232L800 268Q640 292 420 268Q200 250 0 274Z','#6fb7cf')+L('M40 254q20 -6 40 0M250 246q20 -6 40 0M480 264q20 -6 40 0M660 260q20 -6 40 0',2.6,'#fff')+tree(80,232,1.05,'#5f9352')+tree(720,230,1.1,'#6b9c55')+stone(300,262,.8)+stone(560,280,.7)+tufts('#6f9a4c'),
+ savanna:()=>sky('#f7c987','#fdeec0','#dfb765','#c79645')+E(560,150,44,44,'#f08a4a',0,0)+B('M0 200Q200 176 420 196T800 186V240H0Z','#cfa55e')+ground('M0 226Q300 214 800 224')+G(F('M-8 0Q0 -60 -6 -92L8 -92Q8 -50 12 0Z','#8a6a48')+L('M0 -80L-46 -118M2 -86L50 -120',6,'#8a6a48')+F('M-100 -118Q-60 -156 0 -148Q70 -158 104 -118Q40 -104 -100 -118Z','#8a9a42'),'translate(150 246) scale(1.15)')+tufts('#b08a34'),
+ ice:()=>sky('#a9cfe4','#eaf4f6','#ffffff','#dcebf2')+F('M0 210L70 120L150 150L210 90L300 190L420 140L520 200L640 110L720 160L800 130V240H0Z','#cfe4ee',1.6)+B('M210 90L300 190L236 196Z','#a5c8da')+B('M640 110L720 160L668 200Z','#a5c8da')+B('M0 214H800V236H0Z','#5f9fbe')+ground('M0 236Q200 222 420 234T800 230')+L('M60 300q30 -8 60 0M640 260q30 -8 60 0M300 510q30 -8 60 0M700 500q30 -8 60 0',2,'#a9c6d4'),
+ outback:()=>sky('#a8d4e8','#fbe6cc','#d9743f','#b9552a')+F('M260 210Q270 120 330 112L500 108Q560 120 580 210Z','#c8603a')+L('M330 114L322 204M390 112L388 206M450 110L454 206M510 114L524 204',2)+ground('M0 226Q300 212 800 222')+tree(720,250,.95,'#9aa870')+tree(80,244,.8,'#a7b07a')+tufts('#c9b04a'),
+ desert:()=>sky('#f4d9a4','#fff2d2','#ecc27a','#d9a350')+E(620,90,36,36,'#f7a84a',0,0)+F('M0 220Q140 130 300 190Q460 110 620 180Q720 140 800 170V250H0Z','#e6b86c',1.6)+B('M300 190Q460 110 620 180Q520 170 440 230Z','#cf9a4e')+ground('M0 234Q260 200 460 230T800 222')+G(L('M0 0L-6 -50M-4 -30L-34 -66M-5 -40L30 -72',5,'#8d7558')+L('M-34 -66l-10 -8M30 -72l12 -6M-6 -50l2 -16',3,'#8d7558'),'translate(110 262) scale(1.3)')+tufts('#b99a4a')};
+const SL=[[118,390],[684,432],[392,292],[510,478]], EM=[[250,318],[700,318]];
+const cov=(b,i)=>b=='ice'?F('M-50 24Q-54 -14 -20 -20Q0 -44 26 -22Q56 -14 50 24Z','#fff')+L('M-24 2q10 -8 20 0M8 -8q10 -8 20 0',2,'#9fbfcf'):b=='desert'||b=='outback'||i%2?G(stone(0,24,1.45),''):F('M-52 26Q-60 -4 -34 -10Q-30 -36 -4 -30Q20 -44 34 -16Q60 -10 50 26Z',b=='savanna'?'#c9a548':'#8bb35c')+L('M-28 6l10 -14M-4 10l4 -22M20 8l12 -14')+E(-14,-4,4,4,'#e8b04a')+E(22,2,4,4,'#c8694a');
+const BUG=[['蝸牛',E(4,0,15,14,'#d8a868')+L('M4 0a5 5 0 1 1 6 4a10 10 0 1 1 -14 -8')+F('M-26 14Q-24 0 -16 6L16 14Z','#e8d2ae')+L('M-24 4l-4 -8M-19 4l2 -8')],['瓢蟲',E(0,0,16,14,'#d8452f')+E(-16,2,6,7,INK,0,0)+L('M-10 0L16 0')+E(-2,-6,3,3,INK,0,0)+E(6,6,3,3,INK,0,0)+E(8,-6,2.5,2.5,INK,0,0)]];
+
+/* ---------- 狀態 ---------- */
+const KEY='pawDetective_v1';let save={stars:{},snd:true};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.stars)save={...save,...d}}catch(x){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(x){}};
+let view='home',S=null,GR=null;
+let ac;const beep=(...n)=>{if(!save.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.24)})}catch(x){}};
+const ok=()=>beep(523,659),bad=()=>beep(196,165),win=()=>beep(523,659,784,1047);
+const zy=a=>[...A[a].n].map((ch,i)=>{const s=A[a].z.split(' ')[i],t=s.match(/[ˊˇˋ]/)?.[0]||'';return `<span class="z"><b>${ch}</b><i aria-hidden="true">${[...s.replace(/[ˊˇˋ]/,'')].map(c=>`<span>${c}</span>`).join('')}</i><u aria-hidden="true">${t}</u></span>`}).join('');
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const paw=id=>svg(FP[id],'-2 -4 104 108','fill="currentColor"');
+const has=id=>C.some((c,i)=>c.a==id&&save.stars[i]);
+const next=()=>{const i=C.findIndex((_,i)=>!save.stars[i]);return i<0?0:i};
+const show=v=>{view=v;for(const m of ['home','case','album'])$(m).hidden=m!=v;scrollTo(0,0)};
+const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
+
+function home(){
+ const n=Object.keys(save.stars).length;
+ $('bSolo').textContent=n?(n==20?'重新挑戰第 1 案':`繼續辦案：第 ${next()+1} 案`):'開始辦第 1 案';
+ $('bAlbum').textContent=`動物圖鑑 ${n}／20`;$('bSnd').textContent=save.snd?'聲音：開':'聲音：關';
+ $('bGroup').textContent=GR?`分組中（${GR.p.length} 組），改回一人玩`:'全班分組輪流';
+ $('chs').innerHTML=CH.map((h,k)=>`<div class="ch" style="--c:${h.c}"><h2>${h.n}</h2><p>${h.d}</p><ul>${C.map((c,i)=>i/5>>0==k?`<li><button data-case="${i}">${save.stars[i]?paw(c.a):svg(L('M34 34Q36 18 52 18Q70 20 68 38Q64 50 52 56L52 68',8,'#8d8576')+e(52,84,5,5))}<span>${i+1}. ${c.t}</span><span class="st" style="flex:none">${save.stars[i]?stars(save.stars[i]):''}</span></button></li>`:'').join('')}</ul></div>`).join('');
+ show('home')}
+$('cover').innerHTML=(()=>{let t='';for(let i=0;i<7;i++)t+=G(FP.shihu,`translate(${330+i*48+(i%2?22:-10)} ${470-i*30}) rotate(58) scale(${.5-i*.035})`);
+ return svg(BG.hill()+`<g color="#5a4433" fill="currentColor" opacity=".8">${t}</g>`+G(ART.pangolin,'translate(560 262) scale(.95)')+G(ART.muntjac,'translate(26 270) scale(1.18)')+G(FP.shihu,'translate(262 352) scale(1.1)').replace('<g','<g color="#5a4433" fill="#5a4433"')+G(E(0,0,82,82,'#ffffff55',0,9)+L('M58 58L112 118',20,'#8a4a2c')+L('M-50 -30Q-34 -56 -8 -58',7,'#fff'),'translate(318 408)'),'0 0 800 520','preserveAspectRatio="xMidYMid slice"')})();
+
+function start(i){
+ const c=C[i],ids=[c.a,...c.o];for(let k=3;k>0;k--){const j=Math.random()*(k+1)|0;[ids[k],ids[j]]=[ids[j],ids[k]]}
+ S={i,ids,found:[],open:[],sel:-1,out:{},miss:0,done:false};draw();show('case');
+ say('在現場點一點：腳印、可疑的東西、草叢和石頭下面都要找。')}
+const fits=(q,a)=>q[4]==ALL||q[4].includes(a);
+const pts=k=>{if(GR){GR.p[GR.t]+=k;}};const turn=()=>{if(GR){GR.t=(GR.t+1)%GR.p.length;groups()}};
+function groups(){$('grp').hidden=!GR;if(GR)$('grp').innerHTML=GR.p.map((s,i)=>`<span class="${i==GR.t?'on':''}">${i==GR.t?'輪到':''}第 ${i+1} 組　${s} 分</span>`).join('')}
+function scene(){
+ const c=C[S.i],an=A[c.a],sz=Math.min(76,Math.max(34,26+an.cm*1.7)),N=an.hop?5:7;let t='';
+ for(let i=0;i<N;i++){const k=i/(N-1),x=262+k*330,y=486-k*196,s=sz*(1-.35*k)/100,pr=an.hop&&c.a!='kangaroo';
+  for(const d of pr?[-1,1]:[an.hop?0:i%2?1:-1]){const o=(an.hop&&!pr?0:sz*(pr?.42:.3))*d*(1-.35*k);t+=G(FP[c.a],`translate(${x+o*.5} ${y+o*.85}) rotate(59) scale(${s}) translate(-50 -50)`)}}
+ const hs=(h,x,y,lab,s,x2='')=>`<g role="button" tabindex="0" data-h="${h}" aria-label="${lab}" transform="translate(${x} ${y})" ${x2}>${s}</g>`;
+ const mark=k=>S.found.includes(k)?`<circle r="17" cx="42" cy="-36" fill="#23683f" stroke="#fff" stroke-width="3"/><path d="M34 -36l6 7l11 -13" fill="none" stroke="#fff" stroke-width="4"/>`:'';
+ let out=BG[c.b]()+hs('0',425,390,'腳印',`<g transform="translate(-425 -390)"><path d="M235 500L600 280" stroke="#000" stroke-opacity="0" stroke-width="110"/><g color="${c.b=='ice'?'#6f93a6':'#5a4433'}" fill="currentColor" opacity=".85">${t}</g></g>`+G(mark(0),'translate(0 -10)'));
+ const extra=[];
+ c.q.slice(1).forEach((q,j)=>{const k=j+1,[x,y]=SL[j],hid=j>0&&!S.open.includes('c'+k);
+  out+=hs(k,x,y,hid?'可疑的草叢或石頭':q[1],(hid?'':`<ellipse rx="56" ry="50" fill="#fff" fill-opacity=".3"/>`)+G(clueArt(q[0]),'translate(-37 -40) scale(.76)')+mark(k)+(j>0?`<g class="cover${hid?'':' off'}" data-c="c${k}">${G(cov(c.b,j),'scale(1.12)')}</g>`:''))});
+ EM.forEach(([x,y],j)=>{const o=S.open.includes('e'+j);out+=hs('e'+j,x,y,'草叢或石頭',(o?G(BUG[(S.i+j)%2][1],'translate(0 8)'):'')+`<g class="cover${o?' off':''}" data-c="e${j}">${G(cov(c.b,j+1),'scale(.82)')}</g>`)});
+ $('scene').innerHTML=`<svg viewBox="0 0 800 520" aria-label="現場">${out}</svg>`}
+function draw(){
+ const c=C[S.i];$('ct').textContent=`第 ${S.i+1} 案　${c.t}`;$('story').textContent=c.s;scene();groups();side()}
+function side(){
+ const c=C[S.i];
+ $('tray').innerHTML=c.q.map((q,k)=>S.found.includes(k)?`<button data-sel="${k}" aria-pressed="${S.sel==k}">${svg(clueArt(q[0]))}${q[1]}</button>`:`<div class="no" aria-label="還沒找到">？</div>`).join('');
+ const q=c.q[S.sel];
+ $('clue').innerHTML=q?`<div>${svg(clueArt(q[0]),'-4 -6 108 112')}${q[0].startsWith('print')?`<div class="ruler">約 ${A[c.a].cm} 公分</div>`:''}</div><div><h3>${q[1]}</h3><p>${q[2]}</p></div>`:`${svg(E(42,42,30,30,'#ffffff',0,5)+L('M64 64L90 92',10,'#8a4a2c'))}<div><h3>線索放大鏡</h3><p>找到線索後，這裡會放大給你看。選一條線索，再和嫌疑犯的資料比一比。</p></div>`;
+ const all=S.found.length==c.q.length,left=S.ids.filter(a=>!S.out[a]);
+ $('sus').innerHTML=S.ids.map(a=>{const x=S.out[a];return `<article class="s${x?' x':''}"><header>${face(a)}<span>${zy(a)}</span></header><dl>${A[a].w.map((t,r)=>`<dt${q&&q[3]==r?' class="on"':''}>${RN[r]}</dt><dd${q&&q[3]==r?' class="on"':''}>${t}</dd>`).join('')}</dl><div class="row"><button data-x="${a}" ${x?'disabled':''}>對不上，排除</button><button data-a="${a}" class="${left.length==1&&!x&&all?'go':''}" ${x||!all?'disabled':''}>就是牠！</button></div>${x?'<span class="stamp">排除</span>':''}</article>`}).join('')}
+function find(h){
+ if(!S||S.done)return;const c=C[S.i];
+ const isE=h[0]=='e',k=+h,cv=isE?h:'c'+k;
+ if(isE||k>1)if(!S.open.includes(cv)){S.open.push(cv);const g=$('scene').querySelector(`[data-c="${cv}"]`);
+  if(isE){beep(330);const j=+h[1];g.insertAdjacentHTML('beforebegin',G(BUG[(S.i+j)%2][1],'translate(0 8)'));g.classList.add('off');say(`這裡只有一隻${BUG[(S.i+j)%2][0]}，牠不是嫌疑犯。`);turn();return}
+  g.classList.add('off')}
+ if(isE)return;
+ S.sel=k;
+ if(!S.found.includes(k)){S.found.push(k);ok();pts(1);
+  const more=c.q.length-S.found.length;say(`找到「${c.q[k][1]}」！`+(more?`還有 ${more} 條線索。`:'線索都找到了，現在用線索排除對不上的嫌疑犯。'),'ok');turn();
+  setTimeout(()=>{if(view=='case'&&S)scene()},S.open.includes(cv)?520:0)}
+ side()}
+function rule(a){
+ const q=C[S.i].q[S.sel];if(!q){say('先選一條線索，再用它來排除嫌疑犯。');return}
+ const r=q[3];
+ if(q[4]==ALL){say(`「${q[1]}」沒辦法排除任何嫌疑犯，換一條線索試試看。`,'no');S.miss++;bad();turn();return}
+ if(fits(q,a)){S.miss++;bad();say(`再比一比：${A[a].n}的${RN[r]}是「${A[a].w[r]}」，和「${q[1]}」對得上，還不能排除。`,'no');turn();return}
+ S.out[a]=1;ok();pts(1);const left=S.ids.filter(z=>!S.out[z]).length;
+ say(`排除${A[a].n}！牠的${RN[r]}是「${A[a].w[r]}」，和「${q[1]}」對不上。`+(left==1&&S.found.length==C[S.i].q.length?'只剩一個嫌疑犯了。':''),'ok');side();turn()}
+function accuse(a){
+ const c=C[S.i];
+ if(a!=c.a){S.miss++;bad();const q=c.q.find(q=>!fits(q,a));say(`不是${A[a].n}。看看「${q[1]}」，和牠的資料對得上嗎？`,'no');turn();return}
+ ok();const d=$('dlg');
+ d.innerHTML=`<h2>找到嫌疑犯了！最後一步：說出證據</h2><p>哪一條線索<b>只有${A[a].n}</b>對得上？</p><div class="pick">${c.q.map((q,k)=>`<button data-ev="${k}">${svg(clueArt(q[0]))}${q[1]}</button>`).join('')}</div><p id="evm" role="status"></p><button data-close>再回去看看</button>`;d.showModal()}
+function evid(k){
+ const c=C[S.i],q=c.q[k];
+ if(q[4]==ALL||q[4].length>1){S.miss++;bad();const o=S.ids.filter(a=>a!=c.a&&fits(q,a)).map(a=>A[a].n).join('、');$('evm').textContent=`「${q[1]}」和${o}也對得上，證據不夠強。再選一條。`;turn();return}
+ const st=S.miss<2?3:S.miss<4?2:1,nw=!has(c.a);S.done=true;save.stars[S.i]=Math.max(st,save.stars[S.i]||0);keep();win();pts(3);const who=GR?`第 ${GR.t+1} 組完成破案，加 3 分！`:'';turn();
+ $('dlg').innerHTML=`<div class="row"><h2>破案！是${A[c.a].n}</h2><span class="st" style="font-size:1.6rem">${stars(st)}</span></div><p>${who}證據是「${q[1]}」。${nw?'已經收進動物圖鑑。':''}</p>${detail(c.a)}<div class="row" style="margin-top:1rem">${S.i<19?'<button class="go" data-next>下一案</button>':''}<button data-toalbum>看圖鑑</button><button data-tohome>回目錄</button></div>`;
+ $('dlg').scrollTop=0}
+/* 腳印和 14 公分的手掌比大小 */
+function size(a){const cm=A[a].cm,k=88/Math.max(14,cm),h=14*k,f=cm*k;
+ const hand=F('M30 96Q18 84 16 66L4 48Q2 40 10 42L24 56L22 18Q23 10 29 16L34 46L36 8Q39 0 44 8L46 46L53 12Q58 6 61 14L57 50L69 26Q75 22 76 30L66 64Q64 86 56 96Z','#f3cfb0',2*100/h);
+ return svg(G(hand,`translate(${100-h*.84} ${98-h}) scale(${h/100})`)+`<g color="#5a4433" fill="currentColor" transform="translate(112 ${98-f}) scale(${f/100})">${FP[a]}</g>`+L('M4 100L216 100')+`<text x="${Math.max(48,100-h*.42)}" y="118" font-size="13" text-anchor="middle" fill="${INK}">小朋友的手</text><text x="${Math.max(145,112+f*.5)}" y="118" font-size="13" text-anchor="middle" fill="${INK}">約 ${cm} 公分</text>`,'0 0 220 126')}
+const detail=a=>`<div class="det"><div>${face(a)}${size(a)}</div><div><div class="nm">${zy(a)}</div><dl>${A[a].w.map((t,r)=>`<dt>${RN[r]}</dt><dd>${t}</dd>`).join('')}</dl><p class="know">${A[a].f}</p></div></div>`;
+function album(){
+ const n=Object.keys(A).filter(has).length;$('an').textContent=`收集 ${n}／20`;
+ $('alb').innerHTML=CH.map((h,k)=>`<h3 style="--c:${h.c}">${h.n}</h3>`+C.map((c,i)=>i/5>>0==k?(save.stars[i]?`<button data-d="${c.a}">${face(c.a)}<span>${zy(c.a)}</span></button>`:`<div class="q"><div>${paw(c.a)}第 ${i+1} 案未破</div></div>`):'').join('')).join('');show('album')}
+
+/* ---------- 操作 ---------- */
+$('grpSet').insertAdjacentHTML('beforeend',[2,3,4,5,6].map(n=>`<button data-g="${n}">${n}</button>`).join(''));
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button,[role=button]');if(!t)return;const d=t.dataset,D=$('dlg');
+ if(d.h!==undefined)find(d.h);
+ else if(d.sel){S.sel=+d.sel;side()}
+ else if(d.x)rule(d.x);else if(d.a)accuse(d.a);else if(d.ev)evid(+d.ev);
+ else if(d.case)start(+d.case);
+ else if(d.g){GR={p:Array(+d.g).fill(0),t:0};$('grpSet').hidden=true;home()}
+ else if(d.d){D.innerHTML=detail(d.d)+'<p style="margin-top:1rem"><button data-close>關上</button></p>';D.showModal()}
+ else if('close'in d)D.close();
+ else if('next'in d){D.close();start(S.i+1)}
+ else if('toalbum'in d){D.close();album()}
+ else if('tohome'in d){D.close();home()}
+ else if('home'in d)home();
+ else if('wipe'in d){save.stars={};keep();D.close();album()}
+ else if(t.id=='bSolo')start(next());
+ else if(t.id=='bGroup'){if(GR){GR=null;home()}else $('grpSet').hidden=!$('grpSet').hidden}
+ else if(t.id=='bAlbum')album();
+ else if(t.id=='bSnd'){save.snd=!save.snd;keep();home();ok()}
+ else if(t.id=='bReset'){D.innerHTML='<h2>要清除這台裝置的紀錄嗎？</h2><p>圖鑑和星星會全部清空，沒辦法復原。</p><div class="row" style="margin-top:1rem"><button data-close>先不要</button><button class="go" data-wipe>清除</button></div>';D.showModal()}
+ else if(t.id=='bHint'){const c=C[S.i],k=c.q.findIndex((_,i)=>!S.found.includes(i));
+  if(k>=0){const g=$('scene').querySelector(`[data-h="${k}"]`);g.classList.remove('hint');void g.getBoundingClientRect();g.classList.add('hint');say('看看現場，閃動的地方有線索。')}
+  else{const a=S.ids.find(a=>a!=c.a&&!S.out[a]);if(a){const q=c.q.findIndex(q=>!fits(q,a));S.sel=q;side();say(`拿「${c.q[q][1]}」和${A[a].n}的${RN[c.q[q][3]]}比一比。`)}else say('只剩一個嫌疑犯了，按「就是牠！」。')}}
+});
+document.addEventListener('keydown',ev=>{const t=ev.target.closest?.('g[role=button]');if(t&&(ev.key=='Enter'||ev.key==' ')){ev.preventDefault();find(t.dataset.h)}});
+/* 自我檢查：每案都要能推理到唯一答案 */
+window.__check=()=>{const bad=[];C.forEach((c,i)=>{const ids=[c.a,...c.o];if(!c.q.every(q=>fits(q,c.a)))bad.push([i,'犯人不符']);c.o.forEach(a=>{if(c.q.every(q=>fits(q,a)))bad.push([i,a,'無法排除'])});if(!c.q.some(q=>q[4]!=ALL&&q[4].length==1))bad.push([i,'無唯一證據']);c.q.forEach(q=>{if(!clueArt(q[0]))bad.push([i,q[0],'缺圖']);if(q[4]!=ALL&&!q[4].every(a=>ids.includes(a)))bad.push([i,q[1],'fit 有誤'])})});Object.keys(A).forEach(a=>{if([...A[a].n].length!=A[a].z.split(' ').length)bad.push([a,'注音'])});return bad};
+const boot=d=>{if(d&&d.GR)GR=d.GR;home();if(d&&d.view=='case'&&d.S&&!d.S.done){S=d.S;draw();show('case');say('繼續辦案。')}else if(d&&d.view=='album')album()};
+window.claude?.hot?.snapshot?.(()=>({view,S,GR}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+}
+</script></body></html>

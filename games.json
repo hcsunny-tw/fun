@@ -1,4 +1,6 @@
 [
+  {"title": "動物腳印偵探", "image": "https://hcsunny-tw.github.io/fun/img/paw-detective.png", "link": "https://hcsunny-tw.github.io/fun/science/paw-detective.html", "category": "其他遊戲", "description": "昨晚有誰來過？找腳印、食物殘渣和羽毛，把對不上的嫌疑犯一個一個排除，破案收集 20 種動物！", "tags": ["自然", "動物", "推理"], "date": "2026-12-25", "grade": [3, 4, 5, 6], "featured": false},
+
   {"title": "磁鐵釣魚場", "image": "https://hcsunny-tw.github.io/fun/img/magnet-pond.png", "link": "https://hcsunny-tw.github.io/fun/science/magnet-pond.html", "category": "其他遊戲", "description": "亮亮的東西都會被磁鐵吸住嗎？先猜一猜，再放下磁鐵釣釣看，收集滿滿的磁鐵圖鑑！", "tags": ["自然", "磁鐵", "實驗"], "date": "2026-12-25", "grade": [3, 4], "featured": false},
 
   {"title": "密碼守門員", "image": "https://hcsunny-tw.github.io/fun/img/password-gatekeeper.png", "link": "https://hcsunny-tw.github.io/fun/focus/password-gatekeeper.html", "category": "其他遊戲", "description": "怪獸來攻城！密碼越強城牆越厚，還要識破信鴿送來的假中獎和釣魚連結。", "tags": ["資安", "密碼", "防詐騙"], "date": "2026-12-25", "grade": [3, 4, 5, 6], "featured": false},
