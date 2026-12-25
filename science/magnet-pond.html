@@ -71,7 +71,7 @@ html.class .wrap{max-width:1560px}
       <div class="r"><button id="openDex"></button><button class="snd"></button></div>
     </div>
     <div id="ponds"></div>
-    <footer>真的磁鐵不能放進嘴巴，也不要靠近手機、手錶和磁卡。<br>© 彭彭老師　發現錯誤請來信：<a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a>　v2.0.0</footer>
+    <footer>真的磁鐵不能放進嘴巴，也不要靠近手機、手錶和磁卡。<br>© 彭彭老師　發現錯誤請來信：<a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a>　v2.0.1</footer>
   </div>
 </main>
 
@@ -226,8 +226,13 @@ const HEAD=(m='idle')=>`<g class="a"><path d="M-33 -8L-39 -37L-14 -22ZM33 -8L39 
 const BUST=m=>`<g class="a"><path d="M-40 66C-38 46 -22 40 0 40S38 46 40 66Z" fill="${g('vest')}"/><path d="M-20 42Q0 56 20 42L13 53L4 50L0 58L-5 50L-13 53Z" fill="${g('red')}" stroke-width="2"/></g>${HEAD(m)}`;
 const BODY=`<g class="a"><path d="M34 86C64 88 72 62 58 50C52 46 48 52 53 56C60 66 48 74 32 72Z" fill="${g('cat')}"/><path d="M59 54L52 58M62 64L53 66M57 76L50 71" stroke="#c0692a" stroke-width="4"/>
 <path d="M-20 88C-34 92 -34 116 -30 126C-28 134 -12 134 -12 126C-12 116 -8 106 -4 98ZM20 88C32 94 32 116 30 126C28 134 12 134 12 126C12 116 8 106 4 98Z" fill="${g('cat')}"/><path d="M-30 122C-28 134 -12 134 -12 124Q-20 120 -30 122ZM30 122C28 134 12 134 12 124Q20 120 30 122Z" fill="#fff6e4"/>
-<path d="M-28 48C-40 66 -42 92 -30 100C-14 106 14 106 30 100C42 92 40 66 28 48Z" fill="${g('vest')}"/><path d="M8 103C18 103 26 102 30 100C42 92 40 66 28 48L18 46C30 66 28 92 8 103Z" fill="#0c3344" opacity=".28" stroke="none"/><path d="M0 48V103M-22 76H-8V88H-22ZM10 76H24V88H10Z" stroke-width="2"/><path d="M-4 60v.1M-4 70v.1" stroke="${'#f7cf4c'}" stroke-width="5"/></g>`;
-const PAWS=`<g class="a"><path d="M26 56C10 56 -18 62 -36 68C-46 72 -42 84 -32 82C-12 80 14 78 30 74Z" fill="${g('cat')}"/><path d="M-24 52C-36 52 -52 58 -58 64C-66 72 -56 82 -48 78C-40 74 -30 72 -22 72Z" fill="${g('cat')}"/><path d="M-20 42Q0 56 20 42L13 53L4 50L0 58L-5 50L-13 53Z" fill="${g('red')}" stroke-width="2"/></g>`;
+<path d="M-14 42C-30 43 -37 52 -38 66C-41 84 -40 95 -30 100C-14 106 14 106 30 100C40 95 41 84 38 66C37 52 30 43 14 42Z" fill="#559fbe"/><path d="M-37 92C-14 99 14 99 37 92C35 96 33 99 30 100C14 106 -14 106 -30 100C-33 99 -35 96 -37 92Z" fill="#0c3344" opacity=".28" stroke="none"/><path d="M0 48V103M-22 76H-8V88H-22ZM10 76H24V88H10Z" stroke-width="2"/><path d="M0 63v.1M0 73v.1" stroke="${'#f7cf4c'}" stroke-width="5"/></g>`;
+/* 手臂：袖子從肩膀長出來，前臂接在袖口裡，手掌握住釣竿 */
+const LIMB=(d,w,c)=>`<path d="${d}" stroke-width="${w+5.4}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+const PAW=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-9 -10C-3 -14 8 -13 11 -7C14 0 12 9 5 11C-3 13 -11 10 -12 3C-13 -3 -12 -8 -9 -10Z" fill="#fff6e4"/><path d="M-11 -3Q-6 -4 -3 -2M-12 3Q-7 2 -4 4" stroke-width="2"/></g>`;
+const PAWS=`<g class="a">${LIMB('M-35 68C-42 72 -50 69 -57 60',13,'#f2a357')}<path d="M-41 63L-44 74" stroke="#c0692a" stroke-width="3.600" stroke-linecap="butt"/><path d="M-30 47C-34 53 -39 57 -45 60L-33 78C-26 76 -19 71 -17 61" fill="#559fbe" stroke="none"/><path d="M-30 47C-34 53 -39 57 -45 60L-33 78C-26 76 -19 71 -17 61"/><path d="M-39.500 60.500L-30.500 74" stroke="#a9d8e8" stroke-width="2"/>${PAW(-60,57,42)}
+${LIMB('M28 74C30 89 12 91 -20 86',13,'#ee9c50')}<path d="M8 82L6 95M-2 82L-4 95" stroke="#c0692a" stroke-width="3.600" stroke-linecap="butt"/><path d="M30 47C37 53 40 66 38.500 84L17 76C20 72 20 66 18 60" fill="#559fbe" stroke="none"/><path d="M30 47C37 53 40 66 38.500 84L17 76C20 72 20 66 18 60"/><path d="M21.500 73L35 78" stroke="#a9d8e8" stroke-width="2"/>${PAW(-25,85,14)}
+<path d="M-20 42Q0 56 20 42L13 53L4 50L0 58L-5 50L-13 53Z" fill="${g('red')}" stroke-width="2"/></g>`;
 const cat=(t,m='idle')=>`<div class="cat"><svg class="m-${m}" viewBox="-56 -54 112 118" aria-hidden="true">${BUST(m)}</svg><p>${t}</p></div>`;
 
 /* ---------- 內容 ---------- */
@@ -319,7 +324,7 @@ ${PAD(330,404,.8,1)}${PAD(880,428,.9)}${PAD(838,494,1.05,1)}
 <g class="a"><path d="M968 392V520M1140 392V520" stroke="#46322b" stroke-width="22"/><path d="M968 392V520M1140 392V520" stroke="#8c5a2e" stroke-width="16"/><path d="M963 400V520M1135 400V520" stroke="#c08a50" stroke-width="3"/><path d="M930 372H1210V402H930Z" fill="${g('wood')}"/><path d="M930 391H1210V402H930Z" fill="#7a4414" opacity=".32" stroke="none"/><path d="M1000 372V402M1074 372V402M1148 372V402" stroke-width="2"/><path d="M944 380q18 4 40 0M1014 384q18 -4 44 1M1088 379q20 4 44 1" stroke="#a9702f" stroke-width="1.800"/></g>
 <g transform="translate(1158 338)"><g class="a"><path d="M-26 -14C-22 -46 22 -46 26 -14" stroke-width="3"/><path d="M-28 -14H28L22 34H-22Z" fill="${g('woodd')}"/><path d="M-26 2H26M-24 18H24M-10 -14L-8 34M10 -14L8 34" stroke-width="1.800"/></g><g transform="translate(-6 -18) scale(.42)">${cut('nut')}</g><g transform="translate(12 -20) scale(.4)">${cut('binder')}</g></g>
 <g transform="translate(1062 254) scale(1.28)">${BODY}<g class="hd">${HEAD('happy')}</g></g>
-<g class="a"><path d="M1034 368Q900 250 772 128" stroke-width="13"/><path d="M1034 368Q900 250 772 128" stroke="${g('woodd')}" stroke-width="8"/><path d="M1034 368L990 328" stroke="#46322b" stroke-width="16"/><path d="M1034 368L990 328" stroke="#c8473d" stroke-width="10"/><path d="M925 272l-6 7M850 202l-6 7" stroke-width="4"/></g>
+<g class="a"><path d="M1034 368Q900 250 772 128" stroke-width="13"/><path d="M1034 368Q900 250 772 128" stroke="${g('woodd')}" stroke-width="8"/><path d="M1040 374L1034 368Q1000 338 967 309" stroke="#46322b" stroke-width="16"/><path d="M1040 374L1034 368Q1000 338 967 309" stroke="#c8473d" stroke-width="10"/><path d="M1012 344L972 309" stroke="#f08a74" stroke-width="2.500"/><path d="M925 272l-6 7M850 202l-6 7" stroke-width="4"/></g>
 <g transform="translate(1062 254) scale(1.28)">${PAWS}</g>
 <g class="swing" style="transform-origin:772px 128px"><path d="M772 128V240" stroke="#46322b" stroke-width="2.500"/><g transform="translate(772 308) scale(1.06)"><g class="a back">${HORSE}</g><g class="a">${HORSE}</g></g><g transform="translate(748 350) scale(.92)">${cut('clip')}</g><g transform="translate(810 346) scale(.82) rotate(-60)">${cut('nail')}</g></g>
 <g transform="translate(560 430) rotate(-8)">${cut('can')}</g><g transform="translate(420 462) scale(.92)">${cut('nut')}</g><g transform="translate(690 478) scale(.85)">${cut('marble')}</g><g transform="translate(236 430) scale(.94)">${cut('scissors')}</g><g transform="translate(100 470) scale(.92)">${cut('block')}</g>
