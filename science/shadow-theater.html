@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>影子劇場</title>
+<meta name="claude:search" content="影子劇場是一個國小自然科光與影的網頁遊戲。玩家在桌面上移動手電筒和紙偶，讓牆上的影子剛好符合虛線輪廓，練習光源遠近、方向、高低和影子的關係。共有五幕十五關，也有自由舞台可以出題考同學。畫面是紅色布幕、木頭桌面與剪紙動物的手作風格。Shadow puppet physics puzzle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--red:#8e2433;--deep:#6d1826;--paper:#fff3d9;--ink:#3a2320;--teal:#17685f;--sun:#ffc94a;--line:#dcc49a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:17px/1.6 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0;font-weight:400}h2{font-size:24px;line-height:1.35}
+button{font:inherit;color:inherit;line-height:1.3;min-height:46px;padding:7px 16px;border:2px solid var(--ink);border-radius:12px 14px 11px 15px;background:#fff;cursor:pointer}
+button[aria-pressed=true]{background:var(--sun)}
+button.go{background:var(--teal);color:#fff;border-color:#0d443e}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid #2d8fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px max(16px,2vw);color:var(--paper)}
+header h1{font-size:34px;line-height:1.2;margin-right:auto}
+header button{color:var(--ink);background:var(--paper)}
+main{display:grid;gap:14px;padding:0 max(12px,2vw) 24px;justify-content:center}
+#stage{display:block;width:100%;height:auto;border-radius:16px;background:var(--deep);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage .mv{cursor:grab}#stage [tabindex]:focus{outline:none}#stage [tabindex]:focus-visible .ring{stroke:#2d8fff;stroke-width:6}
+.panel{background:var(--paper);border-radius:16px 14px 18px 13px;padding:16px 18px;display:grid;gap:12px;align-content:start}
+@media(min-width:820px){main{grid-template-columns:minmax(0,calc((100dvh - 84px)*1.125)) minmax(310px,380px)}}
+.say{background:#fff;border:2px dashed var(--line);border-radius:12px;padding:8px 12px}
+.say.ok{background:#ffe28c;border:2px solid var(--ink)}
+label{display:grid;line-height:1.4}#ctrl:empty{display:none}@media(min-height:600px){#stage{position:sticky;top:8px;align-self:start;z-index:2}}
+input[type=range]{width:100%;height:38px;margin:0;accent-color:var(--teal)}
+.ends{display:flex;justify-content:space-between;font-size:15px}
+#side{width:100%;height:auto;border-radius:10px;background:#c98a4b;display:block}
+#meter p{border-bottom:2px dotted var(--line);padding:3px 0}
+.chip{padding:4px;width:62px;height:56px;display:grid;place-items:center}.chip svg{width:46px;height:42px}
+</style>
+<header>
+  <h1>影子劇場</h1>
+  <div class="row">
+    <button id="tabA" aria-pressed="true">闖關</button>
+    <button id="tabB" aria-pressed="false">自由舞台</button>
+    <button id="snd" aria-pressed="true">聲音</button>
+  </div>
+</header>
+<main>
+  <svg id="stage" viewBox="0 0 900 800" role="group" aria-label="舞台：上面是牆，下面是桌面">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff6d2"/><stop offset=".62" stop-color="#ffe19a"/><stop offset="1" stop-color="#ffe19a" stop-opacity="0"/></radialGradient>
+      <clipPath id="wc"><rect width="900" height="420"/></clipPath>
+      <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" y1="780" x2="0" y2="420"><stop offset="0" stop-color="#fff3b8" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b8" stop-opacity=".25"/></linearGradient>
+    </defs>
+    <rect width="900" height="420" fill="#785348"/>
+    <g id="wall" clip-path="url(#wc)"></g>
+    <path d="M0 0H900V26Q872 58 844 28 816 60 788 30 760 60 732 28 704 58 676 28 648 60 620 28 592 58 564 28 536 60 508 28 480 58 452 28 424 60 396 28 368 58 340 28 312 60 284 28 256 58 228 28 200 60 172 28 144 58 116 28 88 60 60 28 30 58 0 28Z" fill="#b52f3f" stroke="#5a1420" stroke-width="3"/>
+    <rect y="420" width="900" height="380" fill="#c98a4b"/>
+    <path d="M0 512Q300 505 900 514M0 606Q500 612 900 603M0 700Q350 694 900 702" stroke="#ae7139" stroke-width="4" fill="none"/>
+    <path d="M90 460q90 10 170 0M560 560q100-12 190 2M200 655q60 9 130 0M610 750q80-9 170 1M330 480q50-6 100 0" stroke="#b97b41" stroke-width="3" fill="none"/>
+    <rect y="414" width="900" height="12" fill="#5a3526"/>
+    <g id="rays"></g>
+    <g fill="#4a2716" font-size="21"><text x="16" y="784">從上面看桌子</text></g>
+    <g id="hands"></g>
+    <g id="stamp"></g>
+  </svg>
+  <section class="panel" aria-live="polite">
+    <div id="lvBox">
+      <p id="act"></p>
+      <h2 id="name"></h2>
+      <p id="task"></p>
+    </div>
+    <div id="freeBox" hidden>
+      <h2 id="fTitle">自由舞台</h2>
+      <p id="fText"></p>
+      <div class="row" id="chips" style="margin-top:8px"></div>
+    </div>
+    <div class="row" id="modes">
+      <button id="mLook" aria-pressed="true">邊看邊調</button>
+      <button id="mGuess" aria-pressed="false">先猜再開燈</button>
+    </div>
+    <div id="ctrl" style="display:grid;gap:10px"></div>
+    <div class="say" id="say"></div>
+    <div class="row" id="acts"></div>
+    <div id="meter"></div>
+  </section>
+</main>
+<style>
+.below{background:var(--deep);color:var(--paper);padding:26px max(16px,3vw) 30px}
+.below>div{max-width:1200px;margin:auto;display:grid;gap:28px}
+@media(min-width:820px){.below>div{grid-template-columns:1fr 1fr}}
+.actrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px dotted #a2515c}
+.actrow button{color:var(--ink);background:var(--paper);width:58px;padding:4px;display:grid;justify-items:center}
+.actrow button.on{background:var(--sun)}
+.dots{display:flex;gap:4px;height:14px}.dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.a{background:var(--teal)}.dots i.b{background:#d8452f}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--paper);margin-right:6px}
+ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+ol li{background:var(--paper);color:var(--ink);border-radius:10px 13px 9px 12px;padding:8px 14px}
+ol li.no{background:none;color:var(--paper);border:2px dashed #a2515c}
+footer{background:var(--deep);color:var(--paper);padding:14px max(16px,3vw) 24px;font:15px/1.6 Huninn,"PingFang TC",sans-serif;border-top:2px dotted #a2515c}
+footer a{color:var(--sun)}
+</style>
+<section class="below"><div>
+  <div><h2>節目單</h2><div id="map"></div>
+    <p class="key"><span><i style="background:var(--teal)"></i>邊看邊調完成</span><span><i style="background:#d8452f"></i>先猜再開燈完成</span></p></div>
+  <div><h2>影子筆記</h2><p>演完每一幕，就寫下一個發現。</p><ol id="notes"></ol></div>
+</div></section>
+<footer>影子劇場 v1.1.0　© 彭彭老師　遇到問題請寫信：<a href="mailto:sunny990698@gmail.com">sunny990698@gmail.com</a></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* ---------- 紙偶外形（單位：毫米，中心為 0,0，y 向下） ---------- */
+const PUP={"rabbit":[[-25.9,41.4,-25.8,43.7,-29.3,46.4,-30.4,48.8,-29.3,51.2,-26.1,53.3,-21.0,54.6,-15.6,55.0,-10.3,54.4,-5.7,53.0,-3.3,53.0,2.0,54.5,7.4,55.0,14.0,54.3,19.1,52.3,21.2,50.2,22.0,46.6,26.7,44.3,29.6,40.8,30.4,36.5,29.1,32.2,26.0,29.1,20.9,27.1,19.1,21.0,17.0,16.7,14.8,13.8,10.2,9.5,9.6,8.4,9.9,6.8,14.6,1.2,16.5,-4.8,16.5,-8.3,15.7,-11.8,14.1,-15.0,11.0,-18.8,10.6,-20.0,15.5,-30.4,18.2,-39.8,18.6,-47.4,17.9,-50.0,16.4,-51.6,14.7,-51.8,12.5,-50.9,7.6,-45.9,2.5,-36.8,-1.2,-25.8,-3.1,-24.6,-5.3,-24.8,-6.5,-26.1,-6.9,-33.2,-8.1,-40.2,-9.9,-46.5,-12.3,-51.4,-14.5,-54.0,-16.7,-55.0,-18.7,-54.3,-20.3,-51.9,-21.7,-46.5,-21.9,-38.2,-20.9,-30.1,-18.5,-20.8,-23.9,-13.4,-25.1,-10.0,-25.4,-5.7,-23.8,0.5,-21.9,3.6,-18.8,6.8,-18.4,8.1,-19.0,9.5,-22.9,12.9,-25.8,16.6,-27.5,19.9,-28.9,24.3,-29.4,29.0,-29.1,32.6,-28.0,37.1],[-9.4,-8.5,-10.2,-6.0,-12.3,-4.9,-14.4,-6.0,-15.3,-8.5,-14.4,-11.0,-12.3,-12.0,-10.2,-11.0],[6.4,-8.5,5.6,-6.0,3.5,-4.9,1.4,-6.0,0.5,-8.5,1.4,-11.0,3.5,-12.0,5.6,-11.0]],"cat":[[-43.2,-28.2,-44.7,-23.7,-45.2,-18.1,-44.4,-13.5,-42.6,-9.1,-39.8,-5.2,-36.1,-1.8,-31.6,1.0,-25.3,3.4,-24.2,5.2,-24.4,6.6,-28.9,14.2,-30.8,22.2,-30.4,30.4,-26.8,40.9,-27.9,42.5,-32.4,44.4,-34.8,46.4,-35.3,48.6,-33.8,50.8,-30.0,52.8,-23.7,54.4,-16.1,55.0,-8.4,54.6,-3.2,53.7,4.8,51.2,12.1,47.3,16.9,47.7,37.1,43.2,39.7,41.5,40.8,39.2,45.2,15.6,35.3,-4.8,32.9,-6.5,30.1,-6.8,27.5,-5.4,26.0,-2.9,26.3,0.4,34.3,17.2,31.1,32.8,29.7,34.0,24.4,35.2,22.6,34.7,21.7,33.3,22.5,27.6,22.5,22.2,21.5,16.8,19.5,11.7,16.6,7.3,13.9,4.2,9.7,1.0,5.3,-1.3,4.3,-2.6,4.4,-4.4,8.9,-11.3,10.5,-18.1,10.0,-23.7,8.2,-29.0,7.3,-53.3,6.6,-54.8,4.2,-54.9,-10.6,-42.4,-23.3,-42.2,-24.8,-42.8,-39.0,-54.9,-41.0,-55.0,-42.1,-53.3],[-24.0,-20.3,-25.0,-17.2,-27.3,-15.9,-29.6,-17.2,-30.6,-20.3,-29.6,-23.4,-27.3,-24.7,-25.0,-23.4],[-4.1,-20.3,-5.1,-17.2,-7.4,-15.9,-9.8,-17.2,-10.8,-20.3,-9.8,-23.4,-7.4,-24.7,-5.1,-23.4]],"bear":[[-33.3,23.7,-31.7,23.6,-30.4,24.6,-28.3,31.6,-25.0,37.8,-25.4,39.4,-28.2,41.6,-29.9,43.8,-30.5,45.9,-30.3,48.0,-28.2,51.2,-24.4,53.6,-19.3,54.9,-13.4,54.8,-8.0,53.1,-3.5,49.8,2.8,49.7,10.1,54.0,14.0,54.9,18.0,55.0,24.4,53.6,26.9,52.2,29.1,50.2,30.4,47.6,30.3,44.6,28.6,41.9,25.4,39.4,25.0,38.0,28.2,31.6,30.3,24.7,32.4,23.5,37.5,25.4,40.8,25.1,43.1,23.0,43.8,19.3,43.1,14.7,41.4,10.2,35.7,1.5,29.1,-4.0,25.6,-5.5,21.9,-5.8,20.5,-7.4,20.7,-8.9,24.8,-15.6,26.1,-20.1,26.2,-25.8,24.5,-33.4,29.5,-37.9,31.5,-42.7,31.5,-45.4,30.8,-48.4,27.6,-52.7,25.4,-54.1,22.5,-54.9,17.2,-54.4,13.3,-51.9,11.6,-49.8,10.1,-46.5,8.4,-45.6,0.0,-46.7,-9.0,-45.7,-10.3,-46.7,-11.7,-49.9,-13.7,-52.3,-16.3,-54.0,-19.3,-54.9,-22.0,-55.0,-24.9,-54.3,-29.2,-51.1,-31.3,-46.9,-31.4,-42.2,-29.4,-37.9,-24.5,-33.4,-26.3,-25.8,-26.1,-20.1,-24.4,-14.6,-20.8,-9.1,-20.5,-7.8,-21.8,-5.9,-27.4,-4.9,-33.3,-0.9,-38.4,4.9,-42.1,11.7,-43.8,18.7,-43.6,21.6,-42.6,23.7,-41.0,25.0,-38.9,25.5,-36.4,25.1],[-6.3,-25.6,-7.2,-23.0,-9.4,-21.9,-11.6,-23.0,-12.5,-25.6,-11.6,-28.1,-9.4,-29.2,-7.2,-28.1],[12.5,-25.7,11.7,-23.1,9.5,-21.9,7.4,-22.7,6.3,-25.2,7.1,-28.0,9.2,-29.2,11.5,-28.3],[5.2,-14.3,4.9,-12.9,3.9,-11.7,0.2,-10.5,-3.7,-11.6,-4.8,-12.7,-5.2,-14.1,-4.8,-15.4,-3.7,-16.6,-0.3,-17.6,3.5,-16.7]],"bird":[[-54.1,-21.1,-55.0,-19.7,-54.1,-18.0,-39.4,-14.2,-35.6,-10.2,-32.1,-7.8,-31.5,-6.3,-32.3,-1.6,-32.0,3.3,-30.5,8.1,-28.5,11.5,-25.0,15.6,-20.6,19.0,-15.4,21.7,-10.3,23.5,-9.4,24.4,-9.1,25.7,-10.4,40.3,-11.8,41.6,-19.6,43.4,-20.4,45.6,-19.8,46.8,-18.6,47.4,-7.7,45.4,-6.1,44.2,-4.6,26.4,-3.8,25.2,-2.5,24.6,3.9,24.5,5.5,25.5,7.0,39.6,6.6,40.8,5.6,41.6,-1.6,43.3,-2.6,44.8,-2.2,46.4,-0.1,47.4,10.6,45.2,11.8,43.3,10.3,25.1,11.1,23.2,19.9,19.0,27.0,13.0,53.7,6.2,55.0,4.9,51.5,-10.3,54.7,-26.8,54.6,-28.0,53.5,-28.9,52.3,-28.8,29.7,-16.3,27.4,-16.3,26.4,-18.3,27.5,-45.8,27.0,-46.9,26.1,-47.4,24.4,-46.9,4.8,-25.2,-6.4,-25.2,-7.4,-26.0,-10.3,-31.7,-13.9,-35.1,-19.9,-37.7,-25.7,-38.2,-29.8,-37.3,-33.5,-35.6,-37.3,-32.3,-40.7,-27.2],[-25.1,-23.9,-26.1,-21.9,-28.2,-21.1,-30.2,-22.1,-31.0,-24.2,-30.0,-26.3,-27.9,-27.1,-25.8,-26.1]],"fish":[[-16.3,-27.3,-28.1,-24.9,-37.5,-21.3,-46.5,-15.2,-51.9,-8.7,-53.9,-4.6,-55.0,-0.4,-54.7,7.0,-53.3,11.3,-51.0,15.3,-45.2,21.6,-37.4,26.6,-28.1,30.1,-17.8,32.0,-6.7,32.5,5.5,45.8,6.8,46.4,8.1,46.1,8.9,44.8,10.5,28.9,22.5,21.5,30.6,12.8,33.0,13.3,52.0,29.9,53.4,30.2,54.6,29.5,55.0,27.7,47.9,2.6,55.0,-22.5,54.3,-24.5,53.3,-24.9,52.0,-24.6,32.8,-7.8,30.3,-7.6,23.8,-15.2,13.8,-22.1,7.1,-45.2,5.3,-46.4,3.9,-45.9],[-30.9,-3.9,-32.2,-0.8,-35.3,0.5,-38.4,-0.8,-39.7,-3.9,-38.4,-7.0,-35.3,-8.3,-32.2,-7.0],[-14.2,2.6,-19.5,-12.2,-19.3,-13.5,-18.3,-14.2,-16.4,-13.3,-10.8,2.6,-16.4,18.6,-18.3,19.5,-19.3,18.7,-19.5,17.5]],"dino":[[-33.0,-27.4,-31.2,-25.7,-24.1,0.9,-25.5,2.5,-38.2,5.9,-39.7,7.4,-39.9,9.6,-39.0,11.3,-37.2,12.2,-30.1,10.8,-28.2,11.8,-27.8,13.5,-29.2,20.2,-28.4,25.7,-25.8,30.6,-19.9,35.8,-19.2,37.3,-19.7,42.4,-20.3,43.6,-27.2,45.7,-30.2,48.0,-30.6,50.1,-29.1,52.2,-24.9,54.1,-19.1,55.0,-11.3,54.3,-4.9,51.4,0.2,53.8,4.6,54.8,10.7,54.9,16.2,53.8,19.5,52.2,21.0,50.1,20.6,48.1,18.4,46.0,17.9,44.8,18.0,38.0,18.7,36.7,19.9,36.2,51.3,41.7,53.1,41.0,53.5,39.8,53.1,38.6,31.2,16.0,30.8,10.9,29.9,7.8,25.7,1.0,27.5,-5.4,27.1,-6.9,25.4,-7.5,13.3,-4.9,9.2,-5.5,8.1,-6.3,7.8,-7.6,9.6,-10.9,9.1,-12.8,-6.1,-20.9,-6.2,-23.2,1.8,-33.0,2.1,-34.4,1.0,-35.8,-6.5,-38.3,-7.1,-39.5,-7.8,-44.7,-9.4,-47.2,-11.7,-49.5,-15.7,-51.9,-20.4,-53.7,-25.8,-54.8,-31.5,-55.0,-37.0,-54.4,-42.2,-53.1,-46.7,-51.0,-50.3,-48.3,-52.6,-45.2,-53.5,-41.8,-53.1,-38.4,-51.2,-35.1,-48.2,-32.3,-44.1,-30.0,-39.1,-28.3],[4.1,43.8,-4.9,47.3,-6.6,45.9,-6.5,42.1,-5.8,40.6,-4.6,40.0,2.4,39.5,4.1,40.2,4.8,42.2],[-29.3,-44.1,-30.3,-42.0,-32.6,-41.2,-34.7,-42.2,-35.5,-44.4,-34.5,-46.6,-32.3,-47.4,-30.1,-46.4]],"mouse":[[-52.8,-4.8,-53.4,-2.8,-52.2,-1.3,-30.2,2.4,-27.3,4.5,-27.3,6.4,-29.9,10.8,-31.7,15.8,-32.5,23.7,-30.9,31.6,-26.6,39.2,-26.4,40.6,-27.1,42.1,-30.6,44.9,-31.4,47.4,-30.8,49.2,-29.1,50.8,-23.6,53.3,-13.8,54.2,-4.0,52.4,1.7,53.8,7.8,54.2,13.1,53.7,17.7,52.5,22.2,49.6,23.0,47.9,23.2,45.0,24.5,43.7,38.7,43.6,40.4,42.9,41.5,41.5,45.5,27.8,46.7,27.0,53.3,25.3,55.0,23.2,54.6,20.7,52.3,19.3,41.9,21.7,40.1,23.5,36.6,35.4,35.6,36.8,23.7,37.3,21.7,35.9,21.5,34.2,23.4,29.1,24.2,23.7,23.9,18.4,22.5,13.2,20.2,8.4,16.9,4.1,12.7,0.5,6.4,-3.0,5.6,-5.1,7.1,-10.4,7.8,-16.6,8.9,-17.5,16.1,-19.4,21.8,-23.7,24.3,-27.2,25.7,-30.5,26.4,-37.7,25.1,-42.9,22.3,-47.6,17.6,-51.6,12.6,-53.7,8.2,-54.2,4.5,-53.9,0.3,-52.5,-3.4,-50.1,-7.9,-44.6,-9.6,-40.4,-10.3,-35.3,-12.4,-33.9,-16.4,-34.0,-17.8,-34.9,-19.2,-41.2,-21.1,-45.4,-24.4,-49.5,-28.9,-52.5,-33.2,-53.9,-38.5,-54.1,-43.7,-52.8,-47.6,-50.6,-51.4,-46.8,-53.9,-42.1,-55.0,-36.8,-54.5,-31.5,-52.8,-27.2,-49.7,-23.0,-45.4,-19.8,-40.1,-17.7,-39.0,-15.5,-39.9,-13.8],[-21.0,-14.4,-22.1,-11.7,-24.5,-10.7,-27.0,-12.1,-27.7,-15.0,-26.5,-17.6,-24.2,-18.5,-21.9,-17.2]],"elephant":[[-42.5,-15.2,-49.3,8.3,-48.1,24.1,-48.9,25.2,-53.3,27.7,-55.0,30.8,-54.7,34.3,-52.5,37.1,-49.8,38.1,-46.9,37.7,-38.2,33.4,-36.0,31.1,-35.4,27.7,-37.1,9.6,-33.6,-1.9,-32.8,-2.8,-31.6,-3.2,-26.4,-1.7,-20.2,-0.8,-15.6,8.1,-9.3,14.6,-9.0,40.3,-8.2,41.7,6.2,41.7,6.9,40.4,7.0,23.6,7.4,22.3,8.9,21.5,16.1,21.8,23.4,20.9,25.0,21.5,25.6,22.8,25.6,40.3,26.1,41.5,27.3,42.0,40.8,42.0,42.2,41.2,42.7,10.2,45.7,6.0,47.5,5.4,49.1,6.5,50.7,11.7,51.5,12.7,53.8,12.9,54.7,12.0,55.0,10.8,47.2,-15.9,45.1,-19.7,42.4,-23.1,36.5,-28.1,29.2,-31.8,19.5,-34.2,11.0,-34.4,1.7,-32.9,-2.5,-36.9,-5.8,-38.6,-11.1,-39.3,-18.0,-41.8,-25.4,-42.0,-30.3,-40.7,-34.1,-38.8,-38.0,-35.5,-40.5,-32.3,-42.4,-28.6,-43.5,-23.8,-43.5,-19.7],[-27.0,-25.4,-27.9,-23.4,-30.0,-22.7,-32.0,-23.6,-32.7,-25.7,-31.8,-27.7,-29.7,-28.5,-27.7,-27.5]]};
+const NAME={rabbit:'兔子',cat:'小貓',bear:'大熊',bird:'小鳥',fish:'小魚',dino:'恐龍',mouse:'老鼠',elephant:'大象'};
+const COL={rabbit:'#f7b8bd',cat:'#f2913d',bear:'#8d5a3b',bird:'#4aa3d8',fish:'#ef6a4c',dino:'#6aa84f',mouse:'#a7a3ad',elephant:'#7f93b8'};
+const TOP=420,PH=200;               // 牆高、紙偶中心離桌面的高度
+/* ---------- 關卡：light[x,z,h]、pup[種類,x,z,角度]、sol 是一組可行答案、free 是可動的項目 ---------- */
+const ACT=[
+ {n:'大大小小',q:'手電筒不動時，紙偶離手電筒越近，影子就越（　）。',o:['大','小'],a:0,w:'把紙偶拿近手電筒，看看影子怎麼變。'},
+ {n:'左左右右',q:'紙偶不動時，手電筒往左移，影子就往（　）跑。',o:['左','右'],a:1,w:'把手電筒往左拉，看看影子跑到哪裡。'},
+ {n:'高高低低',q:'紙偶不動時，手電筒越高，影子就越（　）。',o:['高','低'],a:1,w:'把手電筒升高，看看影子怎麼變。'},
+ {n:'轉轉紙偶',q:'從正面照，紙偶轉越多，影子就越（　）。',o:['寬','窄'],a:1,w:'把紙偶轉一轉，看看影子怎麼變。'},
+ {n:'兩個主角',q:'兩個一樣高的紙偶，離手電筒比較（　）的，影子比較大。',o:['近','遠'],a:0,w:'把一個紙偶拿近、一個拿遠，比比看影子。'}];
+const LV=[
+ {n:'兔子變大了',t:'兔子可以前後移動，手電筒不能動。',l:[0,300,200],p:[['rabbit',0,60,0]],s:{p:[[0,170,0]]},f:'pz'},
+ {n:'小貓變大了',t:'小貓不能動，換手電筒動。',l:[0,315,200],p:[['cat',0,120,0]],s:{l:[0,195,200]},f:'lz'},
+ {n:'大熊變小了',t:'大熊和手電筒都能前後移動。',l:[0,300,200],p:[['bear',0,190,0]],s:{p:[[0,60,0]]},f:'pz lz'},
+ {n:'小鳥往右飛',t:'小鳥不能動，手電筒可以左右移動。',l:[0,290,200],p:[['bird',0,110,0]],s:{l:[-200,290,200]},f:'lx'},
+ {n:'小魚游走了',t:'小魚不能動，手電筒可以自由移動。',l:[120,305,200],p:[['fish',0,110,0]],s:{l:[150,210,200]},f:'lx lz'},
+ {n:'恐龍散步',t:'手電筒不能動，請移動恐龍。',l:[-160,300,200],p:[['dino',-120,70,0]],s:{p:[[20,150,0]]},f:'px pz'},
+ {n:'兔子蹲下來',t:'手電筒可以升高或降低。',l:[0,290,200],p:[['rabbit',0,120,0]],s:{l:[0,290,290]},f:'lh'},
+ {n:'小鳥飛高高',t:'手電筒可以升降，也可以前後移動。',l:[0,300,260],p:[['bird',0,110,0]],s:{l:[0,240,120]},f:'lh lz'},
+ {n:'老鼠躲角落',t:'手電筒可以升降，也可以左右移動。',l:[-100,290,150],p:[['mouse',0,120,0]],s:{l:[140,290,270]},f:'lh lx'},
+ {n:'瘦瘦的大熊',t:'大熊可以轉動，手電筒不能動。',l:[0,300,200],p:[['bear',0,110,0]],s:{p:[[0,110,60]]},f:'th'},
+ {n:'大象轉個身',t:'大象可以轉動，也可以前後移動。',l:[0,305,200],p:[['elephant',0,70,70]],s:{p:[[0,150,35]]},f:'th pz'},
+ {n:'恐龍回頭看',t:'恐龍可以轉動，手電筒可以左右移。',l:[100,300,200],p:[['dino',0,120,0]],s:{l:[-130,300,200],p:[[0,120,50]]},f:'th lx'},
+ {n:'老鼠比大象大',t:'手電筒不能動，請移動老鼠和大象。',l:[0,315,200],p:[['mouse',-110,60,0],['elephant',110,170,0]],s:{p:[[-75,185,0],[120,50,0]]},f:'px pz'},
+ {n:'一支手電筒',t:'紙偶不能動，手電筒可以移動。',l:[-120,315,200],p:[['cat',-90,70,0],['fish',90,130,0]],s:{l:[60,250,200]},f:'lx lz'},
+ {n:'大結局',t:'手電筒和兩個紙偶都能動！',l:[80,300,150],p:[['dino',-60,60,0],['rabbit',150,150,0]],s:{l:[-60,300,230],p:[[-130,150,0],[80,90,0]]},f:'lx lz lh px pz'}];
+/* ---------- 狀態 ---------- */
+let sv={};try{sv=JSON.parse(localStorage.getItem('shadowTheater')||'{}')||{}}catch(e){}
+sv={done:{},notes:{},lv:0,snd:1,guess:0,...sv};
+if(!LV[sv.lv])sv.lv=0;
+const save=()=>{try{localStorage.setItem('shadowTheater',JSON.stringify(sv))}catch(e){}};
+let tab='lv',S,target,free,won,lit,ghost,drag=null,asking=false,quiz=false,tries=0,timer,hint='',trial=null;
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),rad=d=>d*Math.PI/180;
+const ext=p=>Math.abs(55*Math.sin(rad(p.th)));
+/* 光走直線：把紙偶上每一點，沿著「手電筒→那一點」的直線延長到牆上 */
+function cast(p,l){
+  const c=Math.cos(rad(p.th)),s=Math.sin(rad(p.th));
+  return PUP[p.t].map(r=>{const o=[];for(let i=0;i<r.length;i+=2){
+    const x=p.x+r[i]*c,z=p.z+r[i]*s,y=PH-r[i+1],k=l.z/(l.z-z);
+    o.push([l.x+(x-l.x)*k,l.h+(y-l.h)*k,x,z])}return o});
+}
+const castAll=s=>s.p.map(p=>cast(p,s.l));
+const X=x=>450+x,Y=y=>TOP-y;
+const path=rs=>rs.map(r=>'M'+r.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')+'Z').join('');
+const flat=t=>PUP[t].map(r=>{let d='M';for(let i=0;i<r.length;i+=2)d+=(i?'L':'')+r[i]+' '+r[i+1];return d+'Z'}).join('');
+const bb=rs=>{const a=rs[0].map(q=>q[0]),b=rs[0].map(q=>q[1]);const x0=Math.min(...a),x1=Math.max(...a),y0=Math.min(...b),y1=Math.max(...b);return{w:x1-x0,h:y1-y0,x:(x0+x1)/2,y:(y0+y1)/2}};
+function gap(a,b){let n=0,s=0;a.forEach((r,i)=>r.forEach((q,j)=>{s+=Math.hypot(q[0]-b[i][j][0],q[1]-b[i][j][1]);n++}));return s/n}
+const can=k=>trial?trial.includes(k):!won&&free.includes(k);
+/* ---------- 載入 ---------- */
+function load(i){
+  tab='lv';sv.lv=i;save();const L=LV[i];
+  S={l:{x:L.l[0],z:L.l[1],h:L.l[2]},p:L.p.map(a=>({t:a[0],x:a[1],z:a[2],th:a[3]}))};
+  const G=JSON.parse(JSON.stringify(S));
+  if(L.s.l)[G.l.x,G.l.z,G.l.h]=L.s.l;
+  if(L.s.p)L.s.p.forEach((a,j)=>{[G.p[j].x,G.p[j].z,G.p[j].th]=a});
+  target=castAll(G);free=L.f.split(' ');reset();
+}
+function reset(){clearTimeout(timer);won=false;trial=null;quiz=false;hint='';ghost=null;tries=0;lit=!guess();build()}
+const guess=()=>!!sv.guess&&!!target;
+function loadFree(){tab='free';target=null;asking=false;free='lx lz lh px pz th'.split(' ');
+  S={l:{x:-60,z:300,h:200},p:[{t:'rabbit',x:-110,z:110,th:0},{t:'elephant',x:110,z:150,th:0}]};reset()}
+/* ---------- 畫面 ---------- */
+const ARW='M0-13L12 5H-12Z';
+function arrows(a,b,r){let o='';if(a)o+=[[r,0,90],[-r,0,-90]].map(q=>`<path d="${ARW}" transform="translate(${q[0]} 0)rotate(${q[2]})"/>`).join('');
+  if(b)o+=[[-r*.8,0],[r*.8,180]].map(q=>`<path d="${ARW}" transform="translate(0 ${q[0]})rotate(${q[1]})"/>`).join('');
+  return `<g fill="#fff" stroke="#3a2320" stroke-width="3" stroke-linejoin="round">${o}</g>`}
+const pin='<g transform="translate(34 -26)"><circle r="11" fill="#d8452f" stroke="#3a2320" stroke-width="3"/><circle cx="-3" cy="-3" r="3" fill="#ffc3b5"/></g>';
+function build(){
+  const ph=S.p.map((p,i)=>{const mv=can('px')||can('pz');
+    return `<g id="h${i}" class="${mv?'mv':''}" ${mv?`tabindex="0" role="button" aria-label="${NAME[p.t]}紙偶，用方向鍵移動"`:''}>
+    <circle class="ring" r="50" fill="${mv?'#fff':'none'}" fill-opacity=".22" stroke="${mv?'#fff':'none'}" stroke-width="3" stroke-dasharray="7 8"/>
+    <g class="strip"><rect x="-56" y="-3" width="112" height="13" fill="#5f3417" opacity=".45"/><rect x="-55" y="-6" width="110" height="12" rx="3" fill="${COL[p.t]}" stroke="#fff" stroke-width="3"/></g>
+    <path d="${flat(p.t)}" transform="translate(0 -12)scale(.5)" fill="${COL[p.t]}" fill-rule="evenodd" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>
+    ${mv?arrows(can('px'),can('pz'),66):pin}</g>`}).join('');
+  const lm=can('lx')||can('lz');
+  $('hands').innerHTML=ph+`<g id="hl" class="${lm?'mv':''}" ${lm?'tabindex="0" role="button" aria-label="手電筒，用方向鍵移動"':''}>
+    <circle class="ring" cy="16" r="48" fill="${lm?'#fff':'none'}" fill-opacity=".22" stroke="${lm?'#fff':'none'}" stroke-width="3" stroke-dasharray="7 8"/>
+    <g class="torch"><path d="M-14 26h32v44h-32z" fill="#5f3417" opacity=".4"/><path d="M-13 20H13V60Q13 66 7 66H-7Q-13 66-13 60Z" fill="#2f7f8f" stroke="#3a2320" stroke-width="3"/><path d="M-22-2H22L14 22H-14Z" fill="#e9b93b" stroke="#3a2320" stroke-width="3" stroke-linejoin="round"/><ellipse class="bulb" cy="-2" rx="21" ry="6" stroke="#3a2320" stroke-width="3"/><rect x="-5" y="32" width="10" height="15" rx="4" fill="#ffefc4" stroke="#3a2320" stroke-width="2"/></g>
+    ${lm?`<g transform="translate(0 16)">${arrows(can('lx'),0,62)}</g>${can('lz')?`<g transform="translate(0 4)">${arrows(0,1,52)}</g>`:''}`:pin}</g>`;
+  let c='';
+  if(free.includes('lh')||can('lh'))c+=`<div><svg id="side" viewBox="0 0 360 150" role="img" aria-label="從旁邊看"></svg><label for="lh">手電筒高度（往右升高）<input type="range" id="lh" min="90" max="310" step="5" value="${S.l.h}" ${can('lh')?'':'disabled'}></label></div>`;
+  if(free.includes('th')||can('th'))c+=S.p.map((p,i)=>`<div><label for="th${i}">轉動${NAME[p.t]}<input type="range" id="th${i}" min="-75" max="75" step="5" value="${p.th}" ${can('th')?'':'disabled'}></label></div>`).join('');
+  $('ctrl').innerHTML=c;
+  if($('lh'))$('lh').oninput=e=>{S.l.h=+e.target.value;moved()};
+  S.p.forEach((p,i)=>{const r=$('th'+i);if(r)r.oninput=()=>{const o=p.th;p.th=+r.value;if(p.z-ext(p)<4||S.l.z-p.z-ext(p)<50)r.value=p.th=o;moved()}});
+  draw();panel();map();
+}
+function draw(){
+  const sh=castAll(S),l=S.l;let w='';
+  if(lit){const R=330+l.z*.55,mx=S.p.reduce((a,p)=>a+p.x,0)/S.p.length;
+    w+=`<ellipse cx="${X(l.x+(mx-l.x)*1.5)}" cy="${Y(210)}" rx="${R}" ry="${R*.8}" fill="url(#glow)"/>`;
+    w+=sh.map(r=>`<path d="${path(r)}" fill="#40292b" fill-rule="evenodd" opacity=".86"/>`).join('')}
+  else if(ghost)w+=ghost.map(r=>`<path d="${path(r)}" fill="#2c1a1b" fill-rule="evenodd" opacity=".3"/>`).join('');
+  if(target)w+=target.map(r=>{const d=path([r[0]]);return `<path d="${d}" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${won?'#17685f':'#d8322a'}" stroke-width="5" stroke-linejoin="round" ${won?'':'stroke-dasharray="13 8"'}/>`}).join('');
+  $('wall').innerHTML=w;
+  let y='';
+  if(lit)sh.forEach(r=>{let a=r[0][0],b=a;r[0].forEach(q=>{if(q[0]<a[0])a=q;if(q[0]>b[0])b=q});
+    const L=`${X(l.x)} ${TOP+l.z}`;
+    y+=`<path d="M${L}L${X(a[2])} ${TOP+a[3]}L${X(b[2])} ${TOP+b[3]}Z" fill="url(#beam)"/><path d="M${X(a[2])} ${TOP+a[3]}L${X(a[0])} ${TOP}H${X(b[0])}L${X(b[2])} ${TOP+b[3]}Z" fill="#4a2716" opacity=".38"/>`+
+    [a,b].map(q=>`<path d="M${L}L${X(q[0])} ${TOP}" stroke="#fff6c9" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`).join('')});
+  $('rays').innerHTML=y;
+  S.p.forEach((p,i)=>{const g=$('h'+i);g.setAttribute('transform',`translate(${X(p.x)} ${TOP+p.z})`);g.querySelector('.strip').setAttribute('transform',`rotate(${p.th})`)});
+  $('hl').setAttribute('transform',`translate(${X(l.x)} ${TOP+l.z})`);
+  const m=S.p.reduce((a,p)=>[a[0]+p.x/S.p.length,a[1]+p.z/S.p.length],[0,0]);
+  $('hl').querySelector('.torch').setAttribute('transform',`rotate(${cl(Math.atan2(m[0]-l.x,l.z-m[1])*57.3,-60,60).toFixed(1)})`);
+  $('hl').querySelector('.bulb').setAttribute('fill',lit?'#fffbe0':'#8b7d6a');
+  $('stamp').innerHTML=won?'<g transform="translate(775 110)rotate(9)"><circle r="58" fill="#fff3d9" stroke="#d8322a" stroke-width="7"/><circle r="47" fill="none" stroke="#d8322a" stroke-width="2"/><path d="M-26 0L-8 19 28-20" fill="none" stroke="#d8322a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>':'';
+  if($('side'))side(sh);
+  $('meter').innerHTML=S.p.map((p,i)=>{const h=bb(sh[i]).h/10,o=PUP[p.t][0].filter((_,j)=>j%2),z=(Math.max(...o)-Math.min(...o))/10;
+    return `<p>${NAME[p.t]}高 ${z.toFixed(0)} 公分，離手電筒 ${((l.z-p.z)/10).toFixed(0)} 公分，影子高 ${lit?h.toFixed(0):'？'} 公分</p>`}).join('');
+}
+function side(sh){ // 從旁邊看：左邊是牆，右邊是手電筒
+  const k=.34,x=z=>14+z,y=h=>140-h*k,l=S.l;let o='<rect width="360" height="150" fill="#f3dcae"/><rect y="140" width="360" height="10" fill="#c98a4b"/><rect width="14" height="140" fill="#785348"/>';
+  if(lit)sh.forEach(r=>{let a=r[0][0],b=a;r[0].forEach(q=>{if(q[1]<a[1])a=q;if(q[1]>b[1])b=q});
+    o+=[a,b].map(q=>`<path d="M${x(l.z)} ${y(l.h)}L14 ${y(q[1])}" stroke="#d99a1c" stroke-width="2.5" stroke-dasharray="5 4"/>`).join('')+`<path d="M11 ${y(Math.min(420,b[1]))}V${y(Math.max(0,a[1]))}" stroke="#21100f" stroke-width="7"/>`});
+  S.p.forEach(p=>{const v=PUP[p.t][0].filter((_,j)=>j%2),t=Math.max(...v);o+=`<path d="M${x(p.z)} ${y(PH-t)}V140" stroke="#6d4a2a" stroke-width="2"/><path d="M${x(p.z)} ${y(PH+t)}V${y(PH-t)}" stroke="${COL[p.t]}" stroke-width="8" stroke-linecap="round"/>`});
+  $('side').innerHTML=o+`<g transform="translate(${x(l.z)} ${y(l.h)})"><path d="M0-9L11-6H28V6H11L0 9Z" fill="#e9b93b" stroke="#3a2320" stroke-width="2" stroke-linejoin="round"/></g>`;
+}
+/* 說出「看到什麼」，不直接給答案 */
+function observe(){
+  const sh=castAll(S);let best=['',0];
+  sh.forEach((r,i)=>{const a=bb(r),b=bb(target[i]),n=NAME[S.p[i].t];
+    const put=(v,m,t)=>{if(v>best[1])best=[`${n}的影子${m}。${t}`,v]};
+    const dh=a.h-b.h,dw=(a.w/a.h-b.w/b.h)*b.h,dx=a.x-b.x,dy=a.y-b.y;
+    put(Math.abs(dh),dh>0?'太大了':'太小了','想一想，紙偶和手電筒要近一點，還是遠一點？');
+    if(can('th'))put(Math.abs(dw),dw>0?'太寬了':'太窄了','想一想，紙偶要轉向正面，還是側面？');
+    if(can('lx')||can('px'))put(Math.abs(dx),dx>0?'太右邊了':'太左邊了',can('lx')?'想一想，手電筒要往哪一邊移？':'想一想，紙偶要往哪一邊移？');
+    if(can('lh'))put(Math.abs(dy),dy>0?'太高了':'太低了','想一想，手電筒要升高，還是降低？')});
+  return best[1]>3?best[0]:'差一點點就對準了！再微調看看。';
+}
+function panel(){
+  const L=LV[sv.lv],A=ACT[Math.floor(sv.lv/3)],inLv=tab==='lv';
+  $('lvBox').hidden=!inLv;$('freeBox').hidden=inLv;$('modes').hidden=!target;
+  $('tabA').setAttribute('aria-pressed',inLv);$('tabB').setAttribute('aria-pressed',!inLv);
+  $('mLook').setAttribute('aria-pressed',!sv.guess);$('mGuess').setAttribute('aria-pressed',!!sv.guess);
+  $('act').textContent=`第${'一二三四五'[Math.floor(sv.lv/3)]}幕　${A.n}`;$('name').textContent=L.n;$('task').textContent=L.t;
+  $('fTitle').textContent=target?'換同學來挑戰':'自由舞台';
+  $('fText').textContent=target?'讓影子對準牆上的虛線。':'選一個或兩個紙偶，排出你喜歡的影子，再出題考同學。';
+  $('chips').hidden=!!target;
+  $('chips').innerHTML=Object.keys(PUP).map(t=>`<button class="chip" data-t="${t}" aria-label="${NAME[t]}" aria-pressed="${S.p.some(p=>p.t===t)}"><svg viewBox="-58 -58 116 116"><path d="${flat(t)}" fill="${COL[t]}" fill-rule="evenodd" stroke="#3a2320" stroke-width="3"/></svg></button>`).join('');
+  const s=$('say');s.className='say'+(won?' ok':'');s.hidden=false;let b='';
+  if(quiz){s.textContent=(hint?hint+' ':'影子對準了！寫下你的發現：')+A.q;b=A.o.map((o,i)=>`<button class="go" data-a="q${i}">${o}</button>`).join('')}
+  else if(won){s.textContent=hint||(guess()&&tries===1?'一次就猜對，太厲害了！':'剛剛好！影子對準了。');
+    b=inLv?`<button class="go" data-a="next">${sv.lv<LV.length-1?'下一關':'回到第一關'}</button><button data-a="again">再玩一次</button>`:'<button class="go" data-a="clear">回自由舞台</button>'}
+  else if(target){
+    s.textContent=hint||(guess()?'先想好影子會在哪裡，擺好以後再開燈。':'拖動有白色箭頭的東西，讓影子對準虛線。紅色圖釘表示不能動。');
+    b=(guess()?`<button class="go" data-a="light" ${lit?'disabled':''}>開燈</button>`:'')+`<button data-a="hint">提示</button><button data-a="again">重來</button>`+(inLv?'':'<button data-a="clear">結束挑戰</button>')}
+  else{s.textContent=hint;s.hidden=!hint;b='<button class="go" data-a="make">出題考同學</button>'}
+  $('acts').innerHTML=b;
+}
+function map(){
+  $('map').innerHTML=ACT.map((a,i)=>`<div class="actrow"><span>第${'一二三四五'[i]}幕　${a.n}</span><span class="row" style="flex-wrap:nowrap">${[0,1,2].map(j=>{const n=i*3+j,d=sv.done[n]||0;
+    return `<button data-l="${n}" class="${tab==='lv'&&n===sv.lv?'on':''}" aria-label="第${n+1}關 ${LV[n].n}">${n+1}<span class="dots"><i class="${d&1?'a':''}"></i><i class="${d&2?'b':''}"></i></span></button>`}).join('')}</span></div>`).join('');
+  $('notes').innerHTML=ACT.map((a,i)=>sv.notes[i]?`<li>${a.q.replace('（　）',`<b style="color:#b3261e">${a.o[a.a]}</b>`)}</li>`:`<li class="no">第${'一二三四五'[i]}幕還沒有發現</li>`).join('');
+}
+/* ---------- 判定 ---------- */
+function moved(){
+  if(won&&!trial)return;if(guess()&&lit&&!won){ghost=castAll(S);lit=false;hint='';panel()}
+  draw();clearTimeout(timer);if(target&&!won&&!guess())timer=setTimeout(()=>{if(!drag)judge(9)},260);
+}
+function judge(tol){
+  if(won||!target)return false;const sh=castAll(S);
+  if(!sh.every((r,i)=>gap(r,target[i])<tol))return false;
+  won=true;hint='';drag=null;
+  if(tab==='lv'){sv.done[sv.lv]=(sv.done[sv.lv]||0)|(sv.guess?2:1);const a=Math.floor(sv.lv/3);if(sv.lv%3===2&&!sv.notes[a])quiz=true;save()}
+  tune([523,659,784,1047]);build();return true;
+}
+let ac;
+function tune(f){if(!sv.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+/* ---------- 移動 ---------- */
+function put(o,x,z){
+  if(o==='l'){if(can('lx'))S.l.x=cl(x,-390,390);if(can('lz'))S.l.z=cl(z,Math.max(...S.p.map(p=>p.z+ext(p)))+50,320)}
+  else{const p=S.p[o];if(can('px'))p.x=cl(x,-370,370);if(can('pz'))p.z=cl(z,Math.max(35,ext(p)+5),S.l.z-ext(p)-50)}
+  moved();
+}
+const svg=$('stage');
+const pt=e=>{const m=svg.getScreenCTM(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[q.x-450,q.y-TOP]};
+svg.addEventListener('pointerdown',e=>{
+  if(drag||e.button)return;const[x,z]=pt(e);let b=78,o=null;
+  if(can('lx')||can('lz')){const d=Math.hypot(x-S.l.x,z-S.l.z-16);if(d<b){b=d;o='l'}}
+  if(can('px')||can('pz'))S.p.forEach((p,i)=>{const d=Math.hypot(x-p.x,z-p.z+6);if(d<b){b=d;o=i}});
+  if(o===null)return;const c=o==='l'?S.l:S.p[o];drag={o,dx:c.x-x,dz:c.z-z,id:e.pointerId};
+  try{svg.setPointerCapture(e.pointerId)}catch(_){}
+});
+svg.addEventListener('touchstart',e=>{if(drag)e.preventDefault()},{passive:false});
+svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const[x,z]=pt(e);put(drag.o,x+drag.dx,z+drag.dz)});
+for(const n of['pointerup','pointercancel'])svg.addEventListener(n,e=>{if(drag&&e.pointerId===drag.id){drag=null;moved0()}});
+const moved0=()=>{clearTimeout(timer);if(target&&!guess())timer=setTimeout(()=>judge(9),150)};
+svg.addEventListener('keydown',e=>{const g=e.target.closest('[tabindex]'),v={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];if(!g||!v)return;e.preventDefault();
+  const o=g.id==='hl'?'l':+g.id.slice(1),c=o==='l'?S.l:S.p[o];put(o,c.x+v[0],c.z+v[1])});
+/* ---------- 按鈕 ---------- */
+$('acts').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+  if(a==='next')load((sv.lv+1)%LV.length);
+  else if(a==='again'){if(tab==='lv')load(sv.lv);else{S=JSON.parse(asking);reset()}}
+  else if(a==='hint'){hint=guess()&&!lit&&!tries&&tab==='lv'?ACT[Math.floor(sv.lv/3)].w:guess()&&!lit?'先開燈，看看影子和虛線差在哪裡。':observe();panel()}
+  else if(a==='light'){tries++;lit=true;ghost=null;if(!judge(16)){tune([330,262]);hint=observe();draw();panel()}}
+  else if(a[0]==='q'){const i=Math.floor(sv.lv/3);if(+a[1]===ACT[i].a){sv.notes[i]=1;save();quiz=false;trial=null;hint='寫進影子筆記了！';tune([659,880]);build()}
+    else{hint='再想一想。'+ACT[i].w+' ';trial=[['pz'],['lx'],['lh'],['th'],['pz']][i];build()}} /* 答錯就打開舞台，讓學生親手試一次再回答 */
+  else if(a==='make')make();
+  else if(a==='clear')loadFree();
+};
+function make(){
+  const sh=castAll(S);
+  if(!sh.every(r=>{const b=bb(r);return b.x-b.w/2>-440&&b.x+b.w/2<440&&b.y-b.h/2>5&&b.y+b.h/2<TOP-35})){hint='影子跑出牆外了，先移回來再出題。';panel();return}
+  target=sh;const R=(a,b)=>a+Math.random()*(b-a);
+  for(let n=0;n<60;n++){S.p.forEach((p,i)=>{p.th=0;p.x=S.p.length>1?R(60,220)*((bb(target[i]).x>bb(target[1-i]).x)?1:-1):R(-150,150);p.z=R(60,150)});S.l={x:R(-150,150),z:R(270,320),h:200+5*Math.round(R(-10,10))};
+    if(castAll(S).some((r,i)=>gap(r,target[i])>45))break}
+  asking=JSON.stringify(S);reset();
+}
+$('chips').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;const i=S.p.findIndex(p=>p.t===t);
+  if(i>=0){if(S.p.length>1)S.p.splice(i,1)}else{const n={t,x:0,z:110,th:0};if(S.p.length>1){const o=S.p.shift();n.x=o.x;n.z=o.z}else n.x=S.p[0].x>0?-130:130;n.z=Math.min(n.z,S.l.z-60);S.p.push(n)}
+  hint='';build()};
+$('map').onclick=e=>{const b=e.target.closest('button');if(b){load(+b.dataset.l);scrollTo({top:0,behavior:'smooth'})}};
+$('tabA').onclick=()=>{if(tab!=='lv')load(sv.lv)};$('tabB').onclick=()=>{if(tab!=='free')loadFree()};
+const mode=g=>{sv.guess=g;save();if(tab==='lv')load(sv.lv);else{S=JSON.parse(asking);reset()}};
+$('mLook').onclick=()=>mode(0);$('mGuess').onclick=()=>mode(1);
+const look=()=>{$('snd').setAttribute('aria-pressed',!!sv.snd)};
+$('snd').onclick=()=>{sv.snd=sv.snd?0:1;save();look();tune([659])};
+look();load(sv.lv);
+}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/huninn@5.3.2/index.css">
+</body>
+</html>
